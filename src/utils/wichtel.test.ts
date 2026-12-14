@@ -10,13 +10,12 @@ import {
   buildStandaloneGeneratorHtml,
 } from './standaloneExport';
 import {
-  clampProgress, dragProgress, getTapProgress, getTapHapticPulse, TAP_UNLOCK_COUNT,
+  clampProgress, dragProgress, getTapProgress, TAP_UNLOCK_COUNT,
   computeUnboxMotion,
-  getSliderHapticDetent,
   getUnboxStage,
   UNBOX_FINISH_THRESHOLD,
-  UNBOX_HAPTIC_DETENTS,
 } from './unboxSlider';
+import { faces, faceLines, ticketArtwork, scanHint } from './printTicket';
 import { buildSheetsPdf } from './pdfExporter';
 
 test('ticketCodec encodes and decodes Damen and Herren bijectively in 4 Base36 chars', () => {
@@ -270,18 +269,6 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
   for (const state of [m0, m1, m2, m3, mDone]) {
     assert.equal(state.label, 'Schieben zum Öffnen');
   }
-
-  // Haptic detents escalate smoothly from 18ms to 46ms across 12 tactile steps
-  const hRest = getSliderHapticDetent(0.02);
-  const hStart = getSliderHapticDetent(0.08);
-  const hMid = getSliderHapticDetent(0.5);
-  const hNearEnd = getSliderHapticDetent(0.91);
-  assert.deepEqual(hRest, { detent: 0, pulseMs: 0 });
-  assert.equal(hStart.detent, 1);
-  assert.equal(hStart.pulseMs, 18);
-  assert.ok(hMid.detent > hStart.detent && hMid.pulseMs > hStart.pulseMs);
-  assert.equal(hNearEnd.detent, UNBOX_HAPTIC_DETENTS);
-  assert.equal(hNearEnd.pulseMs, 46);
 });
 
 test('taps accumulate without decay, partial drags cannot undo them', () => {
@@ -295,7 +282,6 @@ test('taps accumulate without decay, partial drags cannot undo them', () => {
     assert.ok(baseline < UNBOX_FINISH_THRESHOLD);
     assert.equal(dragProgress(baseline, -180, 240, baseline), baseline);
     assert.equal(dragProgress(baseline, 240, 240, baseline), 1);
-    if (i > 1) assert.ok(getTapHapticPulse(i) > getTapHapticPulse(i - 1));
   }
   assert.equal(dragProgress(0, 0, 240, 0), 0);
   assert.equal(dragProgress(0, 230, 250, 0), UNBOX_FINISH_THRESHOLD);
@@ -328,8 +314,10 @@ test('published guest page matches the shared controller, markup, artwork and of
   assert.equal(html.includes('id="themeToggle"'), false);
   assert.ok(html.includes('[85, 90, 95, 105, 115, 130, 150, 175, 210, 260]'));
   assert.ok(html.includes('id="unboxTrack"'));
-  for (const marker of ['navigator.vibrate', 'setAttribute("switch", "")', 'pointerup', 'pointercancel',
-    'lostpointercapture', 'tap-burst', 'tapHop', 'gift-rays', 'gift-tag-swing', 'number-tick', 'prefers-reduced-motion']) {
+  assert.doesNotMatch(html, /navigator\.vibrate|touch-switch|triggerHaptic|fir-branches/);
+  for (const marker of ['pointerup', 'pointercancel',
+    'lostpointercapture', 'tap-burst', 'requestAnimationFrame', 'cancelAnimationFrame',
+    'thumb-trail', 'village-left', 'village-right', 'festive-lights', 'parcel-sway', 'tapHop', 'gift-rays', 'gift-tag-swing', 'number-tick', 'prefers-reduced-motion']) {
     assert.ok(html.includes(marker), marker);
   }
   assert.doesNotMatch(html, /scene-flake|Schneekristall|fonts\.googleapis|fonts\.gstatic|10× antippen|\.click\(\)/);
@@ -399,6 +387,26 @@ test('buildOrgaCsv outputs UTF-8 BOM semicolon checklist matching all tickets', 
   assert.equal(lines.length, 4); // header + 3 tickets
   assert.ok(lines[1].startsWith('1;Damen;1;'));
   assert.ok(lines[3].startsWith('1;Herren;1;'));
+});
+
+test('all printed faces keep the QR including its quiet zone free of text and artwork', () => {
+  for (const layout of ['herma97x42', '3x3', '2x3'] as const) {
+    const { width, height, qr: [left, top, size], seam } = faces[layout];
+    assert.equal(size, { herma97x42: 27, '3x3': 37, '2x3': 44 }[layout]);
+    assert.ok(left > 0 && top > 0 && left + size < width && top + size < height);
+    assert.ok(layout === '3x3' ? top > seam + 1 : left + size < seam - 1);
+    for (const { x, y, w, pt } of Object.values(faceLines(layout))) {
+      const halfHeight = pt * 25.4 / 72 * .6;
+      assert.ok(x >= left + size || x + w <= left || y + halfHeight < top || y - halfHeight > top + size);
+    }
+    const cfg = { ...DEFAULT_GENERATOR_CONFIG, layout, shuffle: false };
+    const generated = buildSheets(cfg);
+    assert.ok(generated.ok);
+    const doc = buildSheetsPdf(generated, cfg);
+    assert.equal(doc.getNumberOfPages(), generated.pages.length);
+    assert.notEqual(ticketArtwork[layout].herren, ticketArtwork[layout].damen);
+  }
+  assert.ok(buildStandaloneGeneratorHtml(DEFAULT_GENERATOR_CONFIG).includes(scanHint));
 });
 
 test('pdfExporter builds valid colored A4 vector PDFs for HERMA 97x42.3 mm and gift tags', () => {

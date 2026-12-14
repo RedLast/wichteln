@@ -1,0 +1,82 @@
+import { scatter } from './tapBurst';
+
+/** One continuous phase keeps the scene in sync as the drag speeds up or reverses. */
+export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduced: MediaQueryList) {
+  const lights = scene.closest('.guest-main')?.querySelector<SVGElement>('.festive-lights');
+  const burst = scene.closest('.ticket-stage')!.querySelector<HTMLElement>('.tap-burst')!;
+  const trail = track.querySelector<HTMLElement>('.thumb-trail')!;
+  let frame = 0;
+  let previousTime = 0;
+  let phase = 0;
+  let strength = 0;
+  let target = 0;
+  let lastMove = 0;
+  let lastEmission = 0;
+  let progress = 0;
+  let distance = 0;
+
+  function rest() {
+    scene.style.removeProperty('--sway');
+    scene.style.removeProperty('--bounce');
+    scene.style.removeProperty('--follow');
+    lights?.style.removeProperty('--swing');
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    if (reduced.matches) return clear();
+    const dt = Math.min(48, Math.max(0, now - previousTime)) / 1000;
+    previousTime = now;
+    // A held slider relaxes gently. Keyboard focus alone cannot start an endless loop.
+    const drive = target * Math.exp(-Math.max(0, now - lastMove - 300) / 400);
+    strength += (drive - strength) * (1 - Math.exp(-dt * (drive ? 18 : 13)));
+    if (strength < .002 && drive < .002) {
+      strength = 0;
+      return rest();
+    }
+    phase += dt * (13 + strength * 17);
+    const sway = Math.sin(phase) * strength;
+    const bounce = Math.cos(phase) ** 2 * strength;
+    scene.style.setProperty('--sway', sway.toFixed(4));
+    scene.style.setProperty('--bounce', bounce.toFixed(4));
+    scene.style.setProperty('--follow', (Math.sin(phase - 1.1) * strength).toFixed(4));
+    lights?.style.setProperty('--swing', (Math.sin(phase * .37) * strength).toFixed(4));
+    // Distance controls density. Coalesce fast input down to at most one pair per frame.
+    if (target && distance >= .035 && now - lastEmission > 32) {
+      scatter(trail, 'thumb', progress);
+      if (progress > .18) scatter(burst, 'lid', progress);
+      distance = 0;
+      lastEmission = now;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function move(value: number, intensity: number) {
+    if (reduced.matches) return;
+    lights?.style.setProperty('--glow', value.toFixed(3));
+    distance = intensity ? distance + Math.abs(value - progress) : 0;
+    progress = value;
+    target = intensity;
+    lastMove = performance.now();
+    if (target && !frame) {
+      previousTime = lastMove;
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  function clear() {
+    cancelAnimationFrame(frame);
+    frame = strength = target = distance = phase = progress = 0;
+    rest();
+    lights?.style.removeProperty('--glow');
+    burst.replaceChildren();
+    trail.replaceChildren();
+  }
+
+  return {
+    move, clear,
+    celebrate(source: 'tap' | 'open') {
+      if (!reduced.matches) scatter(burst, source, progress);
+    },
+  };
+}

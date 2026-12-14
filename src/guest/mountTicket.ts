@@ -1,10 +1,9 @@
-import { addTouchSwitch, triggerHaptic } from '../utils/haptics';
 import type { DecodedTicket } from '../utils/ticketCodec';
 import {
-  computeUnboxMotion, dragProgress, getSliderHapticDetent, getTapHapticPulse,
+  computeUnboxMotion, dragProgress,
   getTapProgress, TAP_UNLOCK_COUNT, UNBOX_FINISH_THRESHOLD,
 } from '../utils/unboxSlider';
-import { spawnTapParticles } from './tapBurst';
+import { createSceneMotion } from './sceneMotion';
 
 const rollDelays = [85, 90, 95, 105, 115, 130, 150, 175, 210, 260];
 
@@ -17,7 +16,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const scene = find('#sceneWrap');
   const gift = find('#giftTrigger') as HTMLButtonElement;
   const layer = find('.tap-layer');
-  const burst = find('.tap-burst');
   const result = find('#revealedView');
   const number = find('#bigNumber');
   const caption = find('#numberCaption');
@@ -26,18 +24,16 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
   const options = { signal: events.signal };
-  const slideSwitch = addTouchSwitch(track);
-  const giftSwitch = addTouchSwitch(scene);
+
+  const effects = createSceneMotion(scene, track, reduced);
+  reduced.addEventListener('change', effects.clear, options);
 
   let taps = 0;
   let progress = 0;
   type Gesture = { id: number; x: number; start: number; travel: number };
   let gesture: Gesture | null = null;
   let timer = 0;
-  let lastPulse = -Infinity;
-  let lastDetent = 0;
   let opening = false;
-  let pendingPulse: number | number[] | null = null;
 
   function setProgress(value: number, interactive = false) {
     const motion = computeUnboxMotion(Math.max(getTapProgress(taps), value));
@@ -50,8 +46,9 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     track.setAttribute('aria-valuetext', motion.isFinishReached
       ? 'Bereit zum Öffnen' : Math.round(progress * 100) + ' Prozent');
-    label.textContent = opening ? 'Wird geöffnet …' : motion.isFinishReached
+    const text = opening ? 'Wird geöffnet …' : motion.isFinishReached
       ? (gesture ? 'Loslassen' : 'Eingabetaste drücken') : motion.label;
+    if (label.textContent !== text) label.textContent = text;
 
     const shake = interactive && progress > Math.max(0.05, getTapProgress(taps) + 0.01);
     scene.classList.toggle('is-shaking', shake);
@@ -62,38 +59,13 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     vars.setProperty('--lid-r', motion.lidTiltDeg + 'deg');
     vars.setProperty('--rays-o', String(progress * 0.9));
     vars.setProperty('--stars-o', String(motion.starPeekOpacity));
-    vars.setProperty('--amp', String(motion.shakeIntensity));
-    vars.setProperty('--shake-speed', (380 - 262 * progress) + 'ms');
+    effects.move(progress, shake ? .12 + .88 * motion.shakeIntensity : 0);
   }
 
   function updateTapLabel() {
     gift.setAttribute('aria-label', `Geschenk antippen (noch ${TAP_UNLOCK_COUNT - taps}×)`);
     track.setAttribute('aria-valuemin', String(Math.round(getTapProgress(taps) * 100)));
   }
-
-  function interactiveProgress(value: number) {
-    const wasReady = progress >= UNBOX_FINISH_THRESHOLD;
-    setProgress(value, true);
-    const { detent, pulseMs } = getSliderHapticDetent(progress);
-    const now = performance.now();
-    if (!wasReady && progress >= UNBOX_FINISH_THRESHOLD) {
-      triggerHaptic([26, 26, 36]);
-      lastPulse = now;
-    } else if (detent && detent !== lastDetent && now - lastPulse >= 55) {
-      triggerHaptic(detent > lastDetent ? pulseMs : Math.max(14, Math.round(pulseMs * 0.65)));
-      lastPulse = now;
-    }
-    lastDetent = detent;
-  }
-
-  // On a first touch, Android may not grant activation until pointerup/touchend.
-  function releasePulse(pattern: number | number[]) {
-    pendingPulse = !triggerHaptic(pattern) && typeof navigator.vibrate === 'function' ? pattern : null;
-  }
-  track.addEventListener('touchend', () => {
-    if (pendingPulse) triggerHaptic(pendingPulse);
-    pendingPulse = null;
-  }, options);
 
   function showResult() {
     panel.dataset.state = 'revealed';
@@ -102,7 +74,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     caption.textContent = 'Deine Losnummer';
     hide.disabled = false;
     live.textContent = `Deine Losnummer ist ${ticket.num} für ${ticket.label}.`;
-    if (!reduced.matches) triggerHaptic([35, 35, 85]);
     if (document.activeElement === document.body || panel.contains(document.activeElement)) {
       hide.focus({ preventScroll: true });
     }
@@ -124,7 +95,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
       number.classList.remove('number-tick');
       void number.offsetWidth;
       number.classList.add('number-tick');
-      if (index >= 6) triggerHaptic([18, 22, 26, 32][index - 6]);
       timer = window.setTimeout(tick, rollDelays[index++]);
     }
     tick();
@@ -140,7 +110,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     gift.disabled = true;
     panel.dataset.state = 'opening';
     setProgress(1);
-    releasePulse([40, 35, 65]);
+    effects.celebrate('open');
     if (reduced.matches) startRoll();
     else timer = window.setTimeout(startRoll, 540);
   }
@@ -148,18 +118,16 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   function reset() {
     window.clearTimeout(timer);
     gesture = null;
-    pendingPulse = null;
-    taps = lastDetent = 0;
+    taps = 0;
     opening = false;
     panel.dataset.state = 'closed';
     layer.removeAttribute('data-tap');
-    burst.replaceChildren();
+    effects.clear();
     scene.hidden = track.hidden = gift.disabled = false;
     track.removeAttribute('aria-disabled');
     result.hidden = hide.hidden = true;
     number.className = 'big-number';
     number.textContent = '';
-    if (slideSwitch) slideSwitch.checked = false;
     updateTapLabel();
     setProgress(0);
   }
@@ -170,15 +138,13 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.focus({ preventScroll: true });
   }, options);
 
-  scene.addEventListener('click', () => {
+  gift.addEventListener('click', () => {
     if (opening || gesture) return;
     taps++;
-    if (!reduced.matches) spawnTapParticles(burst, taps);
     if (taps === TAP_UNLOCK_COUNT) return open();
     updateTapLabel();
     setProgress(getTapProgress(taps));
-    lastDetent = getSliderHapticDetent(progress).detent;
-    triggerHaptic(getTapHapticPulse(taps));
+    effects.celebrate('tap');
     if (!reduced.matches) {
       layer.removeAttribute('data-tap');
       void layer.offsetWidth;
@@ -203,18 +169,17 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     const offset = Math.max(0, x - handle);
     gesture = { id: event.pointerId, x, start: progress, travel: Math.max(1, travel - offset) };
     layer.removeAttribute('data-tap');
-    pendingPulse = null;
     track.classList.add('dragging');
-    lastPulse = performance.now();
-    triggerHaptic(22);
-    try { (event.target as Element).setPointerCapture(event.pointerId); } catch { /* capture unavailable */ }
+    try { track.setPointerCapture(event.pointerId); } catch { /* capture unavailable */ }
   }, options);
 
   function position(drag: Gesture, x: number) {
     return dragProgress(drag.start, x - drag.x, drag.travel, getTapProgress(taps));
   }
   track.addEventListener('pointermove', event => {
-    if (gesture?.id === event.pointerId) interactiveProgress(position(gesture, event.clientX));
+    if (gesture?.id !== event.pointerId) return;
+    const next = position(gesture, event.clientX);
+    if (progress !== next) setProgress(next, true);
   }, options);
 
   function cancel() {
@@ -222,13 +187,11 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     gesture = null;
     track.classList.remove('dragging');
     setProgress(getTapProgress(taps));
-    lastDetent = getSliderHapticDetent(progress).detent;
   }
   track.addEventListener('pointerup', event => {
     if (gesture?.id !== event.pointerId) return;
     const release = position(gesture, event.clientX);
     if (release >= UNBOX_FINISH_THRESHOLD && event.clientX - gesture.x >= 4) return open();
-    if (release > getTapProgress(taps) + 0.08) releasePulse(18);
     cancel();
   }, options);
   for (const type of ['pointercancel', 'lostpointercapture'] as const) {
@@ -246,10 +209,10 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     if (opening || gesture) return;
     switch (event.key) {
       case 'Enter': case ' ': open(); break;
-      case 'End': interactiveProgress(1); break;
-      case 'Home': case 'Escape': interactiveProgress(0); break;
-      case 'ArrowRight': case 'ArrowUp': interactiveProgress(progress + 0.16); break;
-      case 'ArrowLeft': case 'ArrowDown': interactiveProgress(progress - 0.16); break;
+      case 'End': setProgress(1, true); break;
+      case 'Home': case 'Escape': setProgress(0, true); break;
+      case 'ArrowRight': case 'ArrowUp': setProgress(progress + 0.16, true); break;
+      case 'ArrowLeft': case 'ArrowDown': setProgress(progress - 0.16, true); break;
       default: return;
     }
     event.preventDefault();
@@ -258,8 +221,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   return () => {
     events.abort();
     window.clearTimeout(timer);
-    slideSwitch?.remove();
-    giftSwitch?.remove();
-    burst.replaceChildren();
+    effects.clear();
   };
 }

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { decodeTicket, encodeTicket, type TicketGroup } from '../utils/ticketCodec';
 import { mountTicket } from '../guest/mountTicket';
 import { SCHAEFFLER_LOGO_DATA_URI } from '../utils/schaefflerLogo';
-import { DamenSceneSvg, HerrenSceneSvg, OrnamentDividerSvg, ZoneSparks } from './ChristmasArt';
+import { WinterSceneSvg, OrnamentDividerSvg, ZoneSparks } from './ChristmasArt';
 
 interface TicketRevealViewProps {
   token: string | null;
@@ -11,38 +11,36 @@ interface TicketRevealViewProps {
   onBackToGenerator?: () => void;
 }
 
-// One reusable sprig, mirrored across the top of the ticket.
-function FirBranches() {
+function FestiveLights() {
+  // A shallow arc between the two upper corners of the viewport.
   return (
-    <svg className="fir-branches" viewBox="0 0 640 164" aria-hidden="true" fill="none">
+    <svg className="festive-lights" viewBox="0 0 480 100" fill="none" aria-hidden="true">
       <defs>
-        <g id="fir-sprig" stroke="currentColor" strokeLinecap="round">
-          <path d="M0 0 Q50 -7 104 0" strokeWidth="2" />
-          {Array.from({ length: 14 }, (_, i) => {
-            const x = i * 6;
-            const y = -3.4 * Math.sin(x / 33);
-            const length = 22 - i * .8;
-            return (
-              <path key={i} opacity={i % 3 === 0 ? 1 : .72} strokeWidth="2"
-                d={`M${x} ${y}q11 -4 23 -${length} M${x} ${y}q13 6 25 ${length - 1}`} />
-            );
-          })}
-        </g>
-        <g id="fir-bough">
-          <path d="M-5 -3Q51 49 172 80" stroke="#996f3e" strokeWidth="3" />
-          <use href="#fir-sprig" transform="translate(-12 7) rotate(72) scale(1.42)" color="#1c5745" />
-          <use href="#fir-sprig" transform="translate(22 16) rotate(45) scale(1.26)" color="#36765c" />
-          <use href="#fir-sprig" transform="translate(50 34) rotate(2) scale(1.5)" color="#205344" />
-          <use href="#fir-sprig" transform="translate(70 45) rotate(23) scale(1.06)" color="#438565" />
-          <use href="#fir-sprig" transform="translate(12 5) rotate(15) scale(1.1)" color="#438565" />
-          <g fill="#e1ae61"><circle cx="64" cy="50" r="5"/><circle cx="75" cy="51" r="4"/><circle cx="70" cy="61" r="4"/></g>
-          <path d="M134 47v41 M34 104v27" stroke="#c49d60" strokeWidth="1.3"/>
-          <path fill="#f3cf86" d="m134 82 3 10 8 3-8 3-3 10-3-10-8-3 8-3z" />
-          <circle cx="34" cy="135" r="7" stroke="#dbb578" strokeWidth="2" />
-        </g>
+        <radialGradient id="warm-light">
+          <stop stopColor="#ffc569" stopOpacity=".5" />
+          <stop offset="1" stopColor="#f0a849" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <use href="#fir-bough" />
-      <use href="#fir-bough" transform="translate(640 0) scale(-1 1)" />
+      <path d="M0 -9 Q240 93 480 -9" stroke="#99764c" strokeWidth="1.15" />
+      {Array.from({ length: 17 }, (_, i) => {
+        const t = (i + 1) / 18;
+        const y = -9 + 204 * t * (1 - t);
+        const star = i % 4 === 0;
+        const drop = i === 8 ? 26 : star ? 14 : 4;
+        return (
+          <g key={i} transform={`translate(${480 * t} ${y})`}>
+            <g className={star ? "pendant" : "bulb"}>
+              <path d={`M0 0v${drop}`} stroke="#c89d60" />
+              <g transform={`translate(0 ${drop})`}>
+                <circle r={star ? 23 : 12} fill="url(#warm-light)" />
+                {star
+                  ? <path d="M0 -9 2 -2 7 0 2 2 0 9 -2 2 -7 0 -2 -2Z" fill="#ffe5aa" />
+                  : <ellipse rx="2.2" ry="3.1" fill="#ffe8b6" />}
+              </g>
+            </g>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -59,7 +57,7 @@ export function GuestShell({ children, preview = false }: { children?: ReactNode
         </header>
       )}
       <main id="inhalt" className="guest-main">
-        <FirBranches />
+        <FestiveLights />
         <div id="ticketMount">{children}</div>
       </main>
     </div>
@@ -96,8 +94,7 @@ export function TicketPanel({ view }: { view: TicketView }) {
       <div className="ticket-stage">
         <div className="scene-wrap" id="sceneWrap">
           <button type="button" className="gift-btn" id="giftTrigger" aria-label="Geschenk antippen">
-            <span className="tap-layer">{herren ? <HerrenSceneSvg /> : <DamenSceneSvg />}</span>
-            <span className="tap-burst" aria-hidden="true" />
+            <span className="tap-layer"><WinterSceneSvg /></span>
           </button>
         </div>
         <div className="ticket-result" id="revealedView" hidden>
@@ -108,12 +105,14 @@ export function TicketPanel({ view }: { view: TicketView }) {
             <div className="big-number" id="bigNumber" aria-hidden="true" data-testid="big-ticket-number" />
           </div>
         </div>
+        <span className="tap-burst" aria-hidden="true" />
       </div>
       <div className="ticket-stub">
         <div id="unboxTrack" className="unbox-track" role="slider" tabIndex={0} data-testid="unbox-slider"
           aria-label="Geschenk öffnen" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}
           aria-describedby="unboxHelp">
           <div className="unbox-fill" aria-hidden="true" />
+          <span className="thumb-trail" aria-hidden="true" />
           <span className="unbox-label" aria-hidden="true">Schieben zum Öffnen</span>
           <svg className="unbox-finish" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 0 12.5 7.5 20 10 12.5 12.5 10 20 7.5 12.5 0 10 7.5 7.5Z"/>

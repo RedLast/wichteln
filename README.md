@@ -28,5 +28,5 @@ Die Vorschau und die Gastseite verwenden dieselben Komponenten, Stile und Ereign
 
 - Öffne `docs/index.html?l=imnh` (Damen, 7) und `docs/index.html?l=dkq4` (Herren, 14) über einen lokalen Webserver. Ein ungültiger Code wie `zzzz` darf keine Nummer anzeigen.
 - Tippe neunmal, ziehe den Regler zurück und lasse los. Der zehnte Tipp öffnet das Los. „Los wieder verdecken“ setzt den Fortschritt zurück.
-- Prüfe am Handy nach einem frischen Scan den ersten Wisch und danach die einzelnen Tipps. Android kann die Vibration bis zum ersten Loslassen blockieren. Auf dem iPhone entscheidet WebKit über den Impuls des nativen Schalters. Das Los öffnet sich auch ohne Vibration.
+- Prüfe am Handy nach einem frischen Scan, dass vorzeitiges Loslassen das Los verdeckt lässt und ein vollständiger Wisch es öffnet.
 - Vergleiche die CSV vor und nach einem abgebrochenen Neumischen. Sie muss bei unveränderten Druckeinstellungen identisch bleiben.

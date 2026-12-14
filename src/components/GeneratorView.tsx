@@ -14,11 +14,10 @@ import {
   triggerTextDownload,
 } from '../utils/standaloneExport';
 import {
-  DamenArtLargeSvg,
   DamenIconMiniSvg,
-  HerrenArtLargeSvg,
   HerrenIconMiniSvg,
 } from './ChristmasArt';
+import { scanHint, ticketArtwork, ticketFaceCss } from '../utils/printTicket';
 import { QrSvg } from './QrSvg';
 import { TicketPreviewModal } from './TicketPreviewModal';
 
@@ -262,6 +261,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
 
   return (
     <div className="print-workspace flex-1 flex flex-col bg-[var(--workspace-bg)]">
+      <style>{ticketFaceCss}</style>
       {/* Control Panel (hidden during print) */}
       <div className="no-print w-full max-w-[1120px] mx-auto px-3 sm:px-5 pt-5 pb-5">
         <section className="bg-[var(--surface)] border border-[var(--card-line)] rounded-[8px] p-4 sm:p-6">
@@ -750,9 +750,6 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                   <div className={`a4-grid ${gridClass}`}>
                     {slice.map((ticket) => {
                       const isHerren = ticket.group === 'herren';
-                      const bandFill = isHerren ? '#E4EDF5' : '#F5E6EE';
-                      const markerFill = isHerren ? '#1C3F5E' : '#8E245C';
-
                       const cardEl = (
                         <button
                           key={ticket.id}
@@ -763,81 +760,15 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                           aria-label={`Los Nr. ${ticket.num} (${ticket.label}) öffnen`}
                           className={`a4-ticket ${isHerren ? 'is-herren' : ''}`}
                         >
-                          <div className="a4-band">
-                            <svg
-                              className="a4-fill-svg"
-                              viewBox="0 0 100 100"
-                              preserveAspectRatio="none"
-                              aria-hidden="true"
-                            >
-                              <rect width="100" height="100" fill={bandFill} />
-                            </svg>
-                            <div className="a4-band-inner">
-                              <span className="a4-band-group">» {ticket.label.toUpperCase()}</span>
-                              <span className="a4-band-tag">
-                                <svg
-                                  className="a4-band-star"
-                                  viewBox="0 0 12 12"
-                                  fill="none"
-                                  aria-hidden="true"
-                                >
-                                  <polygon
-                                    points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5"
-                                    fill="#B8862D"
-                                  />
-                                </svg>
-                                <span>WICHTELN</span>
-                              </span>
+                          <div className="print-face" data-layout={config.layout}>
+                            <div className="print-art" dangerouslySetInnerHTML={{ __html: ticketArtwork[config.layout][ticket.group] }} />
+                            <div className="print-qr">
+                              <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
                             </div>
-                            <svg
-                              className="a4-marker"
-                              viewBox="0 0 100 10"
-                              preserveAspectRatio="none"
-                              aria-hidden="true"
-                            >
-                              <rect width="100" height="10" fill={markerFill} />
-                            </svg>
-                          </div>
-
-                          <div className="a4-body">
-                            {isHerma ? (
-                              <>
-                                <div className="a4-qr">
-                                  <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
-                                </div>
-                                <div className="a4-herma-meta">
-                                  <div className="a4-eyebrow-ticket">{eventLine}</div>
-                                  <div className="a4-title">{cardTitle}</div>
-                                </div>
-                                <div className="a4-herma-emblem">
-                                  {isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />}
-                                </div>
-                              </>
-                            ) : config.layout === '2x3' ? (
-                              <>
-                                <div className="a4-qr">
-                                  <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
-                                </div>
-                                <div className="flex flex-col justify-center gap-[1.8mm] min-w-0">
-                                  {isHerren ? <HerrenArtLargeSvg /> : <DamenArtLargeSvg />}
-                                  <div className="a4-eyebrow-ticket">{eventLine}</div>
-                                  <div className="a4-title">{cardTitle}</div>
-                                </div>
-                              </>
-                            ) : (
-                              <>
-                                <div className="a4-head-row">
-                                  <div className="a4-head-text">
-                                    <div className="a4-eyebrow-ticket">{eventLine}</div>
-                                    <div className="a4-title">{cardTitle}</div>
-                                  </div>
-                                  {isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />}
-                                </div>
-                                <div className="a4-qr">
-                                  <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
-                                </div>
-                              </>
-                            )}
+                            <span className="print-group">{ticket.label}</span>
+                            <span className="print-title">{cardTitle}</span>
+                            <span className="print-event">{eventLine}</span>
+                            <span className="print-hint">{scanHint}</span>
                           </div>
 
                           {config.showRef && (

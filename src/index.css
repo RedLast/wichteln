@@ -391,74 +391,9 @@
   height: 1mm;
 }
 
-.cols-3 .a4-body {
-  flex: 1;
-  width: 100%;
-  padding: 3.2mm 3.2mm 4.2mm;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  text-align: center;
-}
-.cols-3 .a4-head-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5mm;
-  text-align: left;
-  padding: 0 0.5mm;
-}
 .cols-3 .a4-head-text {
   min-width: 0;
   flex: 1;
-}
-.cols-3 .a4-qr {
-  width: 37mm;
-  height: 37mm;
-  margin: auto 0;
-  flex-shrink: 0;
-}
-
-.cols-2 .a4-body {
-  flex: 1;
-  width: 100%;
-  padding: 4mm 4.5mm 3.5mm;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 4.5mm;
-  text-align: left;
-}
-.cols-2 .a4-qr {
-  width: 44mm;
-  height: 44mm;
-  flex-shrink: 0;
-}
-
-.cols-herma .a4-body {
-  flex: 1;
-  width: 100%;
-  padding: 1.5mm 3mm;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 3.2mm;
-  text-align: left;
-}
-.cols-herma .a4-qr {
-  width: 27mm;
-  height: 27mm;
-  flex-shrink: 0;
-}
-.cols-herma .a4-herma-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.7mm;
 }
 .cols-herma .a4-herma-emblem {
   width: 11.5mm;
@@ -471,12 +406,6 @@
 .cols-herma .a4-herma-emblem svg {
   width: 100%;
   height: 100%;
-}
-
-.a4-qr svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 .a4-eyebrow-ticket {
@@ -518,29 +447,6 @@
   font-weight: 700;
   color: #222926;
   line-height: 1.15;
-}
-.a4-sub {
-  font-size: 6.8pt;
-  color: #646464;
-  line-height: 1.25;
-}
-.a4-sub-row {
-  width: 100%;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 1.5mm;
-}
-.a4-sub-row.has-ref {
-  justify-content: space-between;
-  padding: 0 0.5mm;
-}
-.a4-ref-inline {
-  font-family: Consolas, ui-monospace, monospace;
-  font-size: 6.2pt;
-  color: #838383;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 .a4-ref {
   position: absolute;

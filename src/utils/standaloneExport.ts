@@ -1,3 +1,4 @@
+import { scanHint, ticketArtwork, ticketFaceCss } from './printTicket';
 import { SCHAEFFLER_LOGO_DATA_URI } from './schaefflerLogo';
 import type { GeneratorConfig, SheetBuildSuccess } from './sheetBuilder';
 
@@ -37,7 +38,7 @@ export function buildStandaloneIndexHtml(assets: {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b1815" />
+  <meta name="theme-color" content="#0b1120" />
   <title>Weihnachtsfeier · Wichtel-Los</title>
   <!-- Generated with npm run pages. Noto Sans font license:
 ${assets.license.replaceAll('--', '—')} -->
@@ -539,63 +540,12 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .t-band-star { width: 2.3mm; height: 2.3mm; display: block; flex-shrink: 0; }
     .cols-herma .t-band-star { width: 2mm; height: 2mm; }
     .t-marker { position: absolute; left: 3.2mm; bottom: 0; width: 12mm; height: 1.2mm; z-index: 2; display: block; }
-    .cols-3 .t-body {
-      flex: 1;
-      width: 100%;
-      padding: 3.2mm 3.2mm 4.2mm;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
-    .cols-3 .t-head-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5mm;
-      text-align: left;
-      padding: 0 0.5mm;
-    }
+${ticketFaceCss}
     .cols-3 .t-head-text { min-width: 0; flex: 1; }
     .cols-3 .t-icon-mini { width: 7.5mm; height: 7.5mm; flex-shrink: 0; display: block; }
-    .cols-3 .t-qr { width: 37mm; height: 37mm; margin: auto 0; flex-shrink: 0; }
     .cols-2 .t-band { height: 11.4mm; }
     .cols-2 .t-marker { width: 16mm; height: 1.3mm; left: 4.5mm; }
     .cols-herma .t-marker { left: 3mm; width: 13mm; height: 1mm; }
-    .cols-2 .t-body {
-      flex: 1;
-      width: 100%;
-      padding: 4mm 4.5mm 3.5mm;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 4.5mm;
-      text-align: left;
-    }
-    .cols-2 .t-qr { width: 44mm; height: 44mm; flex-shrink: 0; }
-    .cols-2 .t-meta { display: flex; flex-direction: column; justify-content: center; gap: 1.8mm; min-width: 0; }
-    .cols-2 .t-art { width: 15mm; height: 16mm; display: block; margin-bottom: 0.5mm; }
-    .cols-herma .t-body {
-      flex: 1;
-      width: 100%;
-      padding: 1.5mm 3mm;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 3.2mm;
-      text-align: left;
-    }
-    .cols-herma .t-qr { width: 27mm; height: 27mm; flex-shrink: 0; }
-    .cols-herma .t-herma-meta {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.7mm;
-    }
     .cols-herma .t-herma-emblem {
       width: 11.5mm;
       height: 11.5mm;
@@ -605,7 +555,6 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       justify-content: center;
     }
     .cols-herma .t-herma-emblem svg { width: 100%; height: 100%; display: block; }
-    .t-qr svg { width: 100%; height: 100%; display: block; }
     .t-eyebrow {
       font-size: 6.1pt;
       font-weight: 700;
@@ -1155,9 +1104,8 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       return { minVersion: minVersion, encode: encode, toSvg: toSvg, downloadPng: downloadPng };
     })();
 
-    var damenArtLarge = '<svg class="t-art" viewBox="0 0 46 48" fill="none" aria-hidden="true"><circle cx="23" cy="24" r="17" stroke="#C98AA9" stroke-width="1.3" stroke-dasharray="3 2.5"/><polygon points="23,8 26.8,19.2 38,24 26.8,28.8 23,40 19.2,28.8 8,24 19.2,19.2" fill="#F5E6EE" stroke="#8E245C" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 15l18 18M32 15L14 33" stroke="#C98AA9" stroke-width="1.3" stroke-linecap="round"/><circle cx="23" cy="24" r="2.8" fill="#B8862D"/><circle cx="23" cy="5.5" r="1.5" fill="#B8862D"/><circle cx="23" cy="42.5" r="1.5" fill="#B8862D"/><circle cx="4.5" cy="24" r="1.5" fill="#00893D"/><circle cx="41.5" cy="24" r="1.5" fill="#00893D"/></svg>';
+    var ticketArtwork = ${JSON.stringify(ticketArtwork)};
     var damenIconMini = '<svg class="t-icon-mini" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,2.5 14.3,9.5 21.5,12 14.3,14.5 12,21.5 9.7,14.5 2.5,12 9.7,9.5" fill="#F5E6EE" stroke="#8E245C" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" stroke="#C98AA9" stroke-width="1.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2.1" fill="#B8862D"/></svg>';
-    var herrenArtLarge = '<svg class="t-art" viewBox="0 0 46 48" fill="none" aria-hidden="true"><polygon points="23,9 33,22 23,22" fill="#E4EDF5"/><polygon points="23,17 37,32 23,32" fill="#E4EDF5"/><polygon points="23,25 41,41 23,41" fill="#E4EDF5"/><polygon points="23,9 13,22 33,22" stroke="#1C3F5E" stroke-width="1.4" stroke-linejoin="round"/><polyline points="16,22 9,32 37,32 30,22" stroke="#1C3F5E" stroke-width="1.4" stroke-linejoin="round"/><polyline points="13,32 5,41 41,41 33,32" stroke="#1C3F5E" stroke-width="1.4" stroke-linejoin="round"/><rect x="20" y="41" width="6" height="5.5" stroke="#1C3F5E" stroke-width="1.4"/><path d="M23 2.5v5M20.5 5h5" stroke="#B8862D" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="28" r="1.6" fill="#B4232C"/><circle cx="29" cy="36.5" r="1.6" fill="#B8862D"/><circle cx="16" cy="37" r="1.5" fill="#00893D"/></svg>';
     var herrenIconMini = '<svg class="t-icon-mini" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,5 17.5,12.5 12,12.5" fill="#E4EDF5"/><polygon points="12,10.5 20,19 12,19" fill="#E4EDF5"/><polygon points="12,5 6.5,12.5 17.5,12.5" stroke="#1C3F5E" stroke-width="1.3" stroke-linejoin="round"/><polyline points="8.5,12.5 4,19 20,19 15.5,12.5" stroke="#1C3F5E" stroke-width="1.3" stroke-linejoin="round"/><rect x="10.4" y="19" width="3.2" height="3" stroke="#1C3F5E" stroke-width="1.2"/><path d="M12 1.5v2.4M10.8 2.7h2.4" stroke="#B8862D" stroke-width="1.2" stroke-linecap="round"/><circle cx="9.8" cy="16.2" r="1.2" fill="#B4232C"/></svg>';
 
     var qrPreviewDialog = document.getElementById("qrPreviewDialog");
@@ -1523,52 +1471,24 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
             ticket.setAttribute("aria-label", "Los Nr. " + item.num + " (" + item.label + ") öffnen");
             ticket.addEventListener("click", function () { openPreview(item, item.url, item.token, qrGrid); });
 
-            var band = document.createElement("div");
-            band.className = "t-band";
-            band.innerHTML = buildBandHtml(item.label, "WICHTELN", isHerren);
-
-            var body = document.createElement("div");
-            body.className = "t-body";
-
+            var face = document.createElement("div");
+            face.className = "print-face";
+            face.dataset.layout = layout;
+            var art = document.createElement("div");
+            art.className = "print-art";
+            art.innerHTML = ticketArtwork[layout][item.group];
             var qrDiv = document.createElement("div");
-            qrDiv.className = "t-qr";
+            qrDiv.className = "print-qr";
             qrDiv.innerHTML = QR.toSvg(qrGrid, 4);
-
-            var eyebrow = document.createElement("div");
-            eyebrow.className = "t-eyebrow";
-            eyebrow.textContent = eventLine;
-
-            var title = document.createElement("div");
-            title.className = "t-title";
-            title.textContent = cardTitle;
-
-            if (isHerma) {
-              var hermaMeta = document.createElement("div");
-              hermaMeta.className = "t-herma-meta";
-              hermaMeta.append(eyebrow, title);
-              var emblemWrap = document.createElement("div");
-              emblemWrap.className = "t-herma-emblem";
-              emblemWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
-              body.append(qrDiv, hermaMeta, emblemWrap);
-            } else if (layout === "2x3") {
-              var meta = document.createElement("div");
-              meta.className = "t-meta";
-              meta.innerHTML = isHerren ? herrenArtLarge : damenArtLarge;
-              meta.append(eyebrow, title);
-              body.append(qrDiv, meta);
-            } else {
-              var headRow = document.createElement("div");
-              headRow.className = "t-head-row";
-              var headText = document.createElement("div");
-              headText.className = "t-head-text";
-              headText.append(eyebrow, title);
-              var iconWrap = document.createElement("div");
-              iconWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
-              headRow.append(headText, iconWrap.firstElementChild);
-              body.append(headRow, qrDiv);
-            }
-
-            ticket.append(band, body);
+            face.append(art, qrDiv);
+            var lines = { group: item.label, title: cardTitle, event: eventLine, hint: "${scanHint}" };
+            Object.keys(lines).forEach(function (key) {
+              var line = document.createElement("span");
+              line.className = "print-" + key;
+              line.textContent = lines[key];
+              face.appendChild(line);
+            });
+            ticket.appendChild(face);
 
             if (showRef) {
               var ref = document.createElement("div");

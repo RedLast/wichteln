@@ -1,3 +1,4 @@
+import { eventInk, faceLines, faces, inks, scanHint, textInk, ticketArt } from './printTicket';
 import { jsPDF } from 'jspdf';
 import type {
   GeneratedTicket,
@@ -345,120 +346,32 @@ function drawTicketCard(
 ): void {
   const isHerren = item.group === 'herren';
   const isHerma = layout === 'herma97x42';
-  const palette = isHerren ? COLORS.herren : COLORS.damen;
+  const palette = inks[item.group];
+  for (const { color, path } of ticketArt(layout, isHerren)) {
+    doc.setFillColor(color);
+    doc.path(path.map(({ op, c }) => ({
+      op, c: c.map((coordinate, i) => coordinate + (i % 2 ? y : x)),
+    }))).fill();
+  }
+  doc.setDrawColor(palette.edge);
+  doc.setLineWidth(.3);
+  doc.setLineDashPattern(isHerma ? [] : [1.2, 1], 0);
+  doc.rect(x, y, w, h, 'S');
+  doc.setLineDashPattern([], 0);
 
-  const bandH = isHerma ? 7.4 : layout === '2x3' ? 11.4 : 10.2;
-  const padX = isHerma ? 3 : layout === '2x3' ? 4.5 : 3.2;
-
-  drawCardFrameAndBand(doc, {
-    x,
-    y,
-    w,
-    h,
-    bandH,
-    padX,
-    markerW: isHerma ? 13 : layout === '2x3' ? 16 : 12,
-    markerH: isHerma ? 1.0 : layout === '2x3' ? 1.3 : 1.2,
-    groupFontPt: isHerma ? 6.8 : layout === '2x3' ? 8.2 : 7.4,
-    tagFontPt: isHerma ? 5.4 : layout === '2x3' ? 6.4 : 5.8,
-    starR: isHerma ? 0.95 : 1.1,
-    isHerma,
-    isHerren,
-    groupLabel: item.label,
-    tagLabel: 'WICHTELN',
-  });
-
-  const bodyY = y + bandH;
-  const bodyH = h - bandH;
-
-  if (isHerma) {
-    const qrSize = 27;
-    const qrX = x + 3;
-    const qrY = bodyY + (bodyH - qrSize) / 2;
-    drawQrVector(doc, item.grid, qrX, qrY, qrSize);
-
-    const emblemSize = 11.5;
-    const emblemX = x + w - 3 - emblemSize;
-    const emblemY = bodyY + (bodyH - emblemSize) / 2;
-    if (isHerren) {
-      drawHerrenEmblem(doc, emblemX, emblemY, emblemSize);
-    } else {
-      drawDamenEmblem(doc, emblemX, emblemY, emblemSize);
-    }
-
-    const metaX = qrX + qrSize + 3.2;
-    const metaMaxW = Math.max(16, emblemX - 2.5 - metaX);
-    const midY = bodyY + bodyH / 2;
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(5.6);
-    setText(doc, palette.accent);
-    doc.text(fitTextSingleLine(doc, eventLine.toUpperCase(), metaMaxW), metaX, midY - 1.6);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    setText(doc, COLORS.ink);
-    doc.text(fitTextSingleLine(doc, cardTitle, metaMaxW), metaX, midY + 3.2);
-  } else if (layout === '2x3') {
-    const qrSize = 44;
-    const qrX = x + 4.5;
-    const qrY = bodyY + (bodyH - qrSize) / 2;
-    drawQrVector(doc, item.grid, qrX, qrY, qrSize);
-
-    const metaX = qrX + qrSize + 4.5;
-    const metaMaxW = Math.max(18, x + w - 4 - metaX);
-    const emblemSize = 14.5;
-    const emblemY = bodyY + 12;
-    if (isHerren) {
-      drawHerrenEmblem(doc, metaX, emblemY, emblemSize);
-    } else {
-      drawDamenEmblem(doc, metaX, emblemY, emblemSize);
-    }
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.1);
-    setText(doc, palette.accent);
-    doc.text(
-      fitTextSingleLine(doc, eventLine.toUpperCase(), metaMaxW),
-      metaX,
-      emblemY + emblemSize + 5.5
-    );
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(11.8);
-    setText(doc, COLORS.text);
-    doc.text(
-      fitTextSingleLine(doc, cardTitle, metaMaxW),
-      metaX,
-      emblemY + emblemSize + 11.2
-    );
-  } else {
-    // 3x3 layout
-    const headX = x + 3.6;
-    const emblemSize = 7.5;
-    const emblemX = x + w - 3.6 - emblemSize;
-    const headMaxW = Math.max(18, emblemX - 1.5 - headX);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(5.8);
-    setText(doc, palette.accent);
-    doc.text(fitTextSingleLine(doc, eventLine.toUpperCase(), headMaxW), headX, bodyY + 5.4);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.8);
-    setText(doc, COLORS.text);
-    doc.text(fitTextSingleLine(doc, cardTitle, headMaxW), headX, bodyY + 9.8);
-
-    if (isHerren) {
-      drawHerrenEmblem(doc, emblemX, bodyY + 3.1, emblemSize);
-    } else {
-      drawDamenEmblem(doc, emblemX, bodyY + 3.1, emblemSize);
-    }
-
-    const qrSize = 37;
-    const qrX = x + (w - qrSize) / 2;
-    const qrY = bodyY + 15.5;
-    drawQrVector(doc, item.grid, qrX, qrY, qrSize);
+  const [left, top, size] = faces[layout].qr;
+  drawQrVector(doc, item.grid, x + left, y + top, size);
+  const copy = { group: item.label.toUpperCase(), title: cardTitle, event: eventLine, hint: scanHint };
+  const lines = faceLines(layout);
+  for (const key of Object.keys(lines) as Array<keyof typeof lines>) {
+    const line = lines[key];
+    doc.setFont('helvetica', key === 'event' ? 'normal' : 'bold');
+    doc.setFontSize(line.pt);
+    doc.setTextColor(key === 'title' ? textInk : key === 'event' ? eventInk : palette.accent);
+    const text = fitTextSingleLine(doc, copy[key], line.w);
+    doc.text(text, x + line.x + (line.center ? line.w / 2 : 0), y + line.y + line.pt * .12, {
+      align: line.center ? 'center' : 'left',
+    });
   }
 
   if (showRef) {

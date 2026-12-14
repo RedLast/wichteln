@@ -462,63 +462,41 @@
     .t-band-star { width: 2.3mm; height: 2.3mm; display: block; flex-shrink: 0; }
     .cols-herma .t-band-star { width: 2mm; height: 2mm; }
     .t-marker { position: absolute; left: 3.2mm; bottom: 0; width: 12mm; height: 1.2mm; z-index: 2; display: block; }
-    .cols-3 .t-body {
-      flex: 1;
-      width: 100%;
-      padding: 3.2mm 3.2mm 4.2mm;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
-    .cols-3 .t-head-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5mm;
-      text-align: left;
-      padding: 0 0.5mm;
-    }
+
+  /* Measure from the cut line, compensating the button's 0.3 mm border. */
+  .print-face { position: absolute; inset: -.3mm; color: #932C59; font-family: Arial, sans-serif; }
+  .is-herren .print-face { color: #204D77; }
+  .print-art, .print-qr, .print-face > span { position: absolute; }
+  .print-art { inset: 0; }
+  .print-face svg { display: block; width: 100%; height: 100%; }
+  .print-face > span {
+    display: block; line-height: 1.2; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; font-weight: 700; transform: translateY(-50%);
+  }
+  .print-face .print-group { letter-spacing: .14em; text-transform: uppercase; }
+  .print-face .print-title { letter-spacing: -.025em; color: #192539; }
+  .print-face .print-event { color: #454F61; font-weight: 400; }
+  .print-face[data-layout="herma97x42"] .print-qr { left:2.5mm; top:5.865mm; width:27mm; height:27mm; }
+      .print-face[data-layout="herma97x42"] .print-group { left:36.5mm; top:7.6mm; width:32mm; font-size:8pt; text-align:left; }
+.print-face[data-layout="herma97x42"] .print-title { left:36.5mm; top:15mm; width:32mm; font-size:14pt; text-align:left; }
+.print-face[data-layout="herma97x42"] .print-event { left:36.5mm; top:21mm; width:32mm; font-size:7.2pt; text-align:left; }
+.print-face[data-layout="herma97x42"] .print-hint { left:36.5mm; top:30.7mm; width:32mm; font-size:8pt; text-align:left; }
+.print-face[data-layout="3x3"] .print-qr { left:8.166666666666668mm; top:26mm; width:37mm; height:37mm; }
+      .print-face[data-layout="3x3"] .print-group { left:3.6mm; top:5.2mm; width:29.5mm; font-size:8pt; text-align:left; }
+.print-face[data-layout="3x3"] .print-title { left:3.6mm; top:11.6mm; width:29.5mm; font-size:12.5pt; text-align:left; }
+.print-face[data-layout="3x3"] .print-event { left:3.6mm; top:17.3mm; width:29.5mm; font-size:7.2pt; text-align:left; }
+.print-face[data-layout="3x3"] .print-hint { left:3mm; top:67.5mm; width:47.333333333333336mm; font-size:8pt; text-align:center; }
+.print-face[data-layout="2x3"] .print-qr { left:2.5mm; top:11mm; width:44mm; height:44mm; }
+      .print-face[data-layout="2x3"] .print-group { left:51mm; top:43mm; width:29.5mm; font-size:8pt; text-align:center; }
+.print-face[data-layout="2x3"] .print-title { left:51mm; top:50.5mm; width:29.5mm; font-size:12.5pt; text-align:center; }
+.print-face[data-layout="2x3"] .print-event { left:51mm; top:57mm; width:29.5mm; font-size:7.2pt; text-align:center; }
+.print-face[data-layout="2x3"] .print-hint { left:2mm; top:62mm; width:45mm; font-size:8pt; text-align:center; }
+
     .cols-3 .t-head-text { min-width: 0; flex: 1; }
     .cols-3 .t-icon-mini { width: 7.5mm; height: 7.5mm; flex-shrink: 0; display: block; }
-    .cols-3 .t-qr { width: 37mm; height: 37mm; margin: auto 0; flex-shrink: 0; }
     .cols-2 .t-band { height: 11.4mm; }
     .cols-2 .t-marker { width: 16mm; height: 1.3mm; left: 4.5mm; }
     .cols-herma .t-marker { left: 3mm; width: 13mm; height: 1mm; }
-    .cols-2 .t-body {
-      flex: 1;
-      width: 100%;
-      padding: 4mm 4.5mm 3.5mm;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 4.5mm;
-      text-align: left;
-    }
-    .cols-2 .t-qr { width: 44mm; height: 44mm; flex-shrink: 0; }
-    .cols-2 .t-meta { display: flex; flex-direction: column; justify-content: center; gap: 1.8mm; min-width: 0; }
-    .cols-2 .t-art { width: 15mm; height: 16mm; display: block; margin-bottom: 0.5mm; }
-    .cols-herma .t-body {
-      flex: 1;
-      width: 100%;
-      padding: 1.5mm 3mm;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 3.2mm;
-      text-align: left;
-    }
-    .cols-herma .t-qr { width: 27mm; height: 27mm; flex-shrink: 0; }
-    .cols-herma .t-herma-meta {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.7mm;
-    }
     .cols-herma .t-herma-emblem {
       width: 11.5mm;
       height: 11.5mm;
@@ -528,7 +506,6 @@
       justify-content: center;
     }
     .cols-herma .t-herma-emblem svg { width: 100%; height: 100%; display: block; }
-    .t-qr svg { width: 100%; height: 100%; display: block; }
     .t-eyebrow {
       font-size: 6.1pt;
       font-weight: 700;
@@ -1078,9 +1055,8 @@
       return { minVersion: minVersion, encode: encode, toSvg: toSvg, downloadPng: downloadPng };
     })();
 
-    var damenArtLarge = '<svg class="t-art" viewBox="0 0 46 48" fill="none" aria-hidden="true"><circle cx="23" cy="24" r="17" stroke="#C98AA9" stroke-width="1.3" stroke-dasharray="3 2.5"/><polygon points="23,8 26.8,19.2 38,24 26.8,28.8 23,40 19.2,28.8 8,24 19.2,19.2" fill="#F5E6EE" stroke="#8E245C" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 15l18 18M32 15L14 33" stroke="#C98AA9" stroke-width="1.3" stroke-linecap="round"/><circle cx="23" cy="24" r="2.8" fill="#B8862D"/><circle cx="23" cy="5.5" r="1.5" fill="#B8862D"/><circle cx="23" cy="42.5" r="1.5" fill="#B8862D"/><circle cx="4.5" cy="24" r="1.5" fill="#00893D"/><circle cx="41.5" cy="24" r="1.5" fill="#00893D"/></svg>';
+    var ticketArtwork = {"herma97x42":{"damen":"<svg aria-hidden=\"true\" viewBox=\"0 0 92.12 38.73\" preserveAspectRatio=\"none\"><path fill=\"#FCF1F5\" d=\"M32 0L92.12 0L92.12 38.73L32 38.73Z\"/><path fill=\"#D799B2\" d=\"M31.88 3.6L32.12 3.6L32.12 4.75L31.88 4.75Z\"/><path fill=\"#D799B2\" d=\"M31.88 6L32.12 6L32.12 7.15L31.88 7.15Z\"/><path fill=\"#D799B2\" d=\"M31.88 8.4L32.12 8.4L32.12 9.55L31.88 9.55Z\"/><path fill=\"#D799B2\" d=\"M31.88 10.8L32.12 10.8L32.12 11.95L31.88 11.95Z\"/><path fill=\"#D799B2\" d=\"M31.88 13.2L32.12 13.2L32.12 14.35L31.88 14.35Z\"/><path fill=\"#D799B2\" d=\"M31.88 15.6L32.12 15.6L32.12 16.75L31.88 16.75Z\"/><path fill=\"#D799B2\" d=\"M31.88 18L32.12 18L32.12 19.15L31.88 19.15Z\"/><path fill=\"#D799B2\" d=\"M31.88 20.4L32.12 20.4L32.12 21.55L31.88 21.55Z\"/><path fill=\"#D799B2\" d=\"M31.88 22.8L32.12 22.8L32.12 23.95L31.88 23.95Z\"/><path fill=\"#D799B2\" d=\"M31.88 25.2L32.12 25.2L32.12 26.35L31.88 26.35Z\"/><path fill=\"#D799B2\" d=\"M31.88 27.6L32.12 27.6L32.12 28.75L31.88 28.75Z\"/><path fill=\"#D799B2\" d=\"M31.88 30L32.12 30L32.12 31.15L31.88 31.15Z\"/><path fill=\"#D799B2\" d=\"M31.88 32.4L32.12 32.4L32.12 33.55L31.88 33.55Z\"/><path fill=\"#C58731\" d=\"M32 0.55L32.286 1.364L33.1 1.65L32.286 1.936L32 2.75L31.714 1.936L30.9 1.65L31.714 1.364Z\"/><path fill=\"#C58731\" d=\"M32 35.98L32.286 36.794L33.1 37.08L32.286 37.366L32 38.18L31.714 37.366L30.9 37.08L31.714 36.794Z\"/><path fill=\"#C58731\" d=\"M70.18 11.75L70.617 12.993L71.86 13.43L70.617 13.867L70.18 15.11L69.743 13.867L68.5 13.43L69.743 12.993Z\"/><path fill=\"#CE5681\" d=\"M86.56 9.65L86.888 10.582L87.82 10.91L86.888 11.238L86.56 12.17L86.232 11.238L85.3 10.91L86.232 10.582Z\"/><path fill=\"#C58731\" d=\"M88.24 22.04L88.513 22.817L89.29 23.09L88.513 23.363L88.24 24.14L87.967 23.363L87.19 23.09L87.967 22.817Z\"/><path fill=\"#D799B2\" d=\"M69.55 24.56L69.768 25.182L70.39 25.4L69.768 25.618L69.55 26.24L69.332 25.618L68.71 25.4L69.332 25.182Z\"/><path fill=\"#C58731\" d=\"M76.48 8.6L76.644 9.066L77.11 9.23L76.644 9.394L76.48 9.86L76.316 9.394L75.85 9.23L76.316 9.066Z\"/><path fill=\"#CE5681\" d=\"M72.28 17.84L85.72 17.84L85.72 27.29L72.28 27.29Z\"/><path fill=\"#932C59\" d=\"M79 17.84L85.72 17.84L85.72 27.29L79 27.29Z\"/><path fill=\"#D799B2\" d=\"M73.96 19.1L74.17 19.1L74.17 27.08L73.96 27.08Z\"/><path fill=\"#D799B2\" d=\"M75.85 19.1L76.06 19.1L76.06 27.08L75.85 27.08Z\"/><path fill=\"#CE5681\" d=\"M82.15 19.1L82.36 19.1L82.36 27.08L82.15 27.08Z\"/><path fill=\"#CE5681\" d=\"M84.04 19.1L84.25 19.1L84.25 27.08L84.04 27.08Z\"/><path fill=\"#F6C470\" d=\"M72.28 21.83L85.72 21.83L85.72 23.72L72.28 23.72Z\"/><path fill=\"#F6C470\" d=\"M77.74 17.84L80.26 17.84L80.26 27.29L77.74 27.29Z\"/><path fill=\"#932C59\" d=\"M72.28 17.84L85.72 17.84L85.72 19.1L72.28 19.1Z\"/><path fill=\"#CE5681\" d=\"M71.44 15.32L86.56 15.32L86.56 18.47L71.44 18.47Z\"/><path fill=\"#932C59\" d=\"M79 15.32L86.56 15.32L86.56 18.47L79 18.47Z\"/><path fill=\"#F6C470\" d=\"M77.74 15.32L80.26 15.32L80.26 18.47L77.74 18.47Z\"/><path fill=\"#C58731\" d=\"M79 15.32C76.06 8.81 71.65 11.75 74.17 14.48C74.8 15.32 76.27 15.32 79 15.32Z\"/><path fill=\"#FCF1F5\" d=\"M77.74 14.48C75.22 11.54 72.7 14.27 77.74 14.48Z\"/><path fill=\"#F6C470\" d=\"M79 15.32L76.48 17.63L75.01 17.63L77.95 15.32Z\"/><path fill=\"#C58731\" d=\"M79 15.32C81.94 8.81 86.35 11.75 83.83 14.48C83.2 15.32 81.73 15.32 79 15.32Z\"/><path fill=\"#FCF1F5\" d=\"M80.26 14.48C82.78 11.54 85.3 14.27 80.26 14.48Z\"/><path fill=\"#F6C470\" d=\"M79 15.32L81.52 17.63L82.99 17.63L80.05 15.32Z\"/><path fill=\"#F6C470\" d=\"M78.055 14.27L79.945 14.27L79.945 15.95L78.055 15.95Z\"/></svg>","herren":"<svg aria-hidden=\"true\" viewBox=\"0 0 92.12 38.73\" preserveAspectRatio=\"none\"><path fill=\"#EDF6FC\" d=\"M32 0L92.12 0L92.12 38.73L32 38.73Z\"/><path fill=\"#92B8D5\" d=\"M31.88 3.6L32.12 3.6L32.12 4.75L31.88 4.75Z\"/><path fill=\"#92B8D5\" d=\"M31.88 6L32.12 6L32.12 7.15L31.88 7.15Z\"/><path fill=\"#92B8D5\" d=\"M31.88 8.4L32.12 8.4L32.12 9.55L31.88 9.55Z\"/><path fill=\"#92B8D5\" d=\"M31.88 10.8L32.12 10.8L32.12 11.95L31.88 11.95Z\"/><path fill=\"#92B8D5\" d=\"M31.88 13.2L32.12 13.2L32.12 14.35L31.88 14.35Z\"/><path fill=\"#92B8D5\" d=\"M31.88 15.6L32.12 15.6L32.12 16.75L31.88 16.75Z\"/><path fill=\"#92B8D5\" d=\"M31.88 18L32.12 18L32.12 19.15L31.88 19.15Z\"/><path fill=\"#92B8D5\" d=\"M31.88 20.4L32.12 20.4L32.12 21.55L31.88 21.55Z\"/><path fill=\"#92B8D5\" d=\"M31.88 22.8L32.12 22.8L32.12 23.95L31.88 23.95Z\"/><path fill=\"#92B8D5\" d=\"M31.88 25.2L32.12 25.2L32.12 26.35L31.88 26.35Z\"/><path fill=\"#92B8D5\" d=\"M31.88 27.6L32.12 27.6L32.12 28.75L31.88 28.75Z\"/><path fill=\"#92B8D5\" d=\"M31.88 30L32.12 30L32.12 31.15L31.88 31.15Z\"/><path fill=\"#92B8D5\" d=\"M31.88 32.4L32.12 32.4L32.12 33.55L31.88 33.55Z\"/><path fill=\"#C58731\" d=\"M32 0.55L32.286 1.364L33.1 1.65L32.286 1.936L32 2.75L31.714 1.936L30.9 1.65L31.714 1.364Z\"/><path fill=\"#C58731\" d=\"M32 35.98L32.286 36.794L33.1 37.08L32.286 37.366L32 38.18L31.714 37.366L30.9 37.08L31.714 36.794Z\"/><path fill=\"#C58731\" d=\"M70.18 11.75L70.617 12.993L71.86 13.43L70.617 13.867L70.18 15.11L69.743 13.867L68.5 13.43L69.743 12.993Z\"/><path fill=\"#4087B9\" d=\"M86.56 9.65L86.888 10.582L87.82 10.91L86.888 11.238L86.56 12.17L86.232 11.238L85.3 10.91L86.232 10.582Z\"/><path fill=\"#C58731\" d=\"M88.24 22.04L88.513 22.817L89.29 23.09L88.513 23.363L88.24 24.14L87.967 23.363L87.19 23.09L87.967 22.817Z\"/><path fill=\"#92B8D5\" d=\"M69.55 24.56L69.768 25.182L70.39 25.4L69.768 25.618L69.55 26.24L69.332 25.618L68.71 25.4L69.332 25.182Z\"/><path fill=\"#C58731\" d=\"M76.48 8.6L76.644 9.066L77.11 9.23L76.644 9.394L76.48 9.86L76.316 9.394L75.85 9.23L76.316 9.066Z\"/><path fill=\"#4087B9\" d=\"M72.28 17.84L85.72 17.84L85.72 27.29L72.28 27.29Z\"/><path fill=\"#204D77\" d=\"M79 17.84L85.72 17.84L85.72 27.29L79 27.29Z\"/><path fill=\"#92B8D5\" d=\"M73.96 19.1L74.17 19.1L74.17 27.08L73.96 27.08Z\"/><path fill=\"#92B8D5\" d=\"M75.85 19.1L76.06 19.1L76.06 27.08L75.85 27.08Z\"/><path fill=\"#4087B9\" d=\"M82.15 19.1L82.36 19.1L82.36 27.08L82.15 27.08Z\"/><path fill=\"#4087B9\" d=\"M84.04 19.1L84.25 19.1L84.25 27.08L84.04 27.08Z\"/><path fill=\"#F6C470\" d=\"M72.28 21.83L85.72 21.83L85.72 23.72L72.28 23.72Z\"/><path fill=\"#F6C470\" d=\"M77.74 17.84L80.26 17.84L80.26 27.29L77.74 27.29Z\"/><path fill=\"#204D77\" d=\"M72.28 17.84L85.72 17.84L85.72 19.1L72.28 19.1Z\"/><path fill=\"#4087B9\" d=\"M71.44 15.32L86.56 15.32L86.56 18.47L71.44 18.47Z\"/><path fill=\"#204D77\" d=\"M79 15.32L86.56 15.32L86.56 18.47L79 18.47Z\"/><path fill=\"#F6C470\" d=\"M77.74 15.32L80.26 15.32L80.26 18.47L77.74 18.47Z\"/><path fill=\"#C58731\" d=\"M79 15.32C76.06 8.81 71.65 11.75 74.17 14.48C74.8 15.32 76.27 15.32 79 15.32Z\"/><path fill=\"#EDF6FC\" d=\"M77.74 14.48C75.22 11.54 72.7 14.27 77.74 14.48Z\"/><path fill=\"#F6C470\" d=\"M79 15.32L76.48 17.63L75.01 17.63L77.95 15.32Z\"/><path fill=\"#C58731\" d=\"M79 15.32C81.94 8.81 86.35 11.75 83.83 14.48C83.2 15.32 81.73 15.32 79 15.32Z\"/><path fill=\"#EDF6FC\" d=\"M80.26 14.48C82.78 11.54 85.3 14.27 80.26 14.48Z\"/><path fill=\"#F6C470\" d=\"M79 15.32L81.52 17.63L82.99 17.63L80.05 15.32Z\"/><path fill=\"#F6C470\" d=\"M78.055 14.27L79.945 14.27L79.945 15.95L78.055 15.95Z\"/></svg>"},"3x3":{"damen":"<svg aria-hidden=\"true\" viewBox=\"0 0 53.333333333333336 76\" preserveAspectRatio=\"none\"><path fill=\"#FCF1F5\" d=\"M0 0L53.333 0L53.333 23L0 23Z\"/><path fill=\"#D799B2\" d=\"M3.6 22.88L4.75 22.88L4.75 23.12L3.6 23.12Z\"/><path fill=\"#D799B2\" d=\"M6 22.88L7.15 22.88L7.15 23.12L6 23.12Z\"/><path fill=\"#D799B2\" d=\"M8.4 22.88L9.55 22.88L9.55 23.12L8.4 23.12Z\"/><path fill=\"#D799B2\" d=\"M10.8 22.88L11.95 22.88L11.95 23.12L10.8 23.12Z\"/><path fill=\"#D799B2\" d=\"M13.2 22.88L14.35 22.88L14.35 23.12L13.2 23.12Z\"/><path fill=\"#D799B2\" d=\"M15.6 22.88L16.75 22.88L16.75 23.12L15.6 23.12Z\"/><path fill=\"#D799B2\" d=\"M18 22.88L19.15 22.88L19.15 23.12L18 23.12Z\"/><path fill=\"#D799B2\" d=\"M20.4 22.88L21.55 22.88L21.55 23.12L20.4 23.12Z\"/><path fill=\"#D799B2\" d=\"M22.8 22.88L23.95 22.88L23.95 23.12L22.8 23.12Z\"/><path fill=\"#D799B2\" d=\"M25.2 22.88L26.35 22.88L26.35 23.12L25.2 23.12Z\"/><path fill=\"#D799B2\" d=\"M27.6 22.88L28.75 22.88L28.75 23.12L27.6 23.12Z\"/><path fill=\"#D799B2\" d=\"M30 22.88L31.15 22.88L31.15 23.12L30 23.12Z\"/><path fill=\"#D799B2\" d=\"M32.4 22.88L33.55 22.88L33.55 23.12L32.4 23.12Z\"/><path fill=\"#D799B2\" d=\"M34.8 22.88L35.95 22.88L35.95 23.12L34.8 23.12Z\"/><path fill=\"#D799B2\" d=\"M37.2 22.88L38.35 22.88L38.35 23.12L37.2 23.12Z\"/><path fill=\"#D799B2\" d=\"M39.6 22.88L40.75 22.88L40.75 23.12L39.6 23.12Z\"/><path fill=\"#D799B2\" d=\"M42 22.88L43.15 22.88L43.15 23.12L42 23.12Z\"/><path fill=\"#D799B2\" d=\"M44.4 22.88L45.55 22.88L45.55 23.12L44.4 23.12Z\"/><path fill=\"#D799B2\" d=\"M46.8 22.88L47.95 22.88L47.95 23.12L46.8 23.12Z\"/><path fill=\"#D799B2\" d=\"M49.2 22.88L50.35 22.88L50.35 23.12L49.2 23.12Z\"/><path fill=\"#C58731\" d=\"M1.65 21.9L1.936 22.714L2.75 23L1.936 23.286L1.65 24.1L1.364 23.286L0.55 23L1.364 22.714Z\"/><path fill=\"#C58731\" d=\"M51.683 21.9L51.969 22.714L52.783 23L51.969 23.286L51.683 24.1L51.397 23.286L50.583 23L51.397 22.714Z\"/><path fill=\"#C58731\" d=\"M34.15 5.275L34.514 6.311L35.55 6.675L34.514 7.039L34.15 8.075L33.786 7.039L32.75 6.675L33.786 6.311Z\"/><path fill=\"#CE5681\" d=\"M47.8 3.525L48.073 4.302L48.85 4.575L48.073 4.848L47.8 5.625L47.527 4.848L46.75 4.575L47.527 4.302Z\"/><path fill=\"#C58731\" d=\"M49.2 13.85L49.428 14.498L50.075 14.725L49.428 14.952L49.2 15.6L48.973 14.952L48.325 14.725L48.973 14.498Z\"/><path fill=\"#D799B2\" d=\"M33.625 15.95L33.807 16.468L34.325 16.65L33.807 16.832L33.625 17.35L33.443 16.832L32.925 16.65L33.443 16.468Z\"/><path fill=\"#C58731\" d=\"M39.4 2.65L39.536 3.039L39.925 3.175L39.536 3.312L39.4 3.7L39.264 3.312L38.875 3.175L39.264 3.039Z\"/><path fill=\"#CE5681\" d=\"M35.9 10.35L47.1 10.35L47.1 18.225L35.9 18.225Z\"/><path fill=\"#932C59\" d=\"M41.5 10.35L47.1 10.35L47.1 18.225L41.5 18.225Z\"/><path fill=\"#D799B2\" d=\"M37.3 11.4L37.475 11.4L37.475 18.05L37.3 18.05Z\"/><path fill=\"#D799B2\" d=\"M38.875 11.4L39.05 11.4L39.05 18.05L38.875 18.05Z\"/><path fill=\"#CE5681\" d=\"M44.125 11.4L44.3 11.4L44.3 18.05L44.125 18.05Z\"/><path fill=\"#CE5681\" d=\"M45.7 11.4L45.875 11.4L45.875 18.05L45.7 18.05Z\"/><path fill=\"#F6C470\" d=\"M35.9 13.675L47.1 13.675L47.1 15.25L35.9 15.25Z\"/><path fill=\"#F6C470\" d=\"M40.45 10.35L42.55 10.35L42.55 18.225L40.45 18.225Z\"/><path fill=\"#932C59\" d=\"M35.9 10.35L47.1 10.35L47.1 11.4L35.9 11.4Z\"/><path fill=\"#CE5681\" d=\"M35.2 8.25L47.8 8.25L47.8 10.875L35.2 10.875Z\"/><path fill=\"#932C59\" d=\"M41.5 8.25L47.8 8.25L47.8 10.875L41.5 10.875Z\"/><path fill=\"#F6C470\" d=\"M40.45 8.25L42.55 8.25L42.55 10.875L40.45 10.875Z\"/><path fill=\"#C58731\" d=\"M41.5 8.25C39.05 2.825 35.375 5.275 37.475 7.55C38 8.25 39.225 8.25 41.5 8.25Z\"/><path fill=\"#FCF1F5\" d=\"M40.45 7.55C38.35 5.1 36.25 7.375 40.45 7.55Z\"/><path fill=\"#F6C470\" d=\"M41.5 8.25L39.4 10.175L38.175 10.175L40.625 8.25Z\"/><path fill=\"#C58731\" d=\"M41.5 8.25C43.95 2.825 47.625 5.275 45.525 7.55C45 8.25 43.775 8.25 41.5 8.25Z\"/><path fill=\"#FCF1F5\" d=\"M42.55 7.55C44.65 5.1 46.75 7.375 42.55 7.55Z\"/><path fill=\"#F6C470\" d=\"M41.5 8.25L43.6 10.175L44.825 10.175L42.375 8.25Z\"/><path fill=\"#F6C470\" d=\"M40.712 7.375L42.288 7.375L42.288 8.775L40.712 8.775Z\"/></svg>","herren":"<svg aria-hidden=\"true\" viewBox=\"0 0 53.333333333333336 76\" preserveAspectRatio=\"none\"><path fill=\"#EDF6FC\" d=\"M0 0L53.333 0L53.333 23L0 23Z\"/><path fill=\"#92B8D5\" d=\"M3.6 22.88L4.75 22.88L4.75 23.12L3.6 23.12Z\"/><path fill=\"#92B8D5\" d=\"M6 22.88L7.15 22.88L7.15 23.12L6 23.12Z\"/><path fill=\"#92B8D5\" d=\"M8.4 22.88L9.55 22.88L9.55 23.12L8.4 23.12Z\"/><path fill=\"#92B8D5\" d=\"M10.8 22.88L11.95 22.88L11.95 23.12L10.8 23.12Z\"/><path fill=\"#92B8D5\" d=\"M13.2 22.88L14.35 22.88L14.35 23.12L13.2 23.12Z\"/><path fill=\"#92B8D5\" d=\"M15.6 22.88L16.75 22.88L16.75 23.12L15.6 23.12Z\"/><path fill=\"#92B8D5\" d=\"M18 22.88L19.15 22.88L19.15 23.12L18 23.12Z\"/><path fill=\"#92B8D5\" d=\"M20.4 22.88L21.55 22.88L21.55 23.12L20.4 23.12Z\"/><path fill=\"#92B8D5\" d=\"M22.8 22.88L23.95 22.88L23.95 23.12L22.8 23.12Z\"/><path fill=\"#92B8D5\" d=\"M25.2 22.88L26.35 22.88L26.35 23.12L25.2 23.12Z\"/><path fill=\"#92B8D5\" d=\"M27.6 22.88L28.75 22.88L28.75 23.12L27.6 23.12Z\"/><path fill=\"#92B8D5\" d=\"M30 22.88L31.15 22.88L31.15 23.12L30 23.12Z\"/><path fill=\"#92B8D5\" d=\"M32.4 22.88L33.55 22.88L33.55 23.12L32.4 23.12Z\"/><path fill=\"#92B8D5\" d=\"M34.8 22.88L35.95 22.88L35.95 23.12L34.8 23.12Z\"/><path fill=\"#92B8D5\" d=\"M37.2 22.88L38.35 22.88L38.35 23.12L37.2 23.12Z\"/><path fill=\"#92B8D5\" d=\"M39.6 22.88L40.75 22.88L40.75 23.12L39.6 23.12Z\"/><path fill=\"#92B8D5\" d=\"M42 22.88L43.15 22.88L43.15 23.12L42 23.12Z\"/><path fill=\"#92B8D5\" d=\"M44.4 22.88L45.55 22.88L45.55 23.12L44.4 23.12Z\"/><path fill=\"#92B8D5\" d=\"M46.8 22.88L47.95 22.88L47.95 23.12L46.8 23.12Z\"/><path fill=\"#92B8D5\" d=\"M49.2 22.88L50.35 22.88L50.35 23.12L49.2 23.12Z\"/><path fill=\"#C58731\" d=\"M1.65 21.9L1.936 22.714L2.75 23L1.936 23.286L1.65 24.1L1.364 23.286L0.55 23L1.364 22.714Z\"/><path fill=\"#C58731\" d=\"M51.683 21.9L51.969 22.714L52.783 23L51.969 23.286L51.683 24.1L51.397 23.286L50.583 23L51.397 22.714Z\"/><path fill=\"#C58731\" d=\"M34.15 5.275L34.514 6.311L35.55 6.675L34.514 7.039L34.15 8.075L33.786 7.039L32.75 6.675L33.786 6.311Z\"/><path fill=\"#4087B9\" d=\"M47.8 3.525L48.073 4.302L48.85 4.575L48.073 4.848L47.8 5.625L47.527 4.848L46.75 4.575L47.527 4.302Z\"/><path fill=\"#C58731\" d=\"M49.2 13.85L49.428 14.498L50.075 14.725L49.428 14.952L49.2 15.6L48.973 14.952L48.325 14.725L48.973 14.498Z\"/><path fill=\"#92B8D5\" d=\"M33.625 15.95L33.807 16.468L34.325 16.65L33.807 16.832L33.625 17.35L33.443 16.832L32.925 16.65L33.443 16.468Z\"/><path fill=\"#C58731\" d=\"M39.4 2.65L39.536 3.039L39.925 3.175L39.536 3.312L39.4 3.7L39.264 3.312L38.875 3.175L39.264 3.039Z\"/><path fill=\"#4087B9\" d=\"M35.9 10.35L47.1 10.35L47.1 18.225L35.9 18.225Z\"/><path fill=\"#204D77\" d=\"M41.5 10.35L47.1 10.35L47.1 18.225L41.5 18.225Z\"/><path fill=\"#92B8D5\" d=\"M37.3 11.4L37.475 11.4L37.475 18.05L37.3 18.05Z\"/><path fill=\"#92B8D5\" d=\"M38.875 11.4L39.05 11.4L39.05 18.05L38.875 18.05Z\"/><path fill=\"#4087B9\" d=\"M44.125 11.4L44.3 11.4L44.3 18.05L44.125 18.05Z\"/><path fill=\"#4087B9\" d=\"M45.7 11.4L45.875 11.4L45.875 18.05L45.7 18.05Z\"/><path fill=\"#F6C470\" d=\"M35.9 13.675L47.1 13.675L47.1 15.25L35.9 15.25Z\"/><path fill=\"#F6C470\" d=\"M40.45 10.35L42.55 10.35L42.55 18.225L40.45 18.225Z\"/><path fill=\"#204D77\" d=\"M35.9 10.35L47.1 10.35L47.1 11.4L35.9 11.4Z\"/><path fill=\"#4087B9\" d=\"M35.2 8.25L47.8 8.25L47.8 10.875L35.2 10.875Z\"/><path fill=\"#204D77\" d=\"M41.5 8.25L47.8 8.25L47.8 10.875L41.5 10.875Z\"/><path fill=\"#F6C470\" d=\"M40.45 8.25L42.55 8.25L42.55 10.875L40.45 10.875Z\"/><path fill=\"#C58731\" d=\"M41.5 8.25C39.05 2.825 35.375 5.275 37.475 7.55C38 8.25 39.225 8.25 41.5 8.25Z\"/><path fill=\"#EDF6FC\" d=\"M40.45 7.55C38.35 5.1 36.25 7.375 40.45 7.55Z\"/><path fill=\"#F6C470\" d=\"M41.5 8.25L39.4 10.175L38.175 10.175L40.625 8.25Z\"/><path fill=\"#C58731\" d=\"M41.5 8.25C43.95 2.825 47.625 5.275 45.525 7.55C45 8.25 43.775 8.25 41.5 8.25Z\"/><path fill=\"#EDF6FC\" d=\"M42.55 7.55C44.65 5.1 46.75 7.375 42.55 7.55Z\"/><path fill=\"#F6C470\" d=\"M41.5 8.25L43.6 10.175L44.825 10.175L42.375 8.25Z\"/><path fill=\"#F6C470\" d=\"M40.712 7.375L42.288 7.375L42.288 8.775L40.712 8.775Z\"/></svg>"},"2x3":{"damen":"<svg aria-hidden=\"true\" viewBox=\"0 0 82.5 76\" preserveAspectRatio=\"none\"><path fill=\"#FCF1F5\" d=\"M49 0L82.5 0L82.5 76L49 76Z\"/><path fill=\"#D799B2\" d=\"M48.88 3.6L49.12 3.6L49.12 4.75L48.88 4.75Z\"/><path fill=\"#D799B2\" d=\"M48.88 6L49.12 6L49.12 7.15L48.88 7.15Z\"/><path fill=\"#D799B2\" d=\"M48.88 8.4L49.12 8.4L49.12 9.55L48.88 9.55Z\"/><path fill=\"#D799B2\" d=\"M48.88 10.8L49.12 10.8L49.12 11.95L48.88 11.95Z\"/><path fill=\"#D799B2\" d=\"M48.88 13.2L49.12 13.2L49.12 14.35L48.88 14.35Z\"/><path fill=\"#D799B2\" d=\"M48.88 15.6L49.12 15.6L49.12 16.75L48.88 16.75Z\"/><path fill=\"#D799B2\" d=\"M48.88 18L49.12 18L49.12 19.15L48.88 19.15Z\"/><path fill=\"#D799B2\" d=\"M48.88 20.4L49.12 20.4L49.12 21.55L48.88 21.55Z\"/><path fill=\"#D799B2\" d=\"M48.88 22.8L49.12 22.8L49.12 23.95L48.88 23.95Z\"/><path fill=\"#D799B2\" d=\"M48.88 25.2L49.12 25.2L49.12 26.35L48.88 26.35Z\"/><path fill=\"#D799B2\" d=\"M48.88 27.6L49.12 27.6L49.12 28.75L48.88 28.75Z\"/><path fill=\"#D799B2\" d=\"M48.88 30L49.12 30L49.12 31.15L48.88 31.15Z\"/><path fill=\"#D799B2\" d=\"M48.88 32.4L49.12 32.4L49.12 33.55L48.88 33.55Z\"/><path fill=\"#D799B2\" d=\"M48.88 34.8L49.12 34.8L49.12 35.95L48.88 35.95Z\"/><path fill=\"#D799B2\" d=\"M48.88 37.2L49.12 37.2L49.12 38.35L48.88 38.35Z\"/><path fill=\"#D799B2\" d=\"M48.88 39.6L49.12 39.6L49.12 40.75L48.88 40.75Z\"/><path fill=\"#D799B2\" d=\"M48.88 42L49.12 42L49.12 43.15L48.88 43.15Z\"/><path fill=\"#D799B2\" d=\"M48.88 44.4L49.12 44.4L49.12 45.55L48.88 45.55Z\"/><path fill=\"#D799B2\" d=\"M48.88 46.8L49.12 46.8L49.12 47.95L48.88 47.95Z\"/><path fill=\"#D799B2\" d=\"M48.88 49.2L49.12 49.2L49.12 50.35L48.88 50.35Z\"/><path fill=\"#D799B2\" d=\"M48.88 51.6L49.12 51.6L49.12 52.75L48.88 52.75Z\"/><path fill=\"#D799B2\" d=\"M48.88 54L49.12 54L49.12 55.15L48.88 55.15Z\"/><path fill=\"#D799B2\" d=\"M48.88 56.4L49.12 56.4L49.12 57.55L48.88 57.55Z\"/><path fill=\"#D799B2\" d=\"M48.88 58.8L49.12 58.8L49.12 59.95L48.88 59.95Z\"/><path fill=\"#D799B2\" d=\"M48.88 61.2L49.12 61.2L49.12 62.35L48.88 62.35Z\"/><path fill=\"#D799B2\" d=\"M48.88 63.6L49.12 63.6L49.12 64.75L48.88 64.75Z\"/><path fill=\"#D799B2\" d=\"M48.88 66L49.12 66L49.12 67.15L48.88 67.15Z\"/><path fill=\"#D799B2\" d=\"M48.88 68.4L49.12 68.4L49.12 69.55L48.88 69.55Z\"/><path fill=\"#D799B2\" d=\"M48.88 70.8L49.12 70.8L49.12 71.95L48.88 71.95Z\"/><path fill=\"#C58731\" d=\"M49 0.55L49.286 1.364L50.1 1.65L49.286 1.936L49 2.75L48.714 1.936L47.9 1.65L48.714 1.364Z\"/><path fill=\"#C58731\" d=\"M49 73.25L49.286 74.064L50.1 74.35L49.286 74.636L49 75.45L48.714 74.636L47.9 74.35L48.714 74.064Z\"/><path fill=\"#C58731\" d=\"M55.25 15.75L55.77 17.23L57.25 17.75L55.77 18.27L55.25 19.75L54.73 18.27L53.25 17.75L54.73 17.23Z\"/><path fill=\"#CE5681\" d=\"M74.75 13.25L75.14 14.36L76.25 14.75L75.14 15.14L74.75 16.25L74.36 15.14L73.25 14.75L74.36 14.36Z\"/><path fill=\"#C58731\" d=\"M76.75 28L77.075 28.925L78 29.25L77.075 29.575L76.75 30.5L76.425 29.575L75.5 29.25L76.425 28.925Z\"/><path fill=\"#D799B2\" d=\"M54.5 31L54.76 31.74L55.5 32L54.76 32.26L54.5 33L54.24 32.26L53.5 32L54.24 31.74Z\"/><path fill=\"#C58731\" d=\"M62.75 12L62.945 12.555L63.5 12.75L62.945 12.945L62.75 13.5L62.555 12.945L62 12.75L62.555 12.555Z\"/><path fill=\"#CE5681\" d=\"M57.75 23L73.75 23L73.75 34.25L57.75 34.25Z\"/><path fill=\"#932C59\" d=\"M65.75 23L73.75 23L73.75 34.25L65.75 34.25Z\"/><path fill=\"#D799B2\" d=\"M59.75 24.5L60 24.5L60 34L59.75 34Z\"/><path fill=\"#D799B2\" d=\"M62 24.5L62.25 24.5L62.25 34L62 34Z\"/><path fill=\"#CE5681\" d=\"M69.5 24.5L69.75 24.5L69.75 34L69.5 34Z\"/><path fill=\"#CE5681\" d=\"M71.75 24.5L72 24.5L72 34L71.75 34Z\"/><path fill=\"#F6C470\" d=\"M57.75 27.75L73.75 27.75L73.75 30L57.75 30Z\"/><path fill=\"#F6C470\" d=\"M64.25 23L67.25 23L67.25 34.25L64.25 34.25Z\"/><path fill=\"#932C59\" d=\"M57.75 23L73.75 23L73.75 24.5L57.75 24.5Z\"/><path fill=\"#CE5681\" d=\"M56.75 20L74.75 20L74.75 23.75L56.75 23.75Z\"/><path fill=\"#932C59\" d=\"M65.75 20L74.75 20L74.75 23.75L65.75 23.75Z\"/><path fill=\"#F6C470\" d=\"M64.25 20L67.25 20L67.25 23.75L64.25 23.75Z\"/><path fill=\"#C58731\" d=\"M65.75 20C62.25 12.25 57 15.75 60 19C60.75 20 62.5 20 65.75 20Z\"/><path fill=\"#FCF1F5\" d=\"M64.25 19C61.25 15.5 58.25 18.75 64.25 19Z\"/><path fill=\"#F6C470\" d=\"M65.75 20L62.75 22.75L61 22.75L64.5 20Z\"/><path fill=\"#C58731\" d=\"M65.75 20C69.25 12.25 74.5 15.75 71.5 19C70.75 20 69 20 65.75 20Z\"/><path fill=\"#FCF1F5\" d=\"M67.25 19C70.25 15.5 73.25 18.75 67.25 19Z\"/><path fill=\"#F6C470\" d=\"M65.75 20L68.75 22.75L70.5 22.75L67 20Z\"/><path fill=\"#F6C470\" d=\"M64.625 18.75L66.875 18.75L66.875 20.75L64.625 20.75Z\"/></svg>","herren":"<svg aria-hidden=\"true\" viewBox=\"0 0 82.5 76\" preserveAspectRatio=\"none\"><path fill=\"#EDF6FC\" d=\"M49 0L82.5 0L82.5 76L49 76Z\"/><path fill=\"#92B8D5\" d=\"M48.88 3.6L49.12 3.6L49.12 4.75L48.88 4.75Z\"/><path fill=\"#92B8D5\" d=\"M48.88 6L49.12 6L49.12 7.15L48.88 7.15Z\"/><path fill=\"#92B8D5\" d=\"M48.88 8.4L49.12 8.4L49.12 9.55L48.88 9.55Z\"/><path fill=\"#92B8D5\" d=\"M48.88 10.8L49.12 10.8L49.12 11.95L48.88 11.95Z\"/><path fill=\"#92B8D5\" d=\"M48.88 13.2L49.12 13.2L49.12 14.35L48.88 14.35Z\"/><path fill=\"#92B8D5\" d=\"M48.88 15.6L49.12 15.6L49.12 16.75L48.88 16.75Z\"/><path fill=\"#92B8D5\" d=\"M48.88 18L49.12 18L49.12 19.15L48.88 19.15Z\"/><path fill=\"#92B8D5\" d=\"M48.88 20.4L49.12 20.4L49.12 21.55L48.88 21.55Z\"/><path fill=\"#92B8D5\" d=\"M48.88 22.8L49.12 22.8L49.12 23.95L48.88 23.95Z\"/><path fill=\"#92B8D5\" d=\"M48.88 25.2L49.12 25.2L49.12 26.35L48.88 26.35Z\"/><path fill=\"#92B8D5\" d=\"M48.88 27.6L49.12 27.6L49.12 28.75L48.88 28.75Z\"/><path fill=\"#92B8D5\" d=\"M48.88 30L49.12 30L49.12 31.15L48.88 31.15Z\"/><path fill=\"#92B8D5\" d=\"M48.88 32.4L49.12 32.4L49.12 33.55L48.88 33.55Z\"/><path fill=\"#92B8D5\" d=\"M48.88 34.8L49.12 34.8L49.12 35.95L48.88 35.95Z\"/><path fill=\"#92B8D5\" d=\"M48.88 37.2L49.12 37.2L49.12 38.35L48.88 38.35Z\"/><path fill=\"#92B8D5\" d=\"M48.88 39.6L49.12 39.6L49.12 40.75L48.88 40.75Z\"/><path fill=\"#92B8D5\" d=\"M48.88 42L49.12 42L49.12 43.15L48.88 43.15Z\"/><path fill=\"#92B8D5\" d=\"M48.88 44.4L49.12 44.4L49.12 45.55L48.88 45.55Z\"/><path fill=\"#92B8D5\" d=\"M48.88 46.8L49.12 46.8L49.12 47.95L48.88 47.95Z\"/><path fill=\"#92B8D5\" d=\"M48.88 49.2L49.12 49.2L49.12 50.35L48.88 50.35Z\"/><path fill=\"#92B8D5\" d=\"M48.88 51.6L49.12 51.6L49.12 52.75L48.88 52.75Z\"/><path fill=\"#92B8D5\" d=\"M48.88 54L49.12 54L49.12 55.15L48.88 55.15Z\"/><path fill=\"#92B8D5\" d=\"M48.88 56.4L49.12 56.4L49.12 57.55L48.88 57.55Z\"/><path fill=\"#92B8D5\" d=\"M48.88 58.8L49.12 58.8L49.12 59.95L48.88 59.95Z\"/><path fill=\"#92B8D5\" d=\"M48.88 61.2L49.12 61.2L49.12 62.35L48.88 62.35Z\"/><path fill=\"#92B8D5\" d=\"M48.88 63.6L49.12 63.6L49.12 64.75L48.88 64.75Z\"/><path fill=\"#92B8D5\" d=\"M48.88 66L49.12 66L49.12 67.15L48.88 67.15Z\"/><path fill=\"#92B8D5\" d=\"M48.88 68.4L49.12 68.4L49.12 69.55L48.88 69.55Z\"/><path fill=\"#92B8D5\" d=\"M48.88 70.8L49.12 70.8L49.12 71.95L48.88 71.95Z\"/><path fill=\"#C58731\" d=\"M49 0.55L49.286 1.364L50.1 1.65L49.286 1.936L49 2.75L48.714 1.936L47.9 1.65L48.714 1.364Z\"/><path fill=\"#C58731\" d=\"M49 73.25L49.286 74.064L50.1 74.35L49.286 74.636L49 75.45L48.714 74.636L47.9 74.35L48.714 74.064Z\"/><path fill=\"#C58731\" d=\"M55.25 15.75L55.77 17.23L57.25 17.75L55.77 18.27L55.25 19.75L54.73 18.27L53.25 17.75L54.73 17.23Z\"/><path fill=\"#4087B9\" d=\"M74.75 13.25L75.14 14.36L76.25 14.75L75.14 15.14L74.75 16.25L74.36 15.14L73.25 14.75L74.36 14.36Z\"/><path fill=\"#C58731\" d=\"M76.75 28L77.075 28.925L78 29.25L77.075 29.575L76.75 30.5L76.425 29.575L75.5 29.25L76.425 28.925Z\"/><path fill=\"#92B8D5\" d=\"M54.5 31L54.76 31.74L55.5 32L54.76 32.26L54.5 33L54.24 32.26L53.5 32L54.24 31.74Z\"/><path fill=\"#C58731\" d=\"M62.75 12L62.945 12.555L63.5 12.75L62.945 12.945L62.75 13.5L62.555 12.945L62 12.75L62.555 12.555Z\"/><path fill=\"#4087B9\" d=\"M57.75 23L73.75 23L73.75 34.25L57.75 34.25Z\"/><path fill=\"#204D77\" d=\"M65.75 23L73.75 23L73.75 34.25L65.75 34.25Z\"/><path fill=\"#92B8D5\" d=\"M59.75 24.5L60 24.5L60 34L59.75 34Z\"/><path fill=\"#92B8D5\" d=\"M62 24.5L62.25 24.5L62.25 34L62 34Z\"/><path fill=\"#4087B9\" d=\"M69.5 24.5L69.75 24.5L69.75 34L69.5 34Z\"/><path fill=\"#4087B9\" d=\"M71.75 24.5L72 24.5L72 34L71.75 34Z\"/><path fill=\"#F6C470\" d=\"M57.75 27.75L73.75 27.75L73.75 30L57.75 30Z\"/><path fill=\"#F6C470\" d=\"M64.25 23L67.25 23L67.25 34.25L64.25 34.25Z\"/><path fill=\"#204D77\" d=\"M57.75 23L73.75 23L73.75 24.5L57.75 24.5Z\"/><path fill=\"#4087B9\" d=\"M56.75 20L74.75 20L74.75 23.75L56.75 23.75Z\"/><path fill=\"#204D77\" d=\"M65.75 20L74.75 20L74.75 23.75L65.75 23.75Z\"/><path fill=\"#F6C470\" d=\"M64.25 20L67.25 20L67.25 23.75L64.25 23.75Z\"/><path fill=\"#C58731\" d=\"M65.75 20C62.25 12.25 57 15.75 60 19C60.75 20 62.5 20 65.75 20Z\"/><path fill=\"#EDF6FC\" d=\"M64.25 19C61.25 15.5 58.25 18.75 64.25 19Z\"/><path fill=\"#F6C470\" d=\"M65.75 20L62.75 22.75L61 22.75L64.5 20Z\"/><path fill=\"#C58731\" d=\"M65.75 20C69.25 12.25 74.5 15.75 71.5 19C70.75 20 69 20 65.75 20Z\"/><path fill=\"#EDF6FC\" d=\"M67.25 19C70.25 15.5 73.25 18.75 67.25 19Z\"/><path fill=\"#F6C470\" d=\"M65.75 20L68.75 22.75L70.5 22.75L67 20Z\"/><path fill=\"#F6C470\" d=\"M64.625 18.75L66.875 18.75L66.875 20.75L64.625 20.75Z\"/></svg>"}};
     var damenIconMini = '<svg class="t-icon-mini" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,2.5 14.3,9.5 21.5,12 14.3,14.5 12,21.5 9.7,14.5 2.5,12 9.7,9.5" fill="#F5E6EE" stroke="#8E245C" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" stroke="#C98AA9" stroke-width="1.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2.1" fill="#B8862D"/></svg>';
-    var herrenArtLarge = '<svg class="t-art" viewBox="0 0 46 48" fill="none" aria-hidden="true"><polygon points="23,9 33,22 23,22" fill="#E4EDF5"/><polygon points="23,17 37,32 23,32" fill="#E4EDF5"/><polygon points="23,25 41,41 23,41" fill="#E4EDF5"/><polygon points="23,9 13,22 33,22" stroke="#1C3F5E" stroke-width="1.4" stroke-linejoin="round"/><polyline points="16,22 9,32 37,32 30,22" stroke="#1C3F5E" stroke-width="1.4" stroke-linejoin="round"/><polyline points="13,32 5,41 41,41 33,32" stroke="#1C3F5E" stroke-width="1.4" stroke-linejoin="round"/><rect x="20" y="41" width="6" height="5.5" stroke="#1C3F5E" stroke-width="1.4"/><path d="M23 2.5v5M20.5 5h5" stroke="#B8862D" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="28" r="1.6" fill="#B4232C"/><circle cx="29" cy="36.5" r="1.6" fill="#B8862D"/><circle cx="16" cy="37" r="1.5" fill="#00893D"/></svg>';
     var herrenIconMini = '<svg class="t-icon-mini" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,5 17.5,12.5 12,12.5" fill="#E4EDF5"/><polygon points="12,10.5 20,19 12,19" fill="#E4EDF5"/><polygon points="12,5 6.5,12.5 17.5,12.5" stroke="#1C3F5E" stroke-width="1.3" stroke-linejoin="round"/><polyline points="8.5,12.5 4,19 20,19 15.5,12.5" stroke="#1C3F5E" stroke-width="1.3" stroke-linejoin="round"/><rect x="10.4" y="19" width="3.2" height="3" stroke="#1C3F5E" stroke-width="1.2"/><path d="M12 1.5v2.4M10.8 2.7h2.4" stroke="#B8862D" stroke-width="1.2" stroke-linecap="round"/><circle cx="9.8" cy="16.2" r="1.2" fill="#B4232C"/></svg>';
 
     var qrPreviewDialog = document.getElementById("qrPreviewDialog");
@@ -1446,52 +1422,24 @@
             ticket.setAttribute("aria-label", "Los Nr. " + item.num + " (" + item.label + ") öffnen");
             ticket.addEventListener("click", function () { openPreview(item, item.url, item.token, qrGrid); });
 
-            var band = document.createElement("div");
-            band.className = "t-band";
-            band.innerHTML = buildBandHtml(item.label, "WICHTELN", isHerren);
-
-            var body = document.createElement("div");
-            body.className = "t-body";
-
+            var face = document.createElement("div");
+            face.className = "print-face";
+            face.dataset.layout = layout;
+            var art = document.createElement("div");
+            art.className = "print-art";
+            art.innerHTML = ticketArtwork[layout][item.group];
             var qrDiv = document.createElement("div");
-            qrDiv.className = "t-qr";
+            qrDiv.className = "print-qr";
             qrDiv.innerHTML = QR.toSvg(qrGrid, 4);
-
-            var eyebrow = document.createElement("div");
-            eyebrow.className = "t-eyebrow";
-            eyebrow.textContent = eventLine;
-
-            var title = document.createElement("div");
-            title.className = "t-title";
-            title.textContent = cardTitle;
-
-            if (isHerma) {
-              var hermaMeta = document.createElement("div");
-              hermaMeta.className = "t-herma-meta";
-              hermaMeta.append(eyebrow, title);
-              var emblemWrap = document.createElement("div");
-              emblemWrap.className = "t-herma-emblem";
-              emblemWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
-              body.append(qrDiv, hermaMeta, emblemWrap);
-            } else if (layout === "2x3") {
-              var meta = document.createElement("div");
-              meta.className = "t-meta";
-              meta.innerHTML = isHerren ? herrenArtLarge : damenArtLarge;
-              meta.append(eyebrow, title);
-              body.append(qrDiv, meta);
-            } else {
-              var headRow = document.createElement("div");
-              headRow.className = "t-head-row";
-              var headText = document.createElement("div");
-              headText.className = "t-head-text";
-              headText.append(eyebrow, title);
-              var iconWrap = document.createElement("div");
-              iconWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
-              headRow.append(headText, iconWrap.firstElementChild);
-              body.append(headRow, qrDiv);
-            }
-
-            ticket.append(band, body);
+            face.append(art, qrDiv);
+            var lines = { group: item.label, title: cardTitle, event: eventLine, hint: "Scannen & auspacken" };
+            Object.keys(lines).forEach(function (key) {
+              var line = document.createElement("span");
+              line.className = "print-" + key;
+              line.textContent = lines[key];
+              face.appendChild(line);
+            });
+            ticket.appendChild(face);
 
             if (showRef) {
               var ref = document.createElement("div");

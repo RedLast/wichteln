@@ -5,198 +5,56 @@ import type { CSSProperties } from 'react';
  * no drop shadows, no gradients, crisp architectural strokes, variant color tokens.
  */
 
-function SceneBackdrop({ isHerren }: { isHerren: boolean }) {
+function Cottage({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
-    <>
-      {/* Subtle geometric frame arch anchoring the holiday diorama */}
-      <path
-        d="M 44 154 A 116 116 0 0 1 276 154"
-        stroke="var(--hairline)"
-        strokeWidth="1"
-        strokeDasharray="3 4"
-      />
-      {/* Crisp ground horizon with minimal geometric snow mounds */}
-      <line x1="16" y1="154" x2="304" y2="154" stroke="var(--hairline)" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M 28 154 Q 44 148 60 154" fill="var(--ill-fill)" stroke="var(--hairline)" strokeWidth="1.1" />
-      <path d="M 256 154 Q 274 147 292 154" fill="var(--ill-fill)" stroke="var(--hairline)" strokeWidth="1.1" />
-
-      {/* Hanging festive pendants (swing like pendulums while dragging) */}
-      <g className="scene-bauble-left">
-        <line x1="34" y1="8" x2="34" y2="34" stroke="var(--gold)" strokeWidth="1.2" strokeLinecap="round" />
-        {isHerren ? (
-          <>
-            <polygon
-              points="34,34 40,42 34,51 28,42"
-              fill="var(--ill-fill)"
-              stroke="var(--ill-primary)"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            <circle cx="34" cy="42" r="2" fill="var(--gold)" />
-          </>
-        ) : (
-          <>
-            <rect x="31.5" y="32" width="5" height="3" rx="1" fill="var(--gold)" />
-            <circle cx="34" cy="43" r="8" fill="var(--ill-fill)" stroke="var(--ill-primary)" strokeWidth="1.5" />
-            <path d="M 27 43 L 34 39 L 41 43 L 34 47 Z" stroke="var(--gold)" strokeWidth="1.1" fill="none" />
-          </>
-        )}
-      </g>
-
-      <g className="scene-bauble-right">
-        <line x1="286" y1="8" x2="286" y2="38" stroke="var(--gold)" strokeWidth="1.2" strokeLinecap="round" />
-        {isHerren ? (
-          <>
-            <polygon
-              points="286,38 291,45 286,53 281,45"
-              fill="var(--ill-fill)"
-              stroke="var(--ill-primary)"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            <circle cx="286" cy="45" r="1.8" fill="var(--ill-detail)" />
-          </>
-        ) : (
-          <>
-            <rect x="283.5" y="36" width="5" height="3" rx="1" fill="var(--gold)" />
-            <circle cx="286" cy="46" r="7" fill="var(--ill-fill)" stroke="var(--ill-primary)" strokeWidth="1.5" />
-            <circle cx="286" cy="46" r="2.2" fill="var(--gold)" />
-          </>
-        )}
-      </g>
-
-      {/* Four-point faceted gold & star sparkles */}
-      <g className="scene-stars-top">
-        <polygon points="160,12 162.2,18.2 168.5,20.5 162.2,22.8 160,29 157.8,22.8 151.5,20.5 157.8,18.2" fill="var(--gold)" />
-        <polygon points="78,24 79.4,28 83.5,29.5 79.4,31 78,35 76.6,31 72.5,29.5 76.6,28" fill="var(--ill-star)" />
-        <polygon points="244,20 245.4,24 249.5,25.5 245.4,27 244,31 242.6,27 238.5,25.5 242.6,24" fill="var(--gold)" />
-        <circle cx="137" cy="24" r="1.5" fill="var(--ill-star)" />
-        <circle cx="184" cy="26" r="1.5" fill="var(--gold)" />
-      </g>
-    </>
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path fill="var(--house-shadow)" d="M0 0h32v29H0zM22-14h4V0h-4z" />
+      <path fill="var(--house-wall)" d="M0 0 10-13 20 0v29H0z" />
+      <path fill="var(--snow-shade)" d="M10-13h14l10 13H20z" />
+      <path stroke="var(--snow)" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" d="M-1 0 10-14h14l10 14M10-14 21 0" />
+      <path fill="#ffe3a2" d="M4 4h4v6H4zM12 4h4v6h-4zM25 5h3v5h-3zM4 15h4v6H4z" />
+      <circle cx="10" cy="-4" r="1.7" fill="#ffe3a2" />
+      <path d="M11 24v-7a3 3 0 0 1 6 0v7" fill="var(--house-shadow)" />
+    </g>
   );
 }
 
-export function HerrenSceneSvg() {
+export function WinterSceneSvg() {
   return (
-    <svg
-      className="christmas-svg"
-      viewBox="0 0 320 176"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label="Weihnachtsgrafik mit Wintertannen und Wichtelgeschenk"
-    >
-      <SceneBackdrop isHerren={true} />
-
-      {/* Left Layered Nordic Pine Tree with garland swags & 4-point gold topper */}
-      <g className="scene-deco-left deco-tree">
-        <polygon points="68,54 87,84 68,84" fill="var(--ill-fill)" />
-        <polygon points="68,72 96,110 68,110" fill="var(--ill-fill)" />
-        <polygon points="68,94 104,138 68,138" fill="var(--ill-fill)" />
-        <polygon points="68,54 49,84 87,84" stroke="var(--ill-primary)" strokeWidth="1.8" strokeLinejoin="round" />
-        <polyline points="55,84 40,110 96,110 81,84" stroke="var(--ill-primary)" strokeWidth="1.8" strokeLinejoin="round" />
-        <polyline points="48,110 32,138 104,138 88,110" stroke="var(--ill-primary)" strokeWidth="1.8" strokeLinejoin="round" />
-        {/* Delicate garland drapes */}
-        <path d="M 52 94 Q 68 102 84 94" stroke="var(--gold)" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-        <path d="M 43 122 Q 68 132 93 122" stroke="var(--gold)" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-        <rect x="63" y="138" width="10" height="16" fill="var(--ill-fill)" stroke="var(--ill-primary)" strokeWidth="1.8" />
-        {/* Faceted tree topper star */}
-        <polygon points="68,36 70.5,42.5 77,45 70.5,47.5 68,54 65.5,47.5 59,45 65.5,42.5" fill="var(--gold)" />
-        {/* Ornaments */}
-        <circle cx="57" cy="102" r="3.1" fill="var(--ill-detail)" />
-        <circle cx="79" cy="126" r="3.1" fill="var(--gold)" />
-        <circle cx="51" cy="128" r="2.7" fill="var(--ill-accent)" />
-        <circle cx="74" cy="77" r="2.2" fill="var(--gold)" />
+    <svg className="christmas-svg" viewBox="0 0 320 176" fill="none" xmlns="http://www.w3.org/2000/svg"
+      role="img" aria-label="Wichtelgeschenk vor einem verschneiten Dorf bei Nacht">
+      <g className="scene-stars-top" fill="var(--gold)">
+        <path d="M80 25l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM232 46l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5zM46 68l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" />
+        <path d="M268 19a15 15 0 1 0 13 22 17 17 0 0 1-13-22Z" fill="#ffe6aa" />
+        {[[28,47],[61,54],[110,27],[127,44],[179,22],[212,40],[211,16],[248,72],[287,57],[99,75],[68,80],[293,86],[194,47],[30,93],[144,18]].map(([x,y]) =>
+          <circle key={x} cx={x} cy={y} r={x % 2 ? 1.5 : 1} fill="var(--snow)" opacity=".8" />
+        )}
       </g>
-
-      {/* Right Winter Pine + Tiny Companion Gift Box */}
-      <g className="scene-deco-right deco-tree">
-        <polygon points="254,70 270,96 254,96" fill="var(--ill-fill)" />
-        <polygon points="254,86 277,118 254,118" fill="var(--ill-fill)" />
-        <polygon points="254,106 283,140 254,140" fill="var(--ill-fill)" />
-        <polygon points="254,70 238,96 270,96" stroke="var(--ill-primary)" strokeWidth="1.8" strokeLinejoin="round" />
-        <polyline points="244,96 231,118 277,118 264,96" stroke="var(--ill-primary)" strokeWidth="1.8" strokeLinejoin="round" />
-        <polyline points="238,118 225,140 283,140 270,118" stroke="var(--ill-primary)" strokeWidth="1.8" strokeLinejoin="round" />
-        <path d="M 241 106 Q 254 113 267 106" stroke="var(--gold)" strokeWidth="1.1" strokeLinecap="round" fill="none" />
-        <rect x="250" y="140" width="8" height="14" fill="var(--ill-fill)" stroke="var(--ill-primary)" strokeWidth="1.8" />
-        <polygon points="254,58 255.8,62.5 260,64 255.8,65.5 254,70 252.2,65.5 248,64 252.2,62.5" fill="var(--gold)" />
-        <circle cx="246" cy="129" r="2.9" fill="var(--gold)" />
-        <circle cx="264" cy="111" r="2.7" fill="var(--ill-accent)" />
-        <circle cx="261" cy="131" r="2.4" fill="var(--ill-detail)" />
+      <path d="M15 135Q38 95 92 103T212 106Q262 82 305 133L273 145H44Z" fill="var(--hill)" />
+      <g className="village">
+        <g className="village-left">
+          <Cottage x={24} y={117} scale={0.75} />
+          <Cottage x={75} y={110} scale={0.87} />
+          <Cottage x={45} y={103} scale={1.17} />
+        </g>
+        <g className="village-right">
+          <Cottage x={218} y={111} scale={.94} />
+          <path fill="var(--house-shadow)" d="M259 82h16v48h-16z" />
+          <path fill="var(--house-wall)" d="M259 82h12v48h-12z" />
+          <path fill="var(--snow-shade)" stroke="var(--snow)" strokeWidth="2" d="M257 82 267 60 277 82z" />
+          <circle cx="267" cy="59" r="2" fill="var(--gold)" />
+          <circle cx="265" cy="90" r="4.3" fill="#ffe6aa" />
+          <path d="M265 87v3l2 1" stroke="var(--house-shadow)" strokeWidth="1.3" />
+          <Cottage x={271} y={116} scale={.78} />
+          <Cottage x={243} y={114} scale={.83} />
+        </g>
       </g>
-
-      <GiftBoxParts />
-    </svg>
-  );
-}
-
-export function DamenSceneSvg() {
-  return (
-    <svg
-      className="christmas-svg"
-      viewBox="0 0 320 176"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label="Weihnachtsgrafik mit Weihnachtssternen und Wichtelgeschenk"
-    >
-      <SceneBackdrop isHerren={false} />
-
-      {/* Left Multi-Layered Poinsettia Botanical Wreath */}
-      <g className="scene-deco-left deco-ornament">
-        <circle cx="64" cy="108" r="30" stroke="var(--ill-star)" strokeWidth="1.4" strokeDasharray="3.5 3.5" />
-        <circle cx="64" cy="108" r="22" stroke="var(--hairline)" strokeWidth="1" />
-        {/* Secondary diagonal petals */}
-        <polygon
-          points="46,90 61,102 82,90 70,105 82,126 67,114 46,126 58,111"
-          fill="var(--ill-fill)"
-          stroke="var(--ill-star)"
-          strokeWidth="1.35"
-          strokeLinejoin="round"
-        />
-        {/* Primary 4-point poinsettia star */}
-        <polygon
-          points="64,81 70.5,101.5 91,108 70.5,114.5 64,135 57.5,114.5 37,108 57.5,101.5"
-          fill="var(--ill-fill)"
-          stroke="var(--ill-primary)"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <circle cx="64" cy="108" r="5" fill="var(--surface)" stroke="var(--gold)" strokeWidth="1.6" />
-        <circle cx="64" cy="108" r="2.2" fill="var(--gold)" />
-        {/* Cardinal wreath berries */}
-        <circle cx="64" cy="75" r="2.6" fill="var(--gold)" />
-        <circle cx="64" cy="141" r="2.6" fill="var(--gold)" />
-        <circle cx="31" cy="108" r="2.4" fill="var(--ill-accent)" />
-        <circle cx="97" cy="108" r="2.4" fill="var(--ill-accent)" />
+      <path d="M8 136Q45 115 96 130T216 128Q275 117 312 136Q259 162 160 161T8 136" fill="var(--snow-shade)" />
+      <path d="M8 136Q54 123 119 140Q177 155 226 137T312 136Q265 154 173 155T8 136" fill="var(--snow)" />
+      <ellipse cx="160" cy="152" rx="66" ry="6" fill="var(--house-shadow)" opacity=".48" />
+      <g transform="translate(160 154) scale(1.18) translate(-160 -154)">
+        <g className="parcel-sway"><GiftBoxParts /></g>
       </g>
-
-      {/* Right Companion Poinsettia Medallion */}
-      <g className="scene-deco-right deco-ornament">
-        <circle cx="256" cy="114" r="23" stroke="var(--ill-star)" strokeWidth="1.4" strokeDasharray="3 3" />
-        <polygon
-          points="243,101 254,109 269,101 261,112 269,127 258,119 243,127 251,116"
-          fill="var(--ill-fill)"
-          stroke="var(--ill-star)"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="256,93 261.2,108.8 277,114 261.2,119.2 256,135 250.8,119.2 235,114 250.8,108.8"
-          fill="var(--ill-fill)"
-          stroke="var(--ill-primary)"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <circle cx="256" cy="114" r="3.6" fill="var(--gold)" />
-        <circle cx="256" cy="88" r="2.2" fill="var(--ill-accent)" />
-        <circle cx="256" cy="140" r="2.2" fill="var(--ill-accent)" />
-        <circle cx="230" cy="114" r="2" fill="var(--gold)" />
-        <circle cx="282" cy="114" r="2" fill="var(--gold)" />
-      </g>
-
-      <GiftBoxParts />
     </svg>
   );
 }
@@ -204,6 +62,7 @@ export function DamenSceneSvg() {
 function GiftBoxParts() {
   return (
     <>
+      <ellipse className="box-light" cx="160" cy="93" rx="39" ry="4.5" fill="#fff3cf" />
       {/* Flat Champagne Gold geometric sunburst rays emerging from inside the opening parcel */}
       <g className="gift-rays">
         <line x1="160" y1="82" x2="160" y2="42" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" />
@@ -384,45 +243,12 @@ export function ZoneSparks() {
 }
 
 /* Print sheet motifs (distinct light-mode Mulberry Damen vs Nordic Navy Herren + Champagne Gold) */
-export function DamenArtLargeSvg() {
-  return (
-    <svg className="w-[15mm] h-[16mm] block mb-[0.5mm]" viewBox="0 0 46 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="23" cy="24" r="17" stroke="#C98AA9" strokeWidth="1.3" strokeDasharray="3 2.5" />
-      <polygon points="23,8 26.8,19.2 38,24 26.8,28.8 23,40 19.2,28.8 8,24 19.2,19.2" fill="#F5E6EE" stroke="#8E245C" strokeWidth="1.4" strokeLinejoin="round" />
-      <path d="M14 15l18 18M32 15L14 33" stroke="#C98AA9" strokeWidth="1.3" strokeLinecap="round" />
-      <circle cx="23" cy="24" r="2.8" fill="#B8862D" />
-      <circle cx="23" cy="5.5" r="1.5" fill="#B8862D" />
-      <circle cx="23" cy="42.5" r="1.5" fill="#B8862D" />
-      <circle cx="4.5" cy="24" r="1.5" fill="#00893D" />
-      <circle cx="41.5" cy="24" r="1.5" fill="#00893D" />
-    </svg>
-  );
-}
-
 export function DamenIconMiniSvg() {
   return (
     <svg className="w-[7.5mm] h-[7.5mm] shrink-0 block" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <polygon points="12,2.5 14.3,9.5 21.5,12 14.3,14.5 12,21.5 9.7,14.5 2.5,12 9.7,9.5" fill="#F5E6EE" stroke="#8E245C" strokeWidth="1.3" strokeLinejoin="round" />
       <path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" stroke="#C98AA9" strokeWidth="1.1" strokeLinecap="round" />
       <circle cx="12" cy="12" r="2.1" fill="#B8862D" />
-    </svg>
-  );
-}
-
-export function HerrenArtLargeSvg() {
-  return (
-    <svg className="w-[15mm] h-[16mm] block mb-[0.5mm]" viewBox="0 0 46 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <polygon points="23,9 33,22 23,22" fill="#E4EDF5" />
-      <polygon points="23,17 37,32 23,32" fill="#E4EDF5" />
-      <polygon points="23,25 41,41 23,41" fill="#E4EDF5" />
-      <polygon points="23,9 13,22 33,22" stroke="#1C3F5E" strokeWidth="1.4" strokeLinejoin="round" />
-      <polyline points="16,22 9,32 37,32 30,22" stroke="#1C3F5E" strokeWidth="1.4" strokeLinejoin="round" />
-      <polyline points="13,32 5,41 41,41 33,32" stroke="#1C3F5E" strokeWidth="1.4" strokeLinejoin="round" />
-      <rect x="20" y="41" width="6" height="5.5" stroke="#1C3F5E" strokeWidth="1.4" />
-      <path d="M23 2.5v5M20.5 5h5" stroke="#B8862D" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="18" cy="28" r="1.6" fill="#B4232C" />
-      <circle cx="29" cy="36.5" r="1.6" fill="#B8862D" />
-      <circle cx="16" cy="37" r="1.5" fill="#00893D" />
     </svg>
   );
 }
