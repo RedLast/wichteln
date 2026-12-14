@@ -303,7 +303,23 @@
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem("schaeffler-wichteln.theme", next); } catch (e) {}
     });
-    function vibrate(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+    var iosHapticLabel = null;
+    function vibrate(p) {
+      if (navigator.vibrate) { try { navigator.vibrate(p); return; } catch (e) {} }
+      var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      if (!isTouch || !document.body) return;
+      try {
+        if (!iosHapticLabel) {
+          var lb = document.createElement("label");
+          lb.setAttribute("aria-hidden", "true");
+          lb.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;left:-9999px";
+          var inp = document.createElement("input");
+          inp.type = "checkbox"; inp.setAttribute("switch", ""); inp.tabIndex = -1; inp.setAttribute("aria-hidden", "true");
+          lb.appendChild(inp); document.body.appendChild(lb); iosHapticLabel = lb;
+        }
+        iosHapticLabel.click();
+      } catch (e) {}
+    }
     var MOD = 1048576, INV_MULT = 600785, XOR_KEY = 0x5A3C7;
     function decodeTicket(code) {
       if (!code || !/^[0-9a-z]{1,4}$/i.test(code)) return null;
@@ -377,11 +393,24 @@
 
       var closedView = document.getElementById("closedView"), revealedView = document.getElementById("revealedView"), sceneWrap = document.getElementById("sceneWrap"), bigNumber = document.getElementById("bigNumber"), numberZone = document.getElementById("numberZone"), giftMeta = document.getElementById("giftMeta"), resultDetails = document.getElementById("resultDetails");
       var track = document.getElementById("unboxTrack"), fill = document.getElementById("unboxFill"), thumb = document.getElementById("unboxThumb"), labelBase = document.getElementById("labelBase"), labelInvert = document.getElementById("labelInvert");
-      var opening = false, openTimer = null, rollTimer = null, nudgeTimer = null, dragging = false, activePointerId = null, progress = 0, lastStage = 0, rafId = 0, phaseAngle = 0, lastTime = 0;
-      var THUMB = 46, INSET = 3, FINISH = 0.92;
+      var opening = false, openTimer = null, rollTimer = null, nudgeTimer = null, dragging = false, activePointerId = null, progress = 0, lastDetent = 0, lastHapticAt = 0, rafId = 0, phaseAngle = 0, lastTime = 0;
+      var THUMB = 46, INSET = 3, FINISH = 0.92, DETENTS = 12;
       var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       function getStage(p) { return p < 0.08 ? 0 : (p < 0.42 ? 1 : (p < 0.78 ? 2 : 3)); }
+      function fireDetentHaptic(p) {
+        var det = p < 0.05 ? 0 : Math.max(1, Math.min(DETENTS, Math.ceil(Math.min(1, (p - 0.05) / (FINISH - 0.05)) * DETENTS)));
+        if (det !== lastDetent) {
+          var forward = det > lastDetent;
+          lastDetent = det;
+          var now = performance.now();
+          if (det > 0 && now - lastHapticAt >= 36) {
+            lastHapticAt = now;
+            var pulse = Math.round(6 + Math.pow((det - 1) / (DETENTS - 1), 1.45) * 16);
+            vibrate(forward ? pulse : Math.max(5, Math.round(pulse * 0.6)));
+          }
+        }
+      }
       function resetTransforms() {
         [".scene-gift",".gift-lid",".gift-tag-swing",".gift-rays",".burst-stars",".scene-deco-left",".scene-deco-right",".scene-bauble-left",".scene-bauble-right",".scene-flake-left",".scene-flake-right",".scene-stars-top"].forEach(function (sel) {
           var el = sceneWrap.querySelector(sel); if (el) { el.style.transform = ""; el.style.opacity = ""; }
@@ -452,7 +481,7 @@
         dragging = false; activePointerId = null;
         stopShake();
         renderSlider(1, true);
-        vibrate([22, 35, 22]);
+        vibrate([26, 34, 38]);
         if (reducedMotion) {
           closedView.style.display = "none"; revealedView.classList.add("visible"); bigNumber.textContent = ticket.num; giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + "."; return;
         }
@@ -466,10 +495,11 @@
             stepIdx++;
             if (stepIdx < delays.length) {
               playTick(pickFake(stepIdx + 1));
+              if (stepIdx >= delays.length - 4) vibrate(7 + (stepIdx - (delays.length - 4)) * 2);
               rollTimer = setTimeout(nextStep, delays[stepIdx]);
             } else {
               bigNumber.classList.remove("is-rolling", "number-tick"); bigNumber.textContent = ticket.num; void bigNumber.offsetWidth; bigNumber.classList.add("pop-land"); numberZone.classList.add("spark-go"); giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
-              vibrate(45);
+              vibrate([20, 32, 52]);
             }
           }
           rollTimer = setTimeout(nextStep, delays[0]);
@@ -479,7 +509,7 @@
         if (openTimer) clearTimeout(openTimer);
         if (rollTimer) clearTimeout(rollTimer);
         if (nudgeTimer) clearTimeout(nudgeTimer);
-        opening = false; dragging = false; activePointerId = null; lastStage = 0;
+        opening = false; dragging = false; activePointerId = null; lastDetent = 0;
         stopShake();
         sceneWrap.classList.remove("is-opening"); revealedView.classList.remove("visible"); numberZone.classList.remove("spark-go"); bigNumber.classList.remove("pop-land", "is-rolling", "number-tick"); closedView.style.display = "block";
         renderSlider(0, true);
@@ -490,15 +520,14 @@
         var rect = track.getBoundingClientRect();
         var maxTravel = Math.max(1, rect.width - THUMB - INSET * 2);
         var next = Math.max(0, Math.min(1, (clientX - rect.left - INSET - THUMB / 2) / maxTravel));
-        var st = getStage(next);
-        if (st > lastStage) { if (st === 2) vibrate(10); if (st === 3) vibrate(18); }
-        lastStage = st;
-        if (next >= FINISH) openTicket(); else renderSlider(next, false);
+        if (next >= FINISH) openTicket(); else { fireDetentHaptic(next); renderSlider(next, false); }
       }
       track.addEventListener("pointerdown", function (ev) {
         if (opening) return;
         if (nudgeTimer) clearTimeout(nudgeTimer);
         dragging = true; activePointerId = ev.pointerId;
+        lastHapticAt = performance.now();
+        vibrate(8);
         try { track.setPointerCapture(ev.pointerId); } catch (e) {}
         updateFromClientX(ev.clientX);
       });
@@ -509,16 +538,16 @@
       function endDrag(ev) {
         if (ev.pointerId !== activePointerId) return;
         dragging = false; activePointerId = null;
-        if (!opening && progress < FINISH) { lastStage = 0; renderSlider(0, true); }
+        if (!opening && progress < FINISH) { if (progress > 0.08) vibrate(6); lastDetent = 0; renderSlider(0, true); }
       }
       track.addEventListener("pointerup", endDrag);
       track.addEventListener("pointercancel", endDrag);
       track.addEventListener("keydown", function (ev) {
         if (opening) return;
         if (ev.key === "Enter" || ev.key === " " || ev.key === "End") { ev.preventDefault(); openTicket(); }
-        else if (ev.key === "ArrowRight" || ev.key === "ArrowUp") { ev.preventDefault(); var nxt = Math.min(1, progress + 0.24); if (nxt >= FINISH) openTicket(); else renderSlider(nxt, true); }
-        else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") { ev.preventDefault(); renderSlider(Math.max(0, progress - 0.24), true); }
-        else if (ev.key === "Home") { ev.preventDefault(); renderSlider(0, true); }
+        else if (ev.key === "ArrowRight" || ev.key === "ArrowUp") { ev.preventDefault(); var nxt = Math.min(1, progress + 0.24); if (nxt >= FINISH) openTicket(); else { fireDetentHaptic(nxt); renderSlider(nxt, true); } }
+        else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") { ev.preventDefault(); var prev = Math.max(0, progress - 0.24); fireDetentHaptic(prev); renderSlider(prev, true); }
+        else if (ev.key === "Home") { ev.preventDefault(); lastDetent = 0; renderSlider(0, true); }
       });
       document.getElementById("giftTrigger").addEventListener("click", function () {
         if (opening || dragging) return;

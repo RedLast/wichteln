@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Download, FileCode, FileSpreadsheet, Printer, RefreshCw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Download, FileCode, FileDown, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import { SCHAEFFLER_LOGO_DATA_URI } from '../utils/schaefflerLogo';
+import { downloadSheetsPdf } from '../utils/pdfExporter';
 import {
   buildSheets,
   DEFAULT_GENERATOR_CONFIG,
@@ -144,6 +145,14 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
   const [config, setConfig] = useState<GeneratorConfig>(() => loadSavedConfig());
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [previewTicket, setPreviewTicket] = useState<GeneratedTicket | null>(null);
+  const [printNote, setPrintNote] = useState<string | null>(null);
+  const printNoteTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (printNoteTimerRef.current) window.clearTimeout(printNoteTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -175,6 +184,20 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
   ) => {
     const parsed = rawValue === '' ? Number.NaN : Number.parseInt(rawValue, 10);
     updateVariant(variant, { [field]: parsed });
+  };
+
+  const flashPrintNote = (message: string) => {
+    if (printNoteTimerRef.current) window.clearTimeout(printNoteTimerRef.current);
+    setPrintNote(message);
+    printNoteTimerRef.current = window.setTimeout(() => {
+      setPrintNote(null);
+    }, 5500);
+  };
+
+  const handleDownloadPdf = () => {
+    if (!buildResult.ok) return;
+    downloadSheetsPdf(buildResult, config);
+    flashPrintNote('Farbige A4-PDF heruntergeladen – einfach öffnen und mit 100 % Skalierung drucken.');
   };
 
   const handleDownloadStandaloneGenerator = () => {
@@ -544,16 +567,23 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
 
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handleDownloadPdf}
               disabled={!buildResult.ok}
-              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 text-sm font-normal rounded-[4px] bg-[var(--surface)] text-[var(--text)] border border-[var(--card-line)] cursor-pointer hover:border-[var(--green)] disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 text-sm font-bold rounded-[4px] bg-[var(--surface)] text-[var(--text)] border border-[var(--card-line)] cursor-pointer hover:border-[var(--green)] disabled:opacity-50 whitespace-nowrap"
             >
-              <Printer size={15} strokeWidth={1.8} />
-              <span>Drucken / Als PDF speichern</span>
+              <FileDown size={15} strokeWidth={2} />
+              <span>Als PDF speichern</span>
             </button>
 
-            <span className="text-[12px] text-[var(--text-muted)] lg:ml-auto">
-              Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.
+            <span
+              className={`text-[12px] lg:ml-auto ${
+                printNote ? 'text-[var(--accent-text)] font-bold' : 'text-[var(--text-muted)]'
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              {printNote ??
+                'Erzeugt eine farbige A4-Druck-PDF – zum Drucken 100 % Skalierung wählen.'}
             </span>
           </div>
 

@@ -11,9 +11,12 @@ import {
 import {
   clampProgress,
   computeUnboxMotion,
+  getSliderHapticDetent,
   getUnboxStage,
   UNBOX_FINISH_THRESHOLD,
+  UNBOX_HAPTIC_DETENTS,
 } from './unboxSlider';
+import { buildSheetsPdf } from './pdfExporter';
 
 test('ticketCodec encodes and decodes Damen and Herren bijectively in 4 Base36 chars', () => {
   const seen = new Set<string>();
@@ -266,6 +269,18 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
     assert.equal(state.label, 'Schieben zum Öffnen');
     assert.equal(state.hint, 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.');
   }
+
+  // Haptic detents escalate smoothly from 6ms to 22ms across 12 tactile steps
+  const hRest = getSliderHapticDetent(0.02);
+  const hStart = getSliderHapticDetent(0.08);
+  const hMid = getSliderHapticDetent(0.5);
+  const hNearEnd = getSliderHapticDetent(0.91);
+  assert.deepEqual(hRest, { detent: 0, pulseMs: 0 });
+  assert.equal(hStart.detent, 1);
+  assert.equal(hStart.pulseMs, 6);
+  assert.ok(hMid.detent > hStart.detent && hMid.pulseMs > hStart.pulseMs);
+  assert.equal(hNearEnd.detent, UNBOX_HAPTIC_DETENTS);
+  assert.equal(hNearEnd.pulseMs, 22);
 });
 
 test('standaloneExport embeds Schaeffler logo, dark default, variant-colored slider, and valid scripts', () => {
@@ -278,6 +293,8 @@ test('standaloneExport embeds Schaeffler logo, dark default, variant-colored sli
   assert.ok(html.includes('--slider-fill: #A83B70'));
   assert.ok(html.includes('--slider-fill: #2A648C'));
   assert.ok(html.includes('function tickShake'));
+  assert.ok(html.includes('function fireDetentHaptic'));
+  assert.ok(html.includes('inp.setAttribute("switch", "")'));
   assert.ok(html.includes('gift-rays'));
   assert.ok(html.includes('gift-tag-swing'));
   assert.ok(html.includes('number-tick'));
@@ -345,4 +362,26 @@ test('buildOrgaCsv outputs UTF-8 BOM semicolon checklist matching all tickets', 
   assert.equal(lines.length, 4); // header + 3 tickets
   assert.ok(lines[1].startsWith('1;Damen;1;'));
   assert.ok(lines[3].startsWith('1;Herren;1;'));
+});
+
+test('pdfExporter builds valid colored A4 vector PDFs for HERMA 97x42.3 mm and gift tags', () => {
+  const cfg = {
+    ...DEFAULT_GENERATOR_CONFIG,
+    layout: 'herma97x42' as const,
+    damen: { enabled: true, start: 1, end: 6, label: 'Damen' },
+    herren: { enabled: true, start: 1, end: 6, label: 'Herren' },
+    includeGiftTags: true,
+    showRef: true,
+    shuffle: false,
+  };
+  const built = buildSheets(cfg);
+  assert.equal(built.ok, true);
+  if (!built.ok) return;
+
+  const doc = buildSheetsPdf(built, cfg);
+  assert.equal(doc.getNumberOfPages(), 2); // 12 tickets on page 1 + 12 gift tags on page 2
+  const pdfBytes = new Uint8Array(doc.output('arraybuffer'));
+  const header = new TextDecoder('latin1').decode(pdfBytes.slice(0, 8));
+  assert.ok(header.startsWith('%PDF-'), `Expected PDF header, got ${header}`);
+  assert.ok(pdfBytes.length > 5000, 'Expected substantial vector PDF payload');
 });

@@ -18,6 +18,12 @@ export interface UnboxMotionState {
 }
 
 export const UNBOX_FINISH_THRESHOLD = 0.92;
+export const UNBOX_HAPTIC_DETENTS = 12;
+
+export interface SliderHapticDetent {
+  detent: number;
+  pulseMs: number;
+}
 
 export function clampProgress(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -30,6 +36,20 @@ export function getUnboxStage(progress: number): UnboxStage {
   if (p < 0.42) return 1;
   if (p < 0.78) return 2;
   return 3;
+}
+
+export function getSliderHapticDetent(progress: number): SliderHapticDetent {
+  const p = clampProgress(progress);
+  if (p < 0.05) return { detent: 0, pulseMs: 0 };
+  const norm = Math.min(1, (p - 0.05) / (UNBOX_FINISH_THRESHOLD - 0.05));
+  const detent = Math.max(
+    1,
+    Math.min(UNBOX_HAPTIC_DETENTS, Math.ceil(norm * UNBOX_HAPTIC_DETENTS))
+  );
+  const ratio = (detent - 1) / (UNBOX_HAPTIC_DETENTS - 1);
+  // Escalates smoothly from a crisp 6ms micro-click to a 22ms tense buzz near the finish line
+  const pulseMs = Math.round(6 + Math.pow(ratio, 1.45) * 16);
+  return { detent, pulseMs };
 }
 
 export function computeUnboxMotion(progress: number): UnboxMotionState {

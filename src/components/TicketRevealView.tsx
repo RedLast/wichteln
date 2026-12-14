@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { decodeTicket, encodeTicket } from '../utils/ticketCodec';
+import { triggerHaptic } from '../utils/haptics';
 import {
   clampProgress,
   computeUnboxMotion,
-  getUnboxStage,
+  getSliderHapticDetent,
   UNBOX_FINISH_THRESHOLD,
 } from '../utils/unboxSlider';
 import { DamenSceneSvg, HerrenSceneSvg, OrnamentDividerSvg, ZoneSparks } from './ChristmasArt';
@@ -19,16 +20,7 @@ type RevealPhase = 'closed' | 'opening' | 'rolling' | 'revealed';
 
 const THUMB_SIZE = 46;
 const TRACK_INSET = 3;
-
-function triggerVibrate(pattern: number | number[]) {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(pattern);
-    } catch {
-      // Ignore unsupported haptics
-    }
-  }
-}
+const HAPTIC_MIN_INTERVAL_MS = 36;
 
 function resetSceneTransforms(root: HTMLElement | null) {
   if (!root) return;
@@ -78,7 +70,8 @@ export function TicketRevealView({
   const sceneWrapRef = useRef<HTMLDivElement | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
   const dragProgressRef = useRef(0);
-  const lastStageRef = useRef(0);
+  const lastDetentRef = useRef(0);
+  const lastHapticAtRef = useRef(0);
 
   dragProgressRef.current = dragProgress;
 
@@ -109,7 +102,7 @@ export function TicketRevealView({
     setPhase('closed');
     setDragProgress(0);
     setIsDragging(false);
-    lastStageRef.current = 0;
+    lastDetentRef.current = 0;
     setDisplayNum(ticket?.num ?? 1);
     setLiveMessage('');
     resetSceneTransforms(sceneWrapRef.current);
@@ -130,7 +123,7 @@ export function TicketRevealView({
     setIsDragging(false);
     setDragProgress(1);
     resetSceneTransforms(sceneWrapRef.current);
-    triggerVibrate([22, 35, 22]);
+    triggerHaptic([26, 34, 38]);
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
@@ -161,11 +154,14 @@ export function TicketRevealView({
         if (stepIdx < delays.length) {
           setDisplayNum(pickFake(stepIdx + 1));
           setRollStep(stepIdx + 1);
+          if (stepIdx >= delays.length - 4) {
+            triggerHaptic(7 + (stepIdx - (delays.length - 4)) * 2);
+          }
           rollTimerRef.current = window.setTimeout(nextStep, delays[stepIdx]);
         } else {
           setDisplayNum(ticket.num);
           setPhase('revealed');
-          triggerVibrate(45);
+          triggerHaptic([20, 32, 52]);
           setLiveMessage(`Deine Losnummer ist ${ticket.num} für ${ticket.label}.`);
         }
       };
@@ -181,7 +177,7 @@ export function TicketRevealView({
     setPhase('closed');
     setDragProgress(0);
     setIsDragging(false);
-    lastStageRef.current = 0;
+    lastDetentRef.current = 0;
     if (ticket) setDisplayNum(ticket.num);
     resetSceneTransforms(sceneWrapRef.current);
     setLiveMessage('Los wieder verdeckt.');
@@ -308,6 +304,20 @@ export function TicketRevealView({
     };
   }, [isShakingActive]);
 
+  const fireDetentHapticIfNeeded = (nextProgress: number) => {
+    const { detent, pulseMs } = getSliderHapticDetent(nextProgress);
+    if (detent !== lastDetentRef.current) {
+      const movingForward = detent > lastDetentRef.current;
+      lastDetentRef.current = detent;
+      const now = performance.now();
+      if (detent > 0 && now - lastHapticAtRef.current >= HAPTIC_MIN_INTERVAL_MS) {
+        lastHapticAtRef.current = now;
+        const duration = movingForward ? pulseMs : Math.max(5, Math.round(pulseMs * 0.6));
+        triggerHaptic(duration);
+      }
+    }
+  };
+
   const updateProgressFromClientX = (clientX: number) => {
     const track = trackRef.current;
     if (!track || phase !== 'closed') return;
@@ -315,17 +325,11 @@ export function TicketRevealView({
     const maxTravel = Math.max(1, rect.width - THUMB_SIZE - TRACK_INSET * 2);
     const raw = (clientX - rect.left - TRACK_INSET - THUMB_SIZE / 2) / maxTravel;
     const next = clampProgress(raw);
-    const nextStage = getUnboxStage(next);
-
-    if (nextStage > lastStageRef.current) {
-      if (nextStage === 2) triggerVibrate(10);
-      if (nextStage === 3) triggerVibrate(18);
-    }
-    lastStageRef.current = nextStage;
 
     if (next >= UNBOX_FINISH_THRESHOLD) {
       handleOpen();
     } else {
+      fireDetentHapticIfNeeded(next);
       setDragProgress(next);
     }
   };
@@ -335,6 +339,8 @@ export function TicketRevealView({
     if (nudgeTimerRef.current) window.clearTimeout(nudgeTimerRef.current);
     activePointerIdRef.current = e.pointerId;
     setIsDragging(true);
+    lastHapticAtRef.current = performance.now();
+    triggerHaptic(8);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -353,7 +359,10 @@ export function TicketRevealView({
     activePointerIdRef.current = null;
     setIsDragging(false);
     if (phase === 'closed' && dragProgressRef.current < UNBOX_FINISH_THRESHOLD) {
-      lastStageRef.current = 0;
+      if (dragProgressRef.current > 0.08) {
+        triggerHaptic(6);
+      }
+      lastDetentRef.current = 0;
       setDragProgress(0);
     }
   };
@@ -371,15 +380,19 @@ export function TicketRevealView({
       if (next >= UNBOX_FINISH_THRESHOLD) {
         handleOpen();
       } else {
+        fireDetentHapticIfNeeded(next);
         setDragProgress(next);
       }
       return;
     }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
       e.preventDefault();
-      setDragProgress(clampProgress(dragProgress - 0.24));
+      const next = clampProgress(dragProgress - 0.24);
+      fireDetentHapticIfNeeded(next);
+      setDragProgress(next);
     } else if (e.key === 'Home') {
       e.preventDefault();
+      lastDetentRef.current = 0;
       setDragProgress(0);
     }
   };
@@ -387,7 +400,7 @@ export function TicketRevealView({
   const handleGiftTapNudge = () => {
     if (phase !== 'closed' || isDragging) return;
     if (nudgeTimerRef.current) window.clearTimeout(nudgeTimerRef.current);
-    triggerVibrate(12);
+    triggerHaptic(12);
     setDragProgress(0.26);
     nudgeTimerRef.current = window.setTimeout(() => {
       if (activePointerIdRef.current === null) {
