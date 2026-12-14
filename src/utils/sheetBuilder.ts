@@ -1,7 +1,7 @@
 import { encodeTicket, MAX_TICKET_NUM, MIN_TICKET_NUM, type TicketGroup } from './ticketCodec';
 import { qrEncode, qrMinVersion, type QrGrid } from './qrEncoder';
 
-export type SheetLayout = '3x3' | '2x3';
+export type SheetLayout = 'herma97x42' | '3x3' | '2x3';
 
 export interface VariantConfig {
   enabled: boolean;
@@ -66,7 +66,7 @@ export const MAX_TOTAL_TICKETS = 300;
 
 export const DEFAULT_GENERATOR_CONFIG: GeneratorConfig = {
   baseUrl: 'https://redlast.github.io/wichteln/',
-  layout: '3x3',
+  layout: 'herma97x42',
   damen: {
     enabled: true,
     start: 1,
@@ -227,7 +227,8 @@ export function buildSheets(
 
     const damenEncoded = encoded.slice(0, damenRaw.length);
     const herrenEncoded = encoded.slice(damenRaw.length);
-    const perPage = config.layout === '2x3' ? 6 : 9;
+    const perPage =
+      config.layout === 'herma97x42' ? 12 : config.layout === '2x3' ? 6 : 9;
 
     let pages: GeneratedTicket[][];
     if (config.splitGender) {
@@ -283,7 +284,12 @@ export function buildSheets(
       herrenCount: herrenEncoded.length,
       syncVersion,
       modules: syncVersion * 4 + 17,
-      qrSizeMm: config.layout === '2x3' ? '44 × 44 mm' : '37 × 37 mm',
+      qrSizeMm:
+        config.layout === 'herma97x42'
+          ? '27 × 27 mm'
+          : config.layout === '2x3'
+            ? '44 × 44 mm'
+            : '37 × 37 mm',
       isPlaceholderUrl,
     };
   } catch (err) {

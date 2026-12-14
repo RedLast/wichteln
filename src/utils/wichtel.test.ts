@@ -152,6 +152,22 @@ test('sheetBuilder paginates combined and split-gender A4 sheets with identical 
   assert.equal(cards2x3.pages[0].length, 6);
   assert.equal(cards2x3.pages[1].length, 1);
   assert.equal(cards2x3.qrSizeMm, '44 × 44 mm');
+
+  // HERMA 97 x 42.3 mm default layout yields 12 per page (2x6) and 27x27 mm QR
+  assert.equal(DEFAULT_GENERATOR_CONFIG.layout, 'herma97x42');
+  const herma = buildSheets({
+    ...DEFAULT_GENERATOR_CONFIG,
+    baseUrl: 'https://firma.github.io/wichteln/',
+    damen: { enabled: true, start: 1, end: 6, label: 'Damen' },
+    herren: { enabled: true, start: 1, end: 6, label: 'Herren' },
+    shuffle: false,
+    splitGender: false,
+  });
+  assert.equal(herma.ok, true);
+  if (!herma.ok) return;
+  assert.equal(herma.pages.length, 1);
+  assert.equal(herma.pages[0].length, 12);
+  assert.equal(herma.qrSizeMm, '27 × 27 mm');
 });
 
 test('sheetBuilder returns inline errors for invalid configuration', () => {
@@ -245,6 +261,11 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
   assert.ok(m3.starPeekOpacity > 0 && m1.starPeekOpacity === 0);
   assert.equal(m3.isFinishReached, false);
   assert.equal(mDone.isFinishReached, true);
+
+  for (const state of [m0, m1, m2, m3, mDone]) {
+    assert.equal(state.label, 'Schieben zum Öffnen');
+    assert.equal(state.hint, 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.');
+  }
 });
 
 test('standaloneExport embeds Schaeffler logo, dark default, variant-colored slider, and valid scripts', () => {
@@ -265,6 +286,10 @@ test('standaloneExport embeds Schaeffler logo, dark default, variant-colored sli
   assert.equal(html.includes('unbox-tick'), false);
   assert.equal(html.includes('unbox-bars'), false);
   assert.equal(html.includes('filter: blur('), false);
+  assert.equal(html.includes('Weiter ziehen'), false);
+  assert.equal(html.includes('Das Geschenk bewegt sich bereits'), false);
+  assert.equal(html.includes('Ziehe den Regler nach rechts'), false);
+  assert.equal(html.includes('id="leadText"'), false);
   assert.equal(html.includes('Copyright Schaeffler Technologies'), false);
   assert.equal(html.includes('Suche das Geschenk mit der Nummer'), false);
 
@@ -285,6 +310,11 @@ test('standaloneGeneratorHtml embeds valid script, dark default, gift tags, offl
   assert.ok(html.includes('t-gift-plate'));
   assert.ok(html.includes('t-band-group'));
   assert.ok(html.includes('t-band-tag'));
+  assert.ok(html.includes('value="herma97x42" selected'));
+  assert.ok(html.includes('96.52mm'));
+  assert.ok(html.includes('42.33mm'));
+  assert.ok(html.includes('t-fill-svg'));
+  assert.ok(html.includes('color-scheme: light !important'));
   assert.equal(html.includes('t-pattern'), false);
   assert.equal(html.includes('QR-Code mit der Kamera scannen'), false);
   assert.equal(html.includes('Jade · Weihnachtsstern'), false);

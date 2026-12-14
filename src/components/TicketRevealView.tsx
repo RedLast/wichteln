@@ -488,19 +488,9 @@ export function TicketRevealView({
           WEIHNACHTSFEIER · {ticket ? ticket.label.toUpperCase() : 'WICHTELN'}
         </div>
 
-        <h1 className="text-[clamp(28px,6.8vw,34px)] font-normal leading-[1.2] text-[var(--text)] mb-2">
+        <h1 className="text-[clamp(28px,6.8vw,34px)] font-normal leading-[1.2] text-[var(--text)] mb-5">
           Dein Wichtel-Los
         </h1>
-
-        <p className="text-[15px] text-[var(--text-muted)] mb-6">
-          {!ticket
-            ? 'Für diese Seite wurde kein gültiger Loscode übergeben.'
-            : phase === 'rolling'
-              ? 'Deine Losnummer wird aufgedeckt …'
-              : phase === 'revealed'
-                ? 'Frohe Weihnachten – dein Geschenk steht fest.'
-                : motion.hint}
-        </p>
 
         <div className="sr-only" aria-live="polite">
           {liveMessage}

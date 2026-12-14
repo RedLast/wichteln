@@ -96,25 +96,45 @@ function computeRangeCount(enabled: boolean, start: number, end: number): number
   return end - start + 1;
 }
 
-const STORAGE_KEY = 'schaeffler-wichteln.generator.v1';
+const STORAGE_KEY = 'schaeffler-wichteln.generator.v2';
+const LEGACY_STORAGE_KEY = 'schaeffler-wichteln.generator.v1';
 
 function loadSavedConfig(): GeneratorConfig {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_GENERATOR_CONFIG;
-    const parsed = JSON.parse(raw) as Partial<GeneratorConfig>;
-    return {
-      ...DEFAULT_GENERATOR_CONFIG,
-      ...parsed,
-      damen: {
-        ...DEFAULT_GENERATOR_CONFIG.damen,
-        ...(parsed.damen ?? {}),
-      },
-      herren: {
-        ...DEFAULT_GENERATOR_CONFIG.herren,
-        ...(parsed.herren ?? {}),
-      },
-    };
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<GeneratorConfig>;
+      return {
+        ...DEFAULT_GENERATOR_CONFIG,
+        ...parsed,
+        damen: {
+          ...DEFAULT_GENERATOR_CONFIG.damen,
+          ...(parsed.damen ?? {}),
+        },
+        herren: {
+          ...DEFAULT_GENERATOR_CONFIG.herren,
+          ...(parsed.herren ?? {}),
+        },
+      };
+    }
+    const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy) as Partial<GeneratorConfig>;
+      return {
+        ...DEFAULT_GENERATOR_CONFIG,
+        ...parsed,
+        layout: 'herma97x42',
+        damen: {
+          ...DEFAULT_GENERATOR_CONFIG.damen,
+          ...(parsed.damen ?? {}),
+        },
+        herren: {
+          ...DEFAULT_GENERATOR_CONFIG.herren,
+          ...(parsed.herren ?? {}),
+        },
+      };
+    }
+    return DEFAULT_GENERATOR_CONFIG;
   } catch {
     return DEFAULT_GENERATOR_CONFIG;
   }
@@ -185,7 +205,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-[var(--workspace-bg)]">
+    <div className="print-workspace flex-1 flex flex-col bg-[var(--workspace-bg)]">
       {/* Control Panel (hidden during print) */}
       <div className="no-print w-full max-w-[1120px] mx-auto px-5 pt-7 pb-5">
         <section className="bg-[var(--surface)] border border-[var(--card-line)] rounded-[8px] p-6">
@@ -250,6 +270,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                 }
                 className="h-[38px] px-3 text-[14px] font-normal bg-[var(--input-bg)] text-[var(--text)] border border-[var(--input-border)] rounded-[4px]"
               >
+                <option value="herma97x42">HERMA 97 × 42,3 mm (12 Etiketten · 2 × 6)</option>
                 <option value="3x3">9 Lose (3 × 3 · QR 37 mm)</option>
                 <option value="2x3">6 Karten (2 × 3 · QR 44 mm)</option>
               </select>
@@ -532,7 +553,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
             </button>
 
             <span className="text-[12px] text-[var(--text-muted)] lg:ml-auto">
-              Im Druckdialog „Ränder: Keine“ und „Hintergrundgrafiken“ aktivieren.
+              Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.
             </span>
           </div>
 
@@ -609,6 +630,12 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
         const totalSheetPages = buildResult.pages.length + buildResult.giftTagPages.length;
         const cardTitle = config.cardTitle.trim() || 'Wichtel-Los';
         const eventLine = config.eventLine.trim() || 'Weihnachtsfeier 2026';
+        const isHerma = config.layout === 'herma97x42';
+        const gridClass = isHerma
+          ? 'cols-herma'
+          : config.layout === '2x3'
+            ? 'cols-2'
+            : 'cols-3';
 
         return (
           <main
@@ -621,31 +648,42 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                 <section
                   key={`page-${pIndex + 1}`}
                   data-testid="a4-sheet"
+                  data-layout={config.layout}
                   aria-label={`A4-Druckbogen Seite ${pIndex + 1} von ${totalSheetPages}`}
                   className="a4-sheet"
                 >
-                  {/* Official A4 Handout Header: Eyebrow left, 30mm Logo right at 13mm */}
-                  <header className="a4-header">
-                    <div className="a4-eyebrow">
-                      <strong>2026</strong>WEIHNACHTSFEIER · WICHTELN
+                  {isHerma ? (
+                    <div className="a4-herma-guide no-print">
+                      <span>
+                        <strong>HERMA 97 × 42,3 mm</strong> · 2 × 6 Etiketten (Ränder: Keine · 100 % Skalierung)
+                      </span>
+                      <span>
+                        Seite <strong>{pIndex + 1}</strong> / {totalSheetPages}
+                      </span>
                     </div>
-                    <img
-                      src={SCHAEFFLER_LOGO_DATA_URI}
-                      alt="Schaeffler"
-                      width={560}
-                      height={64}
-                      className="a4-logo"
-                    />
-                  </header>
+                  ) : (
+                    <header className="a4-header">
+                      <div className="a4-eyebrow">
+                        <strong>2026</strong>WEIHNACHTSFEIER · WICHTELN
+                      </div>
+                      <img
+                        src={SCHAEFFLER_LOGO_DATA_URI}
+                        alt="Schaeffler"
+                        width={560}
+                        height={64}
+                        className="a4-logo"
+                      />
+                    </header>
+                  )}
 
-                  {/* Ticket Grid: 27mm–266mm */}
-                  <div
-                    className={`a4-grid ${config.layout === '2x3' ? 'cols-2' : 'cols-3'}`}
-                  >
+                  {/* Ticket Grid */}
+                  <div className={`a4-grid ${gridClass}`}>
                     {slice.map((ticket) => {
                       const isHerren = ticket.group === 'herren';
+                      const bandFill = isHerren ? '#E4EDF5' : '#F5E6EE';
+                      const markerFill = isHerren ? '#1C3F5E' : '#8E245C';
 
-                      return (
+                      const cardEl = (
                         <button
                           key={ticket.id}
                           type="button"
@@ -656,6 +694,14 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                           className={`a4-ticket ${isHerren ? 'is-herren' : ''}`}
                         >
                           <div className="a4-band">
+                            <svg
+                              className="a4-fill-svg"
+                              viewBox="0 0 100 100"
+                              preserveAspectRatio="none"
+                              aria-hidden="true"
+                            >
+                              <rect width="100" height="100" fill={bandFill} />
+                            </svg>
                             <div className="a4-band-inner">
                               <span className="a4-band-group">» {ticket.label.toUpperCase()}</span>
                               <span className="a4-band-tag">
@@ -673,11 +719,31 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                                 <span>WICHTELN</span>
                               </span>
                             </div>
-                            <div className="a4-marker" />
+                            <svg
+                              className="a4-marker"
+                              viewBox="0 0 100 10"
+                              preserveAspectRatio="none"
+                              aria-hidden="true"
+                            >
+                              <rect width="100" height="10" fill={markerFill} />
+                            </svg>
                           </div>
 
                           <div className="a4-body">
-                            {config.layout === '2x3' ? (
+                            {isHerma ? (
+                              <>
+                                <div className="a4-qr">
+                                  <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
+                                </div>
+                                <div className="a4-herma-meta">
+                                  <div className="a4-eyebrow-ticket">{eventLine}</div>
+                                  <div className="a4-title">{cardTitle}</div>
+                                </div>
+                                <div className="a4-herma-emblem">
+                                  {isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />}
+                                </div>
+                              </>
+                            ) : config.layout === '2x3' ? (
                               <>
                                 <div className="a4-qr">
                                   <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
@@ -711,19 +777,30 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                           )}
                         </button>
                       );
+
+                      return isHerma ? (
+                        <div key={ticket.id} className="a4-herma-cell">
+                          {cardEl}
+                        </div>
+                      ) : (
+                        cardEl
+                      );
                     })}
                   </div>
 
-                  {/* Official A4 Handout Footer at 273mm & Copyright at 280.5mm */}
-                  <footer className="a4-footer">
-                    <span>Weihnachtsfeier · Wichteln</span>
-                    <span className="a4-page">
-                      <strong>{pIndex + 1}</strong> / {totalSheetPages}
-                    </span>
-                  </footer>
-                  <div className="a4-legal">
-                    Copyright Schaeffler Technologies AG &amp; Co. KG, 2026 – All rights reserved.
-                  </div>
+                  {!isHerma && (
+                    <>
+                      <footer className="a4-footer">
+                        <span>Weihnachtsfeier · Wichteln</span>
+                        <span className="a4-page">
+                          <strong>{pIndex + 1}</strong> / {totalSheetPages}
+                        </span>
+                      </footer>
+                      <div className="a4-legal">
+                        Copyright Schaeffler Technologies AG &amp; Co. KG, 2026 – All rights reserved.
+                      </div>
+                    </>
+                  )}
                 </section>
               ))}
 
@@ -734,34 +811,55 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                   <section
                     key={`gift-page-${gIndex + 1}`}
                     data-testid="a4-gift-tag-sheet"
+                    data-layout={config.layout}
                     aria-label={`Geschenk-Etiketten Seite ${pageNum} von ${totalSheetPages}`}
                     className="a4-sheet"
                   >
-                    <header className="a4-header">
-                      <div className="a4-eyebrow">
-                        <strong>2026</strong>GESCHENK-ETIKETTEN · ZUM AUFKLEBEN
+                    {isHerma ? (
+                      <div className="a4-herma-guide no-print">
+                        <span>
+                          <strong>HERMA 97 × 42,3 mm</strong> · Geschenk-Etiketten (Ränder: Keine · 100 % Skalierung)
+                        </span>
+                        <span>
+                          Seite <strong>{pageNum}</strong> / {totalSheetPages}
+                        </span>
                       </div>
-                      <img
-                        src={SCHAEFFLER_LOGO_DATA_URI}
-                        alt="Schaeffler"
-                        width={560}
-                        height={64}
-                        className="a4-logo"
-                      />
-                    </header>
+                    ) : (
+                      <header className="a4-header">
+                        <div className="a4-eyebrow">
+                          <strong>2026</strong>GESCHENK-ETIKETTEN · ZUM AUFKLEBEN
+                        </div>
+                        <img
+                          src={SCHAEFFLER_LOGO_DATA_URI}
+                          alt="Schaeffler"
+                          width={560}
+                          height={64}
+                          className="a4-logo"
+                        />
+                      </header>
+                    )}
 
-                    <div
-                      className={`a4-grid ${config.layout === '2x3' ? 'cols-2' : 'cols-3'}`}
-                    >
+                    <div className={`a4-grid ${gridClass}`}>
                       {slice.map((tag) => {
                         const isHerren = tag.group === 'herren';
-                        return (
+                        const bandFill = isHerren ? '#E4EDF5' : '#F5E6EE';
+                        const markerFill = isHerren ? '#1C3F5E' : '#8E245C';
+
+                        const tagEl = (
                           <div
                             key={tag.id}
                             data-testid="gift-tag-tile"
                             className={`a4-ticket is-gift-tag ${isHerren ? 'is-herren' : ''}`}
                           >
                             <div className="a4-band">
+                              <svg
+                                className="a4-fill-svg"
+                                viewBox="0 0 100 100"
+                                preserveAspectRatio="none"
+                                aria-hidden="true"
+                              >
+                                <rect width="100" height="100" fill={bandFill} />
+                              </svg>
                               <div className="a4-band-inner">
                                 <span className="a4-band-group">» {tag.label.toUpperCase()}</span>
                                 <span className="a4-band-tag">
@@ -779,19 +877,39 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                                   <span>GESCHENK</span>
                                 </span>
                               </div>
-                              <div className="a4-marker" />
+                              <svg
+                                className="a4-marker"
+                                viewBox="0 0 100 10"
+                                preserveAspectRatio="none"
+                                aria-hidden="true"
+                              >
+                                <rect width="100" height="10" fill={markerFill} />
+                              </svg>
                             </div>
 
                             <div className="a4-gift-body">
                               <div className="a4-gift-head">
+                                {isHerma && (
+                                  <div className="a4-herma-emblem">
+                                    {isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />}
+                                  </div>
+                                )}
                                 <div className="a4-head-text">
                                   <div className="a4-eyebrow-ticket">{eventLine}</div>
                                   <div className="a4-title">Geschenk-Etikett</div>
                                 </div>
-                                {isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />}
+                                {!isHerma && (isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />)}
                               </div>
 
                               <div className="a4-gift-plate">
+                                <svg
+                                  className="a4-fill-svg"
+                                  viewBox="0 0 100 100"
+                                  preserveAspectRatio="none"
+                                  aria-hidden="true"
+                                >
+                                  <rect width="100" height="100" fill={bandFill} />
+                                </svg>
                                 <div className="a4-gift-caption">Geschenk Nr.</div>
                                 <div className="a4-gift-num">{tag.num}</div>
                               </div>
@@ -800,18 +918,30 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                             </div>
                           </div>
                         );
+
+                        return isHerma ? (
+                          <div key={tag.id} className="a4-herma-cell">
+                            {tagEl}
+                          </div>
+                        ) : (
+                          tagEl
+                        );
                       })}
                     </div>
 
-                    <footer className="a4-footer">
-                      <span>Weihnachtsfeier · Geschenk-Etiketten</span>
-                      <span className="a4-page">
-                        <strong>{pageNum}</strong> / {totalSheetPages}
-                      </span>
-                    </footer>
-                    <div className="a4-legal">
-                      Copyright Schaeffler Technologies AG &amp; Co. KG, 2026 – All rights reserved.
-                    </div>
+                    {!isHerma && (
+                      <>
+                        <footer className="a4-footer">
+                          <span>Weihnachtsfeier · Geschenk-Etiketten</span>
+                          <span className="a4-page">
+                            <strong>{pageNum}</strong> / {totalSheetPages}
+                          </span>
+                        </footer>
+                        <div className="a4-legal">
+                          Copyright Schaeffler Technologies AG &amp; Co. KG, 2026 – All rights reserved.
+                        </div>
+                      </>
+                    )}
                   </section>
                 );
               })}

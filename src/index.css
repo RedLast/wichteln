@@ -712,6 +712,43 @@
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(3, 76mm);
 }
+/* Exakte HERMA 97 × 42,3 mm Vorlage (aus Etiketten-Vorlage-HERMA-97x42-3-blanko-Hochformat.docx) */
+.a4-grid.cols-herma {
+  top: 21.5mm;
+  left: 10.3mm;
+  right: auto;
+  width: 193.04mm;
+  height: 253.98mm;
+  grid-template-columns: repeat(2, 96.52mm);
+  grid-template-rows: repeat(6, 42.33mm);
+  gap: 0;
+}
+
+.a4-herma-guide {
+  position: absolute;
+  top: 7mm;
+  left: 10.3mm;
+  right: 10.3mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 7.4pt;
+  color: #646464;
+  letter-spacing: 0.04em;
+}
+.a4-herma-guide strong {
+  color: #00603B;
+  font-weight: 700;
+}
+
+.a4-herma-cell {
+  width: 96.52mm;
+  height: 42.33mm;
+  padding: 1.8mm 2.2mm;
+  border: 0.2mm dashed #D5DCD8;
+  box-sizing: border-box;
+  display: flex;
+}
 
 .a4-ticket {
   display: flex;
@@ -730,8 +767,15 @@
   page-break-inside: avoid;
   transition: border-color 0.15s ease;
 }
+.cols-herma .a4-ticket {
+  border: 0.3mm solid #DFB7CB;
+  border-radius: 1.4mm;
+}
 .a4-ticket.is-herren {
   border-color: #8AAEC6;
+}
+.cols-herma .a4-ticket.is-herren {
+  border-color: #B4CBE0;
 }
 .a4-ticket:hover {
   border-color: #8E245C;
@@ -749,6 +793,16 @@
   border-color: #8AAEC6;
 }
 
+.a4-fill-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .a4-band {
   position: relative;
   background: #F5E6EE;
@@ -756,6 +810,7 @@
   height: 10.2mm;
   width: 100%;
   flex-shrink: 0;
+  overflow: hidden;
 }
 .a4-ticket.is-herren .a4-band {
   background: #E4EDF5;
@@ -764,7 +819,12 @@
 .cols-2 .a4-band {
   height: 11.4mm;
 }
+.cols-herma .a4-band {
+  height: 7.4mm;
+}
 .a4-band-inner {
+  position: relative;
+  z-index: 1;
   height: 100%;
   display: flex;
   align-items: center;
@@ -774,6 +834,9 @@
 }
 .cols-2 .a4-band-inner {
   padding: 0 4.5mm;
+}
+.cols-herma .a4-band-inner {
+  padding: 0 3mm;
 }
 .a4-band-group {
   font-size: 7.4pt;
@@ -789,6 +852,9 @@
 }
 .cols-2 .a4-band-group {
   font-size: 8.2pt;
+}
+.cols-herma .a4-band-group {
+  font-size: 6.8pt;
 }
 .a4-ticket.is-herren .a4-band-group {
   color: #1C3F5E;
@@ -809,6 +875,9 @@
 .cols-2 .a4-band-tag {
   font-size: 6.4pt;
 }
+.cols-herma .a4-band-tag {
+  font-size: 5.4pt;
+}
 .a4-ticket.is-herren .a4-band-tag {
   color: #48647D;
 }
@@ -818,21 +887,28 @@
   display: block;
   flex-shrink: 0;
 }
+.cols-herma .a4-band-star {
+  width: 2mm;
+  height: 2mm;
+}
 .a4-marker {
   position: absolute;
   left: 3.2mm;
   bottom: 0;
   width: 12mm;
   height: 1.2mm;
-  background: #8E245C;
-}
-.a4-ticket.is-herren .a4-marker {
-  background: #1C3F5E;
+  z-index: 2;
+  display: block;
 }
 .cols-2 .a4-marker {
   width: 16mm;
   height: 1.3mm;
   left: 4.5mm;
+}
+.cols-herma .a4-marker {
+  left: 3mm;
+  width: 13mm;
+  height: 1mm;
 }
 
 .cols-3 .a4-body {
@@ -881,6 +957,42 @@
   flex-shrink: 0;
 }
 
+.cols-herma .a4-body {
+  flex: 1;
+  width: 100%;
+  padding: 1.5mm 3mm;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3.2mm;
+  text-align: left;
+}
+.cols-herma .a4-qr {
+  width: 27mm;
+  height: 27mm;
+  flex-shrink: 0;
+}
+.cols-herma .a4-herma-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.7mm;
+}
+.cols-herma .a4-herma-emblem {
+  width: 11.5mm;
+  height: 11.5mm;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cols-herma .a4-herma-emblem svg {
+  width: 100%;
+  height: 100%;
+}
+
 .a4-qr svg {
   width: 100%;
   height: 100%;
@@ -902,6 +1014,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cols-herma .a4-eyebrow-ticket {
+  font-size: 5.6pt;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .a4-ticket.is-herren .a4-eyebrow-ticket {
   color: #1C3F5E;
 }
@@ -913,6 +1032,12 @@
 }
 .cols-2 .a4-title {
   font-size: 11.8pt;
+}
+.cols-herma .a4-title {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #222926;
+  line-height: 1.15;
 }
 .a4-sub {
   font-size: 6.8pt;
@@ -945,6 +1070,11 @@
   font-size: 6.4pt;
   color: #838383;
 }
+.cols-herma .a4-ref {
+  right: 2.8mm;
+  bottom: 1.3mm;
+  font-size: 5.8pt;
+}
 
 /* Geschenk-Etiketten (für die Geschenke auf den Tischen, Nr. 1–N) */
 .a4-gift-body {
@@ -957,11 +1087,24 @@
   align-items: stretch;
   gap: 2mm;
 }
+.cols-herma .a4-gift-body {
+  padding: 2mm 3.2mm;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3mm;
+}
 .a4-gift-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5mm;
+}
+.cols-herma .a4-gift-head {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 2.5mm;
 }
 .a4-gift-plate {
   position: relative;
@@ -973,12 +1116,19 @@
   background: #F5E6EE;
   border: 0.3mm solid rgba(142, 36, 92, 0.22);
   border-radius: 1.8mm;
+  overflow: hidden;
+}
+.cols-herma .a4-gift-plate {
+  flex: 0 0 28mm;
+  height: 24mm;
 }
 .a4-ticket.is-herren .a4-gift-plate {
   background: #E4EDF5;
   border-color: rgba(28, 63, 94, 0.22);
 }
 .a4-gift-caption {
+  position: relative;
+  z-index: 1;
   font-size: 5.5pt;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -990,6 +1140,8 @@
   color: #1C3F5E;
 }
 .a4-gift-num {
+  position: relative;
+  z-index: 1;
   font-size: 40pt;
   font-weight: 900;
   line-height: 0.95;
@@ -1000,6 +1152,9 @@
 .cols-2 .a4-gift-num {
   font-size: 46pt;
 }
+.cols-herma .a4-gift-num {
+  font-size: 24pt;
+}
 .a4-ticket.is-herren .a4-gift-num {
   color: #1C3F5E;
 }
@@ -1008,6 +1163,9 @@
   color: #5B6661;
   text-align: center;
   letter-spacing: 0.04em;
+}
+.cols-herma .a4-gift-foot {
+  display: none;
 }
 
 .a4-footer {
@@ -1039,19 +1197,42 @@ dialog.cd-dialog::backdrop {
   background: rgba(0, 0, 0, 0.52);
 }
 
-/* Druckmodus erzwingt immer helles Farbschema & exakte A4-Ausgabe */
+/* Druckmodus erzwingt immer helles Farbschema, exakte Farben & präzise A4-Ausgabe */
 @media print {
   @page {
     size: A4 portrait;
     margin: 0;
   }
 
+  :root,
+  [data-theme="dark"],
   html,
   body {
+    color-scheme: light !important;
+    --page-bg: #FFFFFF !important;
+    --workspace-bg: #FFFFFF !important;
+    --surface: #FFFFFF !important;
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
     color: #2C2C2C !important;
     padding: 0 !important;
     margin: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #root,
+  .print-workspace,
+  .print-sheets-container {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
   }
 
   .no-print {
@@ -1073,7 +1254,25 @@ dialog.cd-dialog::backdrop {
   }
 
   .a4-sheet {
+    background: #FFFFFF !important;
     border: none !important;
     margin: 0 !important;
+  }
+
+  .a4-herma-cell {
+    border-color: transparent !important;
+  }
+
+  .a4-ticket:hover {
+    border-color: #C98AA9 !important;
+  }
+  .a4-ticket.is-herren:hover {
+    border-color: #8AAEC6 !important;
+  }
+  .cols-herma .a4-ticket:hover {
+    border-color: #DFB7CB !important;
+  }
+  .cols-herma .a4-ticket.is-herren:hover {
+    border-color: #B4CBE0 !important;
   }
 }

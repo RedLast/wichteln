@@ -363,6 +363,37 @@
     .ticket-grid { position: absolute; top: 27mm; left: 20mm; right: 20mm; height: 239mm; display: grid; gap: 5mm; }
     .ticket-grid.cols-3 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 76mm); }
     .ticket-grid.cols-2 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 76mm); }
+    .ticket-grid.cols-herma {
+      top: 21.5mm;
+      left: 10.3mm;
+      right: auto;
+      width: 193.04mm;
+      height: 253.98mm;
+      grid-template-columns: repeat(2, 96.52mm);
+      grid-template-rows: repeat(6, 42.33mm);
+      gap: 0;
+    }
+    .t-herma-guide {
+      position: absolute;
+      top: 7mm;
+      left: 10.3mm;
+      right: 10.3mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 7.4pt;
+      color: #646464;
+      letter-spacing: 0.04em;
+    }
+    .t-herma-guide strong { color: #00603B; font-weight: 700; }
+    .t-herma-cell {
+      width: 96.52mm;
+      height: 42.33mm;
+      padding: 1.8mm 2.2mm;
+      border: 0.2mm dashed #D5DCD8;
+      box-sizing: border-box;
+      display: flex;
+    }
     .ticket {
       display: flex;
       flex-direction: column;
@@ -380,13 +411,26 @@
       break-inside: avoid;
       page-break-inside: avoid;
     }
+    .cols-herma .ticket { border: 0.3mm solid #DFB7CB; border-radius: 1.4mm; }
     .ticket.is-herren { border-color: #8AAEC6; }
+    .cols-herma .ticket.is-herren { border-color: #B4CBE0; }
     .ticket:hover { border-color: #8E245C; }
     .ticket.is-herren:hover { border-color: #1C3F5E; }
-    .t-band { position: relative; background: #F5E6EE; border-bottom: 0.3mm solid #DFB7CB; height: 10.2mm; width: 100%; flex-shrink: 0; }
+    .t-fill-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .t-band { position: relative; background: #F5E6EE; border-bottom: 0.3mm solid #DFB7CB; height: 10.2mm; width: 100%; flex-shrink: 0; overflow: hidden; }
     .ticket.is-herren .t-band { background: #E4EDF5; border-bottom-color: #B4CBE0; }
-    .t-band-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 3.2mm; }
+    .cols-herma .t-band { height: 7.4mm; }
+    .t-band-inner { position: relative; z-index: 1; height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 3.2mm; }
     .cols-2 .t-band-inner { padding: 0 4.5mm; }
+    .cols-herma .t-band-inner { padding: 0 3mm; }
     .t-band-group {
       font-size: 7.4pt;
       font-weight: 900;
@@ -400,6 +444,7 @@
       white-space: nowrap;
     }
     .cols-2 .t-band-group { font-size: 8.2pt; }
+    .cols-herma .t-band-group { font-size: 6.8pt; }
     .ticket.is-herren .t-band-group { color: #1C3F5E; }
     .t-band-tag {
       display: inline-flex;
@@ -415,10 +460,11 @@
       flex-shrink: 0;
     }
     .cols-2 .t-band-tag { font-size: 6.4pt; }
+    .cols-herma .t-band-tag { font-size: 5.4pt; }
     .ticket.is-herren .t-band-tag { color: #48647D; }
     .t-band-star { width: 2.3mm; height: 2.3mm; display: block; flex-shrink: 0; }
-    .t-marker { position: absolute; left: 3.2mm; bottom: 0; width: 12mm; height: 1.2mm; background: #8E245C; }
-    .ticket.is-herren .t-marker { background: #1C3F5E; }
+    .cols-herma .t-band-star { width: 2mm; height: 2mm; }
+    .t-marker { position: absolute; left: 3.2mm; bottom: 0; width: 12mm; height: 1.2mm; z-index: 2; display: block; }
     .cols-3 .t-body {
       flex: 1;
       width: 100%;
@@ -443,6 +489,7 @@
     .cols-3 .t-qr { width: 37mm; height: 37mm; margin: auto 0; flex-shrink: 0; }
     .cols-2 .t-band { height: 11.4mm; }
     .cols-2 .t-marker { width: 16mm; height: 1.3mm; left: 4.5mm; }
+    .cols-herma .t-marker { left: 3mm; width: 13mm; height: 1mm; }
     .cols-2 .t-body {
       flex: 1;
       width: 100%;
@@ -456,6 +503,34 @@
     .cols-2 .t-qr { width: 44mm; height: 44mm; flex-shrink: 0; }
     .cols-2 .t-meta { display: flex; flex-direction: column; justify-content: center; gap: 1.8mm; min-width: 0; }
     .cols-2 .t-art { width: 15mm; height: 16mm; display: block; margin-bottom: 0.5mm; }
+    .cols-herma .t-body {
+      flex: 1;
+      width: 100%;
+      padding: 1.5mm 3mm;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 3.2mm;
+      text-align: left;
+    }
+    .cols-herma .t-qr { width: 27mm; height: 27mm; flex-shrink: 0; }
+    .cols-herma .t-herma-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.7mm;
+    }
+    .cols-herma .t-herma-emblem {
+      width: 11.5mm;
+      height: 11.5mm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cols-herma .t-herma-emblem svg { width: 100%; height: 100%; display: block; }
     .t-qr svg { width: 100%; height: 100%; display: block; }
     .t-eyebrow {
       font-size: 6.1pt;
@@ -472,47 +547,97 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .cols-herma .t-eyebrow {
+      font-size: 5.6pt;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .ticket.is-herren .t-eyebrow { color: #1C3F5E; }
     .t-title { font-size: 9.8pt; font-weight: 400; color: #2C2C2C; line-height: 1.2; }
     .cols-2 .t-title { font-size: 11.8pt; }
+    .cols-herma .t-title { font-size: 11pt; font-weight: 700; color: #222926; line-height: 1.15; }
     .t-ref { position: absolute; right: 2.6mm; bottom: 1.6mm; font-family: Consolas, ui-monospace, monospace; font-size: 6.4pt; color: #838383; }
+    .cols-herma .t-ref { right: 2.8mm; bottom: 1.3mm; font-size: 5.8pt; }
     .ticket.is-gift-tag { cursor: default; }
     .ticket.is-gift-tag:hover { border-color: #C98AA9; }
     .ticket.is-gift-tag.is-herren:hover { border-color: #8AAEC6; }
     .t-gift-body {
       flex: 1;
       width: 100%;
-      padding: 3.5mm 4mm 4mm;
+      padding: 3.4mm 3.6mm 3.8mm;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
+      gap: 2mm;
       text-align: center;
     }
-    .t-gift-plate {
-      width: 100%;
+    .cols-herma .t-gift-body {
+      padding: 2mm 3.2mm;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3mm;
+      text-align: left;
+    }
+    .t-gift-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5mm;
+      text-align: left;
+    }
+    .cols-herma .t-gift-head {
       flex: 1;
-      margin: 2.4mm 0 1.4mm;
-      border-radius: 2mm;
-      background: #FAF2F6;
-      border: 0.35mm solid #DFB7CB;
+      min-width: 0;
+      justify-content: flex-start;
+      gap: 2.5mm;
+    }
+    .t-gift-plate {
+      position: relative;
+      flex: 1;
+      border-radius: 1.8mm;
+      background: #F5E6EE;
+      border: 0.3mm solid rgba(142, 36, 92, 0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
+      overflow: hidden;
     }
-    .ticket.is-herren .t-gift-plate { background: #F0F5FA; border-color: #B4CBE0; }
-    .t-gift-num {
-      font-size: 32pt;
+    .cols-herma .t-gift-plate {
+      flex: 0 0 28mm;
+      height: 24mm;
+    }
+    .ticket.is-herren .t-gift-plate { background: #E4EDF5; border-color: rgba(28, 63, 94, 0.22); }
+    .t-gift-caption {
+      position: relative;
+      z-index: 1;
+      font-size: 5.5pt;
       font-weight: 700;
-      line-height: 1;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8E245C;
+      margin-bottom: 0.8mm;
+    }
+    .ticket.is-herren .t-gift-caption { color: #1C3F5E; }
+    .t-gift-num {
+      position: relative;
+      z-index: 1;
+      font-size: 40pt;
+      font-weight: 900;
+      line-height: 0.95;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      color: #2C2C2C;
+      color: #8E245C;
     }
-    .cols-2 .t-gift-num { font-size: 38pt; }
-    .t-gift-sub { font-size: 6.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: #646464; }
+    .cols-2 .t-gift-num { font-size: 46pt; }
+    .cols-herma .t-gift-num { font-size: 24pt; }
+    .ticket.is-herren .t-gift-num { color: #1C3F5E; }
+    .t-gift-sub { font-size: 6.2pt; letter-spacing: 0.04em; color: #5B6661; text-align: center; }
+    .cols-herma .t-gift-sub { display: none; }
     .sheet-footer { position: absolute; top: 273mm; left: 20mm; right: 20mm; display: flex; justify-content: space-between; font-size: 7.6pt; color: #646464; }
     .sheet-page strong { color: #2C2C2C; font-weight: 700; }
     .sheet-legal { position: absolute; top: 280.5mm; left: 20mm; right: 20mm; text-align: right; font-size: 7pt; color: #838383; }
@@ -541,11 +666,38 @@
     .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     @media print {
       @page { size: A4 portrait; margin: 0; }
-      body { background: #FFFFFF !important; padding: 0; }
-      .topbar, .page-wrap { display: none !important; }
-      .sheets-wrap { overflow: visible; padding: 0; }
-      .sheets { gap: 0; }
-      .sheet { border: none; }
+      :root, [data-theme="dark"], html, body {
+        color-scheme: light !important;
+        --page-bg: #FFFFFF !important;
+        --workspace-bg: #FFFFFF !important;
+        --surface: #FFFFFF !important;
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #2C2C2C !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .topbar, .page-wrap, .t-herma-guide { display: none !important; }
+      .sheets-wrap, .sheets {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+      .sheet { background: #FFFFFF !important; border: none !important; margin: 0 !important; }
+      .t-herma-cell { border-color: transparent !important; }
+      .ticket:hover { border-color: #C98AA9 !important; }
+      .ticket.is-herren:hover { border-color: #8AAEC6 !important; }
+      .cols-herma .ticket:hover { border-color: #DFB7CB !important; }
+      .cols-herma .ticket.is-herren:hover { border-color: #B4CBE0 !important; }
     }
   </style>
 </head>
@@ -593,7 +745,8 @@
         <label class="field">
           Format pro A4-Seite
           <select id="qrLayout">
-            <option value="3x3" selected>9 Lose (3 × 3 · QR 37 mm)</option>
+            <option value="herma97x42" selected>HERMA 97 × 42,3 mm (12 Etiketten · 2 × 6)</option>
+            <option value="3x3">9 Lose (3 × 3 · QR 37 mm)</option>
             <option value="2x3">6 Karten (2 × 3 · QR 44 mm)</option>
           </select>
         </label>
@@ -709,7 +862,7 @@
         <button class="btn-primary" id="qrGenBtn" type="button">Neu mischen / Aktualisieren</button>
         <button class="btn-secondary" id="qrPrintBtn" type="button">Drucken / Als PDF speichern</button>
         <button class="btn-secondary" id="qrCsvBtn" type="button">Orga-Kontrollliste (.csv)</button>
-        <span class="print-note">Im Druckdialog „Ränder: Keine“ und „Hintergrundgrafiken“ aktivieren.</span>
+        <span class="print-note">Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.</span>
       </div>
     </section>
 
@@ -740,7 +893,8 @@
     var LOGO_DATA_URI = "data:image/png;base64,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";
     document.getElementById("ctrlLogo").src = LOGO_DATA_URI;
 
-    var STORAGE_KEY = "schaeffler-wichteln.local-generator.v1";
+    var STORAGE_KEY = "schaeffler-wichteln.local-generator.v2";
+    var LEGACY_STORAGE_KEY = "schaeffler-wichteln.local-generator.v1";
     var MOD = 1048576, MULT = 618033, XOR_KEY = 0x5A3C7;
     function encodeTicket(groupIdx, num) {
       var val = groupIdx * 5000 + num;
@@ -985,9 +1139,18 @@
     function loadState() {
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
+        var fromLegacy = false;
+        if (!raw) {
+          raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          fromLegacy = Boolean(raw);
+        }
         if (!raw) return;
         var st = JSON.parse(raw);
         ["baseUrl","qrLayout","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
+          if (id === "qrLayout" && fromLegacy) {
+            document.getElementById(id).value = "herma97x42";
+            return;
+          }
           if (typeof st[id] === "string") document.getElementById(id).value = st[id];
         });
         ["fEnabled","mEnabled","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags"].forEach(function (id) {
@@ -1134,7 +1297,9 @@
           if (v > syncVer) syncVer = v;
         });
         var modules = syncVer * 4 + 17;
-        var perPage = layout === "2x3" ? 6 : 9;
+        var isHerma = layout === "herma97x42";
+        var perPage = isHerma ? 12 : layout === "2x3" ? 6 : 9;
+        var gridClass = isHerma ? "cols-herma" : layout === "2x3" ? "cols-2" : "cols-3";
         var pages = [];
         if (splitGender) {
           if (damenItems.length > 0) pages = pages.concat(chunkArray(damenItems, perPage));
@@ -1154,7 +1319,7 @@
         var totalPages = pages.length + giftTagPages.length;
         lastPages = pages;
 
-        var qrMm = layout === "2x3" ? "44 × 44 mm" : "37 × 37 mm";
+        var qrMm = isHerma ? "27 × 27 mm" : layout === "2x3" ? "44 × 44 mm" : "37 × 37 mm";
         var partsTxt = [];
         if (damenItems.length) partsTxt.push(damenItems.length + " " + fLabel);
         if (herrenItems.length) partsTxt.push(herrenItems.length + " " + mLabel);
@@ -1166,18 +1331,38 @@
         var sheetsEl = document.getElementById("sheets");
         sheetsEl.innerHTML = "";
 
+        function buildBandHtml(groupLabel, tagText, isHerren) {
+          var bandFill = isHerren ? "#E4EDF5" : "#F5E6EE";
+          var markerFill = isHerren ? "#1C3F5E" : "#8E245C";
+          return (
+            '<svg class="t-fill-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="' + bandFill + '"/></svg>' +
+            '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(groupLabel.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>' + tagText + '</span></span></div>' +
+            '<svg class="t-marker" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" fill="' + markerFill + '"/></svg>'
+          );
+        }
+
         pages.forEach(function (slice, pIndex) {
           var sheet = document.createElement("section");
           sheet.className = "sheet";
 
-          var header = document.createElement("header");
-          header.className = "sheet-header";
-          header.innerHTML =
-            '<div class="sheet-eyebrow"><strong>2026</strong>WEIHNACHTSFEIER · WICHTELN</div>' +
-            '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+          if (isHerma) {
+            var guide = document.createElement("div");
+            guide.className = "t-herma-guide";
+            guide.innerHTML =
+              '<span><strong>HERMA 97 × 42,3 mm</strong> · 2 × 6 Etiketten · Rand oben 21,5 mm / links 10,3 mm</span>' +
+              '<span>Seite ' + (pIndex + 1) + ' / ' + totalPages + ' (Hilfslinien werden nicht gedruckt)</span>';
+            sheet.appendChild(guide);
+          } else {
+            var header = document.createElement("header");
+            header.className = "sheet-header";
+            header.innerHTML =
+              '<div class="sheet-eyebrow"><strong>2026</strong>WEIHNACHTSFEIER · WICHTELN</div>' +
+              '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+            sheet.appendChild(header);
+          }
 
           var gridEl = document.createElement("div");
-          gridEl.className = "ticket-grid " + (layout === "2x3" ? "cols-2" : "cols-3");
+          gridEl.className = "ticket-grid " + gridClass;
 
           slice.forEach(function (item) {
             var qrGrid = QR.encode(item.url, syncVer);
@@ -1192,9 +1377,7 @@
 
             var band = document.createElement("div");
             band.className = "t-band";
-            band.innerHTML =
-              '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(item.label.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>WICHTELN</span></span></div>' +
-              '<div class="t-marker"></div>';
+            band.innerHTML = buildBandHtml(item.label, "WICHTELN", isHerren);
 
             var body = document.createElement("div");
             body.className = "t-body";
@@ -1211,7 +1394,15 @@
             title.className = "t-title";
             title.textContent = cardTitle;
 
-            if (layout === "2x3") {
+            if (isHerma) {
+              var hermaMeta = document.createElement("div");
+              hermaMeta.className = "t-herma-meta";
+              hermaMeta.append(eyebrow, title);
+              var emblemWrap = document.createElement("div");
+              emblemWrap.className = "t-herma-emblem";
+              emblemWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
+              body.append(qrDiv, hermaMeta, emblemWrap);
+            } else if (layout === "2x3") {
               var meta = document.createElement("div");
               meta.className = "t-meta";
               meta.innerHTML = isHerren ? herrenArtLarge : damenArtLarge;
@@ -1238,20 +1429,32 @@
               ticket.appendChild(ref);
             }
 
-            gridEl.appendChild(ticket);
+            if (isHerma) {
+              var cell = document.createElement("div");
+              cell.className = "t-herma-cell";
+              cell.appendChild(ticket);
+              gridEl.appendChild(cell);
+            } else {
+              gridEl.appendChild(ticket);
+            }
           });
 
-          var footer = document.createElement("footer");
-          footer.className = "sheet-footer";
-          footer.innerHTML =
-            '<span>Weihnachtsfeier · Wichteln</span>' +
-            '<span class="sheet-page"><strong>' + (pIndex + 1) + '</strong> / ' + totalPages + '</span>';
+          sheet.appendChild(gridEl);
 
-          var legal = document.createElement("div");
-          legal.className = "sheet-legal";
-          legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+          if (!isHerma) {
+            var footer = document.createElement("footer");
+            footer.className = "sheet-footer";
+            footer.innerHTML =
+              '<span>Weihnachtsfeier · Wichteln</span>' +
+              '<span class="sheet-page"><strong>' + (pIndex + 1) + '</strong> / ' + totalPages + '</span>';
 
-          sheet.append(header, gridEl, footer, legal);
+            var legal = document.createElement("div");
+            legal.className = "sheet-legal";
+            legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+
+            sheet.append(footer, legal);
+          }
+
           sheetsEl.appendChild(sheet);
         });
 
@@ -1259,37 +1462,40 @@
           var sheet = document.createElement("section");
           sheet.className = "sheet";
 
-          var header = document.createElement("header");
-          header.className = "sheet-header";
-          header.innerHTML =
-            '<div class="sheet-eyebrow"><strong>2026</strong>GESCHENK-ETIKETTEN · WICHTELN</div>' +
-            '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+          if (isHerma) {
+            var guide = document.createElement("div");
+            guide.className = "t-herma-guide";
+            guide.innerHTML =
+              '<span><strong>HERMA 97 × 42,3 mm</strong> · Geschenk-Etiketten · 2 × 6 Etiketten</span>' +
+              '<span>Seite ' + (pages.length + gIndex + 1) + ' / ' + totalPages + ' (Hilfslinien werden nicht gedruckt)</span>';
+            sheet.appendChild(guide);
+          } else {
+            var header = document.createElement("header");
+            header.className = "sheet-header";
+            header.innerHTML =
+              '<div class="sheet-eyebrow"><strong>2026</strong>GESCHENK-ETIKETTEN · WICHTELN</div>' +
+              '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+            sheet.appendChild(header);
+          }
 
           var gridEl = document.createElement("div");
-          gridEl.className = "ticket-grid " + (layout === "2x3" ? "cols-2" : "cols-3");
+          gridEl.className = "ticket-grid " + gridClass;
 
           slice.forEach(function (tag) {
             var isHerren = tag.group === "herren";
+            var plateFill = isHerren ? "#E4EDF5" : "#F5E6EE";
             var card = document.createElement("div");
             card.className = "ticket is-gift-tag" + (isHerren ? " is-herren" : "");
 
             var band = document.createElement("div");
             band.className = "t-band";
-            band.innerHTML =
-              '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(tag.label.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>GESCHENK</span></span></div>' +
-              '<div class="t-marker"></div>';
+            band.innerHTML = buildBandHtml(tag.label, "GESCHENK", isHerren);
 
             var body = document.createElement("div");
             body.className = "t-gift-body";
 
             var headRow = document.createElement("div");
-            headRow.className = "t-head-row";
-            headRow.style.width = "100%";
-            headRow.style.display = "flex";
-            headRow.style.alignItems = "center";
-            headRow.style.justifyContent = "space-between";
-            headRow.style.gap = "1.5mm";
-            headRow.style.textAlign = "left";
+            headRow.className = "t-gift-head";
 
             var headText = document.createElement("div");
             headText.className = "t-head-text";
@@ -1302,12 +1508,20 @@
             headText.append(eyebrow, title);
 
             var iconWrap = document.createElement("div");
+            iconWrap.className = isHerma ? "t-herma-emblem" : "";
             iconWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
-            headRow.append(headText, iconWrap.firstElementChild);
+            if (isHerma) {
+              headRow.append(iconWrap, headText);
+            } else {
+              headRow.append(headText, iconWrap.firstElementChild);
+            }
 
             var plate = document.createElement("div");
             plate.className = "t-gift-plate";
-            plate.innerHTML = '<div class="t-gift-num">' + tag.num + '</div>';
+            plate.innerHTML =
+              '<svg class="t-fill-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="' + plateFill + '"/></svg>' +
+              '<div class="t-gift-caption">Geschenk Nr.</div>' +
+              '<div class="t-gift-num">' + tag.num + '</div>';
 
             var sub = document.createElement("div");
             sub.className = "t-gift-sub";
@@ -1315,20 +1529,33 @@
 
             body.append(headRow, plate, sub);
             card.append(band, body);
-            gridEl.appendChild(card);
+
+            if (isHerma) {
+              var cell = document.createElement("div");
+              cell.className = "t-herma-cell";
+              cell.appendChild(card);
+              gridEl.appendChild(cell);
+            } else {
+              gridEl.appendChild(card);
+            }
           });
 
-          var footer = document.createElement("footer");
-          footer.className = "sheet-footer";
-          footer.innerHTML =
-            '<span>Weihnachtsfeier · Geschenk-Etiketten</span>' +
-            '<span class="sheet-page"><strong>' + (pages.length + gIndex + 1) + '</strong> / ' + totalPages + '</span>';
+          sheet.appendChild(gridEl);
 
-          var legal = document.createElement("div");
-          legal.className = "sheet-legal";
-          legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+          if (!isHerma) {
+            var footer = document.createElement("footer");
+            footer.className = "sheet-footer";
+            footer.innerHTML =
+              '<span>Weihnachtsfeier · Geschenk-Etiketten</span>' +
+              '<span class="sheet-page"><strong>' + (pages.length + gIndex + 1) + '</strong> / ' + totalPages + '</span>';
 
-          sheet.append(header, gridEl, footer, legal);
+            var legal = document.createElement("div");
+            legal.className = "sheet-legal";
+            legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+
+            sheet.append(footer, legal);
+          }
+
           sheetsEl.appendChild(sheet);
         });
       } catch (err) {

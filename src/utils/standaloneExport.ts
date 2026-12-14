@@ -216,8 +216,7 @@ export function buildStandaloneIndexHtml(): string {
     .main { flex: 1; width: 100%; max-width: 500px; margin: 0 auto; padding: 32px 20px 44px; }
     .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
     .eyebrow strong { color: var(--accent-text); font-weight: 700; margin-right: 6px; }
-    h1 { font-size: clamp(28px, 6.8vw, 34px); font-weight: 400; line-height: 1.2; margin-bottom: 8px; }
-    .lead { font-size: 15px; color: var(--text-muted); margin-bottom: 24px; }
+    h1 { font-size: clamp(28px, 6.8vw, 34px); font-weight: 400; line-height: 1.2; margin-bottom: 20px; }
     .card { background: var(--surface); border: 1px solid var(--card-line); border-radius: 8px; position: relative; overflow: hidden; }
     .card-accent-bar { height: 3px; width: 100%; background: var(--accent-text); }
     .card-body { padding: 24px 20px; }
@@ -326,7 +325,6 @@ export function buildStandaloneIndexHtml(): string {
   <main id="inhalt" class="main">
     <div class="eyebrow" id="pageEyebrow"><strong>2026</strong>WEIHNACHTSFEIER · WICHTELN</div>
     <h1 id="pageTitle">Dein Wichtel-Los</h1>
-    <p class="lead" id="leadText">Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.</p>
     <div id="liveRegion" class="sr-only" aria-live="polite"></div>
     <section class="card" id="ticketCard"></section>
   </main>
@@ -350,7 +348,7 @@ export function buildStandaloneIndexHtml(): string {
       return null;
     }
     var ticket = decodeTicket(new URLSearchParams(window.location.search).get("l"));
-    var card = document.getElementById("ticketCard"), lead = document.getElementById("leadText"), live = document.getElementById("liveRegion");
+    var card = document.getElementById("ticketCard"), live = document.getElementById("liveRegion");
     var giftBox = '<g class="gift-rays"><line x1="160" y1="82" x2="160" y2="42" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/><line x1="148" y1="84" x2="128" y2="50" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/><line x1="172" y1="84" x2="192" y2="50" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/><line x1="138" y1="88" x2="112" y2="68" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linecap="round"/><line x1="182" y1="88" x2="208" y2="68" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linecap="round"/></g>' +
       '<g class="burst-stars"><polygon points="160,34 162.8,41.2 170,44 162.8,46.8 160,54 157.2,46.8 150,44 157.2,41.2" fill="var(--gold)"/><polygon points="122,48 124,53 129,55 124,57 122,62 120,57 115,55 120,53" fill="var(--ill-primary)"/><polygon points="198,48 200,53 205,55 200,57 198,62 196,57 191,55 196,53" fill="var(--ill-primary)"/><rect x="135" y="42" width="5.5" height="5.5" fill="var(--gold)" transform="rotate(45 137.75 44.75)"/><rect x="180" y="42" width="5.5" height="5.5" fill="var(--ill-accent)" transform="rotate(45 182.75 44.75)"/><circle cx="108" cy="68" r="2.6" fill="var(--gold)"/><circle cx="212" cy="68" r="2.6" fill="var(--ill-accent)"/></g>' +
       '<g class="scene-gift"><rect x="120" y="96" width="80" height="58" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2"/><rect x="160" y="97" width="39" height="56" rx="2" fill="var(--ill-fill)"/><line x1="132" y1="98" x2="132" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="143" y1="98" x2="143" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="177" y1="98" x2="177" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="188" y1="98" x2="188" y2="152" stroke="var(--hairline)" stroke-width="1"/><rect class="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ill-accent)"/><rect x="120" y="119" width="80" height="12" fill="var(--ill-accent)"/><line x1="160" y1="97" x2="160" y2="153" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/><rect x="120" y="96" width="80" height="58" rx="3" stroke="var(--ill-primary)" stroke-width="2"/>' +
@@ -387,7 +385,6 @@ export function buildStandaloneIndexHtml(): string {
       '<svg class="spark" style="left:42%;bottom:16%;--tx:-10px;--ty:18px;--d:0.16s" viewBox="0 0 12 12"><polygon points="6,1 7.4,4.6 11,6 7.4,7.4 6,11 4.6,7.4 1,6 4.6,4.6" fill="var(--ill-star)"/></svg>' +
       '<svg class="spark" style="right:42%;bottom:16%;--tx:10px;--ty:18px;--d:0.14s" viewBox="0 0 12 12"><polygon points="6,1 7.4,4.6 11,6 7.4,7.4 6,11 4.6,7.4 1,6 4.6,4.6" fill="var(--gold)"/></svg></div>';
     if (!ticket) {
-      lead.textContent = "Für diese Seite wurde kein gültiger Loscode übergeben.";
       card.innerHTML = '<div class="card-accent-bar" aria-hidden="true"></div><div class="card-body"><div class="msg-head">Hinweis</div><p class="msg-body">Scanne dein Wichtel-Los mit der Smartphone-Kamera, um deine Losnummer zu öffnen.</p></div>';
     } else {
       var isHerren = ticket.group === "herren";
@@ -454,8 +451,7 @@ export function buildStandaloneIndexHtml(): string {
       function renderSlider(p, isSpring) {
         progress = Math.max(0, Math.min(1, p));
         var st = getStage(progress);
-        var labels = ["Schieben zum Öffnen", "Weiter ziehen …", "Es wackelt stärker …", "Fast am Ziel"];
-        var hints = ["Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.", "Das Geschenk bewegt sich bereits …", "Gleich springt der Deckel auf …", "Noch ein kleines Stück bis zur Losnummer …"];
+        var sliderLabel = "Schieben zum Öffnen";
         var maxTravel = Math.max(1, (track.clientWidth || 300) - THUMB - INSET * 2);
         var tx = progress * maxTravel;
         var fw = progress <= 0 ? 0 : (INSET + tx + THUMB / 2);
@@ -463,12 +459,11 @@ export function buildStandaloneIndexHtml(): string {
         fill.style.width = fw + "px";
         thumb.style.transform = "translateX(" + tx + "px)";
         labelInvert.style.clipPath = "inset(0 calc(100% - " + fw + "px) 0 0)";
-        labelBase.textContent = labels[st];
-        labelInvert.textContent = labels[st];
-        if (!opening) lead.textContent = hints[st];
+        labelBase.textContent = sliderLabel;
+        labelInvert.textContent = sliderLabel;
         track.dataset.stage = String(st);
         track.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
-        track.setAttribute("aria-valuetext", labels[st]);
+        track.setAttribute("aria-valuetext", sliderLabel);
         if (!opening && !reducedMotion && progress > 0.05) {
           if (!rafId) { sceneWrap.classList.add("is-shaking"); lastTime = performance.now(); rafId = requestAnimationFrame(tickShake); }
         } else {
@@ -490,13 +485,13 @@ export function buildStandaloneIndexHtml(): string {
         renderSlider(1, true);
         vibrate([22, 35, 22]);
         if (reducedMotion) {
-          closedView.style.display = "none"; revealedView.classList.add("visible"); bigNumber.textContent = ticket.num; giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; lead.textContent = "Frohe Weihnachten – dein Geschenk steht fest."; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + "."; return;
+          closedView.style.display = "none"; revealedView.classList.add("visible"); bigNumber.textContent = ticket.num; giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + "."; return;
         }
         sceneWrap.classList.add("is-opening");
         openTimer = setTimeout(function () {
           var delays = [85, 90, 95, 105, 115, 130, 150, 175, 210, 260], maxRoll = Math.max(25, ticket.num + 12), stepIdx = 0;
           function pickFake(step) { var fake = ((ticket.num + step * 7) % maxRoll) + 1; if (fake === ticket.num) fake = (fake % maxRoll) + 1; return fake; }
-          closedView.style.display = "none"; revealedView.classList.add("visible"); lead.textContent = "Deine Losnummer wird aufgedeckt …"; giftMeta.textContent = "Losnummer wird gezogen · " + ticket.label; resultDetails.style.opacity = "0"; resultDetails.style.pointerEvents = "none";
+          closedView.style.display = "none"; revealedView.classList.add("visible"); giftMeta.textContent = "Losnummer wird gezogen · " + ticket.label; resultDetails.style.opacity = "0"; resultDetails.style.pointerEvents = "none";
           bigNumber.classList.remove("pop-land"); bigNumber.classList.add("is-rolling"); playTick(pickFake(1));
           function nextStep() {
             stepIdx++;
@@ -504,7 +499,7 @@ export function buildStandaloneIndexHtml(): string {
               playTick(pickFake(stepIdx + 1));
               rollTimer = setTimeout(nextStep, delays[stepIdx]);
             } else {
-              bigNumber.classList.remove("is-rolling", "number-tick"); bigNumber.textContent = ticket.num; void bigNumber.offsetWidth; bigNumber.classList.add("pop-land"); numberZone.classList.add("spark-go"); giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; lead.textContent = "Frohe Weihnachten – dein Geschenk steht fest."; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
+              bigNumber.classList.remove("is-rolling", "number-tick"); bigNumber.textContent = ticket.num; void bigNumber.offsetWidth; bigNumber.classList.add("pop-land"); numberZone.classList.add("spark-go"); giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
               vibrate(45);
             }
           }
@@ -957,6 +952,37 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .ticket-grid { position: absolute; top: 27mm; left: 20mm; right: 20mm; height: 239mm; display: grid; gap: 5mm; }
     .ticket-grid.cols-3 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 76mm); }
     .ticket-grid.cols-2 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 76mm); }
+    .ticket-grid.cols-herma {
+      top: 21.5mm;
+      left: 10.3mm;
+      right: auto;
+      width: 193.04mm;
+      height: 253.98mm;
+      grid-template-columns: repeat(2, 96.52mm);
+      grid-template-rows: repeat(6, 42.33mm);
+      gap: 0;
+    }
+    .t-herma-guide {
+      position: absolute;
+      top: 7mm;
+      left: 10.3mm;
+      right: 10.3mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 7.4pt;
+      color: #646464;
+      letter-spacing: 0.04em;
+    }
+    .t-herma-guide strong { color: #00603B; font-weight: 700; }
+    .t-herma-cell {
+      width: 96.52mm;
+      height: 42.33mm;
+      padding: 1.8mm 2.2mm;
+      border: 0.2mm dashed #D5DCD8;
+      box-sizing: border-box;
+      display: flex;
+    }
     .ticket {
       display: flex;
       flex-direction: column;
@@ -974,13 +1000,26 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       break-inside: avoid;
       page-break-inside: avoid;
     }
+    .cols-herma .ticket { border: 0.3mm solid #DFB7CB; border-radius: 1.4mm; }
     .ticket.is-herren { border-color: #8AAEC6; }
+    .cols-herma .ticket.is-herren { border-color: #B4CBE0; }
     .ticket:hover { border-color: #8E245C; }
     .ticket.is-herren:hover { border-color: #1C3F5E; }
-    .t-band { position: relative; background: #F5E6EE; border-bottom: 0.3mm solid #DFB7CB; height: 10.2mm; width: 100%; flex-shrink: 0; }
+    .t-fill-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .t-band { position: relative; background: #F5E6EE; border-bottom: 0.3mm solid #DFB7CB; height: 10.2mm; width: 100%; flex-shrink: 0; overflow: hidden; }
     .ticket.is-herren .t-band { background: #E4EDF5; border-bottom-color: #B4CBE0; }
-    .t-band-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 3.2mm; }
+    .cols-herma .t-band { height: 7.4mm; }
+    .t-band-inner { position: relative; z-index: 1; height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 3.2mm; }
     .cols-2 .t-band-inner { padding: 0 4.5mm; }
+    .cols-herma .t-band-inner { padding: 0 3mm; }
     .t-band-group {
       font-size: 7.4pt;
       font-weight: 900;
@@ -994,6 +1033,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       white-space: nowrap;
     }
     .cols-2 .t-band-group { font-size: 8.2pt; }
+    .cols-herma .t-band-group { font-size: 6.8pt; }
     .ticket.is-herren .t-band-group { color: #1C3F5E; }
     .t-band-tag {
       display: inline-flex;
@@ -1009,10 +1049,11 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       flex-shrink: 0;
     }
     .cols-2 .t-band-tag { font-size: 6.4pt; }
+    .cols-herma .t-band-tag { font-size: 5.4pt; }
     .ticket.is-herren .t-band-tag { color: #48647D; }
     .t-band-star { width: 2.3mm; height: 2.3mm; display: block; flex-shrink: 0; }
-    .t-marker { position: absolute; left: 3.2mm; bottom: 0; width: 12mm; height: 1.2mm; background: #8E245C; }
-    .ticket.is-herren .t-marker { background: #1C3F5E; }
+    .cols-herma .t-band-star { width: 2mm; height: 2mm; }
+    .t-marker { position: absolute; left: 3.2mm; bottom: 0; width: 12mm; height: 1.2mm; z-index: 2; display: block; }
     .cols-3 .t-body {
       flex: 1;
       width: 100%;
@@ -1037,6 +1078,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .cols-3 .t-qr { width: 37mm; height: 37mm; margin: auto 0; flex-shrink: 0; }
     .cols-2 .t-band { height: 11.4mm; }
     .cols-2 .t-marker { width: 16mm; height: 1.3mm; left: 4.5mm; }
+    .cols-herma .t-marker { left: 3mm; width: 13mm; height: 1mm; }
     .cols-2 .t-body {
       flex: 1;
       width: 100%;
@@ -1050,6 +1092,34 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .cols-2 .t-qr { width: 44mm; height: 44mm; flex-shrink: 0; }
     .cols-2 .t-meta { display: flex; flex-direction: column; justify-content: center; gap: 1.8mm; min-width: 0; }
     .cols-2 .t-art { width: 15mm; height: 16mm; display: block; margin-bottom: 0.5mm; }
+    .cols-herma .t-body {
+      flex: 1;
+      width: 100%;
+      padding: 1.5mm 3mm;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 3.2mm;
+      text-align: left;
+    }
+    .cols-herma .t-qr { width: 27mm; height: 27mm; flex-shrink: 0; }
+    .cols-herma .t-herma-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.7mm;
+    }
+    .cols-herma .t-herma-emblem {
+      width: 11.5mm;
+      height: 11.5mm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cols-herma .t-herma-emblem svg { width: 100%; height: 100%; display: block; }
     .t-qr svg { width: 100%; height: 100%; display: block; }
     .t-eyebrow {
       font-size: 6.1pt;
@@ -1066,47 +1136,97 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .cols-herma .t-eyebrow {
+      font-size: 5.6pt;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .ticket.is-herren .t-eyebrow { color: #1C3F5E; }
     .t-title { font-size: 9.8pt; font-weight: 400; color: #2C2C2C; line-height: 1.2; }
     .cols-2 .t-title { font-size: 11.8pt; }
+    .cols-herma .t-title { font-size: 11pt; font-weight: 700; color: #222926; line-height: 1.15; }
     .t-ref { position: absolute; right: 2.6mm; bottom: 1.6mm; font-family: Consolas, ui-monospace, monospace; font-size: 6.4pt; color: #838383; }
+    .cols-herma .t-ref { right: 2.8mm; bottom: 1.3mm; font-size: 5.8pt; }
     .ticket.is-gift-tag { cursor: default; }
     .ticket.is-gift-tag:hover { border-color: #C98AA9; }
     .ticket.is-gift-tag.is-herren:hover { border-color: #8AAEC6; }
     .t-gift-body {
       flex: 1;
       width: 100%;
-      padding: 3.5mm 4mm 4mm;
+      padding: 3.4mm 3.6mm 3.8mm;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
+      gap: 2mm;
       text-align: center;
     }
-    .t-gift-plate {
-      width: 100%;
+    .cols-herma .t-gift-body {
+      padding: 2mm 3.2mm;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3mm;
+      text-align: left;
+    }
+    .t-gift-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5mm;
+      text-align: left;
+    }
+    .cols-herma .t-gift-head {
       flex: 1;
-      margin: 2.4mm 0 1.4mm;
-      border-radius: 2mm;
-      background: #FAF2F6;
-      border: 0.35mm solid #DFB7CB;
+      min-width: 0;
+      justify-content: flex-start;
+      gap: 2.5mm;
+    }
+    .t-gift-plate {
+      position: relative;
+      flex: 1;
+      border-radius: 1.8mm;
+      background: #F5E6EE;
+      border: 0.3mm solid rgba(142, 36, 92, 0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
+      overflow: hidden;
     }
-    .ticket.is-herren .t-gift-plate { background: #F0F5FA; border-color: #B4CBE0; }
-    .t-gift-num {
-      font-size: 32pt;
+    .cols-herma .t-gift-plate {
+      flex: 0 0 28mm;
+      height: 24mm;
+    }
+    .ticket.is-herren .t-gift-plate { background: #E4EDF5; border-color: rgba(28, 63, 94, 0.22); }
+    .t-gift-caption {
+      position: relative;
+      z-index: 1;
+      font-size: 5.5pt;
       font-weight: 700;
-      line-height: 1;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8E245C;
+      margin-bottom: 0.8mm;
+    }
+    .ticket.is-herren .t-gift-caption { color: #1C3F5E; }
+    .t-gift-num {
+      position: relative;
+      z-index: 1;
+      font-size: 40pt;
+      font-weight: 900;
+      line-height: 0.95;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      color: #2C2C2C;
+      color: #8E245C;
     }
-    .cols-2 .t-gift-num { font-size: 38pt; }
-    .t-gift-sub { font-size: 6.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: #646464; }
+    .cols-2 .t-gift-num { font-size: 46pt; }
+    .cols-herma .t-gift-num { font-size: 24pt; }
+    .ticket.is-herren .t-gift-num { color: #1C3F5E; }
+    .t-gift-sub { font-size: 6.2pt; letter-spacing: 0.04em; color: #5B6661; text-align: center; }
+    .cols-herma .t-gift-sub { display: none; }
     .sheet-footer { position: absolute; top: 273mm; left: 20mm; right: 20mm; display: flex; justify-content: space-between; font-size: 7.6pt; color: #646464; }
     .sheet-page strong { color: #2C2C2C; font-weight: 700; }
     .sheet-legal { position: absolute; top: 280.5mm; left: 20mm; right: 20mm; text-align: right; font-size: 7pt; color: #838383; }
@@ -1135,11 +1255,38 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     @media print {
       @page { size: A4 portrait; margin: 0; }
-      body { background: #FFFFFF !important; padding: 0; }
-      .topbar, .page-wrap { display: none !important; }
-      .sheets-wrap { overflow: visible; padding: 0; }
-      .sheets { gap: 0; }
-      .sheet { border: none; }
+      :root, [data-theme="dark"], html, body {
+        color-scheme: light !important;
+        --page-bg: #FFFFFF !important;
+        --workspace-bg: #FFFFFF !important;
+        --surface: #FFFFFF !important;
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #2C2C2C !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .topbar, .page-wrap, .t-herma-guide { display: none !important; }
+      .sheets-wrap, .sheets {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+      .sheet { background: #FFFFFF !important; border: none !important; margin: 0 !important; }
+      .t-herma-cell { border-color: transparent !important; }
+      .ticket:hover { border-color: #C98AA9 !important; }
+      .ticket.is-herren:hover { border-color: #8AAEC6 !important; }
+      .cols-herma .ticket:hover { border-color: #DFB7CB !important; }
+      .cols-herma .ticket.is-herren:hover { border-color: #B4CBE0 !important; }
     }
   </style>
 </head>
@@ -1187,6 +1334,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
         <label class="field">
           Format pro A4-Seite
           <select id="qrLayout">
+            <option value="herma97x42"${config.layout === 'herma97x42' ? ' selected' : ''}>HERMA 97 × 42,3 mm (12 Etiketten · 2 × 6)</option>
             <option value="3x3"${config.layout === '3x3' ? ' selected' : ''}>9 Lose (3 × 3 · QR 37 mm)</option>
             <option value="2x3"${config.layout === '2x3' ? ' selected' : ''}>6 Karten (2 × 3 · QR 44 mm)</option>
           </select>
@@ -1303,7 +1451,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
         <button class="btn-primary" id="qrGenBtn" type="button">Neu mischen / Aktualisieren</button>
         <button class="btn-secondary" id="qrPrintBtn" type="button">Drucken / Als PDF speichern</button>
         <button class="btn-secondary" id="qrCsvBtn" type="button">Orga-Kontrollliste (.csv)</button>
-        <span class="print-note">Im Druckdialog „Ränder: Keine“ und „Hintergrundgrafiken“ aktivieren.</span>
+        <span class="print-note">Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.</span>
       </div>
     </section>
 
@@ -1334,7 +1482,8 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     var LOGO_DATA_URI = "${SCHAEFFLER_LOGO_DATA_URI}";
     document.getElementById("ctrlLogo").src = LOGO_DATA_URI;
 
-    var STORAGE_KEY = "schaeffler-wichteln.local-generator.v1";
+    var STORAGE_KEY = "schaeffler-wichteln.local-generator.v2";
+    var LEGACY_STORAGE_KEY = "schaeffler-wichteln.local-generator.v1";
     var MOD = 1048576, MULT = 618033, XOR_KEY = 0x5A3C7;
     function encodeTicket(groupIdx, num) {
       var val = groupIdx * 5000 + num;
@@ -1579,9 +1728,18 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     function loadState() {
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
+        var fromLegacy = false;
+        if (!raw) {
+          raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          fromLegacy = Boolean(raw);
+        }
         if (!raw) return;
         var st = JSON.parse(raw);
         ["baseUrl","qrLayout","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
+          if (id === "qrLayout" && fromLegacy) {
+            document.getElementById(id).value = "herma97x42";
+            return;
+          }
           if (typeof st[id] === "string") document.getElementById(id).value = st[id];
         });
         ["fEnabled","mEnabled","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags"].forEach(function (id) {
@@ -1728,7 +1886,9 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
           if (v > syncVer) syncVer = v;
         });
         var modules = syncVer * 4 + 17;
-        var perPage = layout === "2x3" ? 6 : 9;
+        var isHerma = layout === "herma97x42";
+        var perPage = isHerma ? 12 : layout === "2x3" ? 6 : 9;
+        var gridClass = isHerma ? "cols-herma" : layout === "2x3" ? "cols-2" : "cols-3";
         var pages = [];
         if (splitGender) {
           if (damenItems.length > 0) pages = pages.concat(chunkArray(damenItems, perPage));
@@ -1748,7 +1908,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
         var totalPages = pages.length + giftTagPages.length;
         lastPages = pages;
 
-        var qrMm = layout === "2x3" ? "44 × 44 mm" : "37 × 37 mm";
+        var qrMm = isHerma ? "27 × 27 mm" : layout === "2x3" ? "44 × 44 mm" : "37 × 37 mm";
         var partsTxt = [];
         if (damenItems.length) partsTxt.push(damenItems.length + " " + fLabel);
         if (herrenItems.length) partsTxt.push(herrenItems.length + " " + mLabel);
@@ -1760,18 +1920,38 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
         var sheetsEl = document.getElementById("sheets");
         sheetsEl.innerHTML = "";
 
+        function buildBandHtml(groupLabel, tagText, isHerren) {
+          var bandFill = isHerren ? "#E4EDF5" : "#F5E6EE";
+          var markerFill = isHerren ? "#1C3F5E" : "#8E245C";
+          return (
+            '<svg class="t-fill-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="' + bandFill + '"/></svg>' +
+            '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(groupLabel.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>' + tagText + '</span></span></div>' +
+            '<svg class="t-marker" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" fill="' + markerFill + '"/></svg>'
+          );
+        }
+
         pages.forEach(function (slice, pIndex) {
           var sheet = document.createElement("section");
           sheet.className = "sheet";
 
-          var header = document.createElement("header");
-          header.className = "sheet-header";
-          header.innerHTML =
-            '<div class="sheet-eyebrow"><strong>2026</strong>WEIHNACHTSFEIER · WICHTELN</div>' +
-            '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+          if (isHerma) {
+            var guide = document.createElement("div");
+            guide.className = "t-herma-guide";
+            guide.innerHTML =
+              '<span><strong>HERMA 97 × 42,3 mm</strong> · 2 × 6 Etiketten · Rand oben 21,5 mm / links 10,3 mm</span>' +
+              '<span>Seite ' + (pIndex + 1) + ' / ' + totalPages + ' (Hilfslinien werden nicht gedruckt)</span>';
+            sheet.appendChild(guide);
+          } else {
+            var header = document.createElement("header");
+            header.className = "sheet-header";
+            header.innerHTML =
+              '<div class="sheet-eyebrow"><strong>2026</strong>WEIHNACHTSFEIER · WICHTELN</div>' +
+              '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+            sheet.appendChild(header);
+          }
 
           var gridEl = document.createElement("div");
-          gridEl.className = "ticket-grid " + (layout === "2x3" ? "cols-2" : "cols-3");
+          gridEl.className = "ticket-grid " + gridClass;
 
           slice.forEach(function (item) {
             var qrGrid = QR.encode(item.url, syncVer);
@@ -1786,9 +1966,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
 
             var band = document.createElement("div");
             band.className = "t-band";
-            band.innerHTML =
-              '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(item.label.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>WICHTELN</span></span></div>' +
-              '<div class="t-marker"></div>';
+            band.innerHTML = buildBandHtml(item.label, "WICHTELN", isHerren);
 
             var body = document.createElement("div");
             body.className = "t-body";
@@ -1805,7 +1983,15 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
             title.className = "t-title";
             title.textContent = cardTitle;
 
-            if (layout === "2x3") {
+            if (isHerma) {
+              var hermaMeta = document.createElement("div");
+              hermaMeta.className = "t-herma-meta";
+              hermaMeta.append(eyebrow, title);
+              var emblemWrap = document.createElement("div");
+              emblemWrap.className = "t-herma-emblem";
+              emblemWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
+              body.append(qrDiv, hermaMeta, emblemWrap);
+            } else if (layout === "2x3") {
               var meta = document.createElement("div");
               meta.className = "t-meta";
               meta.innerHTML = isHerren ? herrenArtLarge : damenArtLarge;
@@ -1832,20 +2018,32 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
               ticket.appendChild(ref);
             }
 
-            gridEl.appendChild(ticket);
+            if (isHerma) {
+              var cell = document.createElement("div");
+              cell.className = "t-herma-cell";
+              cell.appendChild(ticket);
+              gridEl.appendChild(cell);
+            } else {
+              gridEl.appendChild(ticket);
+            }
           });
 
-          var footer = document.createElement("footer");
-          footer.className = "sheet-footer";
-          footer.innerHTML =
-            '<span>Weihnachtsfeier · Wichteln</span>' +
-            '<span class="sheet-page"><strong>' + (pIndex + 1) + '</strong> / ' + totalPages + '</span>';
+          sheet.appendChild(gridEl);
 
-          var legal = document.createElement("div");
-          legal.className = "sheet-legal";
-          legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+          if (!isHerma) {
+            var footer = document.createElement("footer");
+            footer.className = "sheet-footer";
+            footer.innerHTML =
+              '<span>Weihnachtsfeier · Wichteln</span>' +
+              '<span class="sheet-page"><strong>' + (pIndex + 1) + '</strong> / ' + totalPages + '</span>';
 
-          sheet.append(header, gridEl, footer, legal);
+            var legal = document.createElement("div");
+            legal.className = "sheet-legal";
+            legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+
+            sheet.append(footer, legal);
+          }
+
           sheetsEl.appendChild(sheet);
         });
 
@@ -1853,37 +2051,40 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
           var sheet = document.createElement("section");
           sheet.className = "sheet";
 
-          var header = document.createElement("header");
-          header.className = "sheet-header";
-          header.innerHTML =
-            '<div class="sheet-eyebrow"><strong>2026</strong>GESCHENK-ETIKETTEN · WICHTELN</div>' +
-            '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+          if (isHerma) {
+            var guide = document.createElement("div");
+            guide.className = "t-herma-guide";
+            guide.innerHTML =
+              '<span><strong>HERMA 97 × 42,3 mm</strong> · Geschenk-Etiketten · 2 × 6 Etiketten</span>' +
+              '<span>Seite ' + (pages.length + gIndex + 1) + ' / ' + totalPages + ' (Hilfslinien werden nicht gedruckt)</span>';
+            sheet.appendChild(guide);
+          } else {
+            var header = document.createElement("header");
+            header.className = "sheet-header";
+            header.innerHTML =
+              '<div class="sheet-eyebrow"><strong>2026</strong>GESCHENK-ETIKETTEN · WICHTELN</div>' +
+              '<img src="' + LOGO_DATA_URI + '" alt="Schaeffler" class="sheet-logo" width="560" height="64" />';
+            sheet.appendChild(header);
+          }
 
           var gridEl = document.createElement("div");
-          gridEl.className = "ticket-grid " + (layout === "2x3" ? "cols-2" : "cols-3");
+          gridEl.className = "ticket-grid " + gridClass;
 
           slice.forEach(function (tag) {
             var isHerren = tag.group === "herren";
+            var plateFill = isHerren ? "#E4EDF5" : "#F5E6EE";
             var card = document.createElement("div");
             card.className = "ticket is-gift-tag" + (isHerren ? " is-herren" : "");
 
             var band = document.createElement("div");
             band.className = "t-band";
-            band.innerHTML =
-              '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(tag.label.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>GESCHENK</span></span></div>' +
-              '<div class="t-marker"></div>';
+            band.innerHTML = buildBandHtml(tag.label, "GESCHENK", isHerren);
 
             var body = document.createElement("div");
             body.className = "t-gift-body";
 
             var headRow = document.createElement("div");
-            headRow.className = "t-head-row";
-            headRow.style.width = "100%";
-            headRow.style.display = "flex";
-            headRow.style.alignItems = "center";
-            headRow.style.justifyContent = "space-between";
-            headRow.style.gap = "1.5mm";
-            headRow.style.textAlign = "left";
+            headRow.className = "t-gift-head";
 
             var headText = document.createElement("div");
             headText.className = "t-head-text";
@@ -1896,12 +2097,20 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
             headText.append(eyebrow, title);
 
             var iconWrap = document.createElement("div");
+            iconWrap.className = isHerma ? "t-herma-emblem" : "";
             iconWrap.innerHTML = isHerren ? herrenIconMini : damenIconMini;
-            headRow.append(headText, iconWrap.firstElementChild);
+            if (isHerma) {
+              headRow.append(iconWrap, headText);
+            } else {
+              headRow.append(headText, iconWrap.firstElementChild);
+            }
 
             var plate = document.createElement("div");
             plate.className = "t-gift-plate";
-            plate.innerHTML = '<div class="t-gift-num">' + tag.num + '</div>';
+            plate.innerHTML =
+              '<svg class="t-fill-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="' + plateFill + '"/></svg>' +
+              '<div class="t-gift-caption">Geschenk Nr.</div>' +
+              '<div class="t-gift-num">' + tag.num + '</div>';
 
             var sub = document.createElement("div");
             sub.className = "t-gift-sub";
@@ -1909,20 +2118,33 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
 
             body.append(headRow, plate, sub);
             card.append(band, body);
-            gridEl.appendChild(card);
+
+            if (isHerma) {
+              var cell = document.createElement("div");
+              cell.className = "t-herma-cell";
+              cell.appendChild(card);
+              gridEl.appendChild(cell);
+            } else {
+              gridEl.appendChild(card);
+            }
           });
 
-          var footer = document.createElement("footer");
-          footer.className = "sheet-footer";
-          footer.innerHTML =
-            '<span>Weihnachtsfeier · Geschenk-Etiketten</span>' +
-            '<span class="sheet-page"><strong>' + (pages.length + gIndex + 1) + '</strong> / ' + totalPages + '</span>';
+          sheet.appendChild(gridEl);
 
-          var legal = document.createElement("div");
-          legal.className = "sheet-legal";
-          legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+          if (!isHerma) {
+            var footer = document.createElement("footer");
+            footer.className = "sheet-footer";
+            footer.innerHTML =
+              '<span>Weihnachtsfeier · Geschenk-Etiketten</span>' +
+              '<span class="sheet-page"><strong>' + (pages.length + gIndex + 1) + '</strong> / ' + totalPages + '</span>';
 
-          sheet.append(header, gridEl, footer, legal);
+            var legal = document.createElement("div");
+            legal.className = "sheet-legal";
+            legal.textContent = "Copyright Schaeffler Technologies AG & Co. KG, 2026 – All rights reserved.";
+
+            sheet.append(footer, legal);
+          }
+
           sheetsEl.appendChild(sheet);
         });
       } catch (err) {

@@ -44,19 +44,8 @@ export function computeUnboxMotion(progress: number): UnboxMotionState {
   const lidTiltDeg = activeP === 0 ? 0 : -(activeP * 7.2);
   const starPeekOpacity = p < 0.52 ? 0 : Math.min(0.85, ((p - 0.52) / 0.42) * 0.85);
 
-  let label = 'Schieben zum Öffnen';
-  let hint = 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.';
-
-  if (stage === 1) {
-    label = 'Weiter ziehen …';
-    hint = 'Das Geschenk bewegt sich bereits …';
-  } else if (stage === 2) {
-    label = 'Es wackelt stärker …';
-    hint = 'Gleich springt der Deckel auf …';
-  } else if (stage === 3) {
-    label = 'Fast am Ziel';
-    hint = 'Noch ein kleines Stück bis zur Losnummer …';
-  }
+  const label = 'Schieben zum Öffnen';
+  const hint = 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.';
 
   return {
     progress: p,
