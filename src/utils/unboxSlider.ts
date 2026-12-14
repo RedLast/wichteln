@@ -47,8 +47,9 @@ export function getSliderHapticDetent(progress: number): SliderHapticDetent {
     Math.min(UNBOX_HAPTIC_DETENTS, Math.ceil(norm * UNBOX_HAPTIC_DETENTS))
   );
   const ratio = (detent - 1) / (UNBOX_HAPTIC_DETENTS - 1);
-  // Escalates smoothly from a crisp 6ms micro-click to a 22ms tense buzz near the finish line
-  const pulseMs = Math.round(6 + Math.pow(ratio, 1.45) * 16);
+  // Escalates smoothly from a crisp 18ms tap to a strong 46ms pulse near the finish line
+  // (durations under ~15ms are below the spin-up threshold of many Android vibration motors)
+  const pulseMs = Math.round(18 + Math.pow(ratio, 1.35) * 28);
   return { detent, pulseMs };
 }
 

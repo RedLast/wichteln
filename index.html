@@ -15,8 +15,9 @@
     <script>
       (function () {
         try {
+          var isGuestTicket = new URLSearchParams(window.location.search).has("l");
           var saved = localStorage.getItem("schaeffler-wichteln.theme");
-          var dark = saved ? saved === "dark" : true;
+          var dark = isGuestTicket ? true : (saved ? saved === "dark" : true);
           document.documentElement.dataset.theme = dark ? "dark" : "light";
           if (dark) document.documentElement.classList.add("dark");
         } catch (e) {

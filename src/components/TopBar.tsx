@@ -77,16 +77,18 @@ export function TopBar({
           </nav>
         )}
 
-        {/* Light / Dark mode toggle */}
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={theme === 'dark' ? 'Helles Farbschema aktivieren' : 'Dunkles Farbschema aktivieren'}
-          title="Hell / Dunkel wechseln"
-          className="w-10 h-10 inline-flex items-center justify-center bg-transparent text-[var(--text)] border border-[var(--card-line)] rounded-[4px] cursor-pointer shrink-0 hover:border-[var(--green)] transition-colors"
-        >
-          {theme === 'dark' ? <Sun size={18} strokeWidth={1.8} /> : <Moon size={18} strokeWidth={1.8} />}
-        </button>
+        {/* Light / Dark mode toggle (local Orga generator only — actual guest website is dark-only) */}
+        {!isGuestMode && activeMode === 'generator' && (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Helles Farbschema aktivieren' : 'Dunkles Farbschema aktivieren'}
+            title="Hell / Dunkel wechseln"
+            className="w-10 h-10 inline-flex items-center justify-center bg-transparent text-[var(--text)] border border-[var(--card-line)] rounded-[4px] cursor-pointer shrink-0 hover:border-[var(--green)] transition-colors"
+          >
+            {theme === 'dark' ? <Sun size={18} strokeWidth={1.8} /> : <Moon size={18} strokeWidth={1.8} />}
+          </button>
+        )}
       </div>
 
       {/* Compact mobile view switch only in Orga mode on small screens */}

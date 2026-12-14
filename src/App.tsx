@@ -30,15 +30,20 @@ export default function App() {
   const [mode, setMode] = useState<AppMode>('generator');
   const [previewToken, setPreviewToken] = useState<string>(() => encodeTicket(0, 7));
 
+  const isGuestMode = urlState.hasParam;
+  const effectiveTheme: 'light' | 'dark' = isGuestMode || mode === 'preview' ? 'dark' : theme;
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage failures
+    document.documentElement.dataset.theme = effectiveTheme;
+    document.documentElement.classList.toggle('dark', effectiveTheme === 'dark');
+    if (!isGuestMode && mode === 'generator') {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {
+        // Ignore storage failures
+      }
     }
-  }, [theme]);
+  }, [effectiveTheme, isGuestMode, mode, theme]);
 
   useEffect(() => {
     const onPopState = () => setUrlState(readUrlTicketParam());
@@ -61,9 +66,6 @@ export default function App() {
     setMode('preview');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
-
-  // Pure Guest Mode when ?l=... is present in the URL (scanned QR code)
-  const isGuestMode = urlState.hasParam;
 
   return (
     <div className="min-h-dvh flex flex-col">

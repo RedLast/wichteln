@@ -270,31 +270,34 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
     assert.equal(state.hint, 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.');
   }
 
-  // Haptic detents escalate smoothly from 6ms to 22ms across 12 tactile steps
+  // Haptic detents escalate smoothly from 18ms to 46ms across 12 tactile steps
   const hRest = getSliderHapticDetent(0.02);
   const hStart = getSliderHapticDetent(0.08);
   const hMid = getSliderHapticDetent(0.5);
   const hNearEnd = getSliderHapticDetent(0.91);
   assert.deepEqual(hRest, { detent: 0, pulseMs: 0 });
   assert.equal(hStart.detent, 1);
-  assert.equal(hStart.pulseMs, 6);
+  assert.equal(hStart.pulseMs, 18);
   assert.ok(hMid.detent > hStart.detent && hMid.pulseMs > hStart.pulseMs);
   assert.equal(hNearEnd.detent, UNBOX_HAPTIC_DETENTS);
-  assert.equal(hNearEnd.pulseMs, 22);
+  assert.equal(hNearEnd.pulseMs, 46);
 });
 
-test('standaloneExport embeds Schaeffler logo, dark default, variant-colored slider, and valid scripts', () => {
+test('standaloneExport embeds Schaeffler logo, dark-only mode, release-to-open slider, and valid scripts', () => {
   const html = buildStandaloneIndexHtml();
   assert.ok(html.includes('data:image/png;base64,'));
   assert.ok(html.includes('function decodeTicket'));
-  assert.ok(html.includes('saved ? saved === "dark" : true'));
+  assert.ok(html.includes('<html lang="de" data-theme="dark">'));
+  assert.equal(html.includes('id="themeToggle"'), false);
   assert.ok(html.includes('[85, 90, 95, 105, 115, 130, 150, 175, 210, 260]'));
   assert.ok(html.includes('id="unboxTrack"'));
   assert.ok(html.includes('--slider-fill: #A83B70'));
   assert.ok(html.includes('--slider-fill: #2A648C'));
   assert.ok(html.includes('function tickShake'));
   assert.ok(html.includes('function fireDetentHaptic'));
+  assert.ok(html.includes('wichtel-ios-haptic-switch'));
   assert.ok(html.includes('inp.setAttribute("switch", "")'));
+  assert.ok(html.includes('track.addEventListener("pointerup"'));
   assert.ok(html.includes('gift-rays'));
   assert.ok(html.includes('gift-tag-swing'));
   assert.ok(html.includes('number-tick'));
@@ -311,7 +314,7 @@ test('standaloneExport embeds Schaeffler logo, dark default, variant-colored sli
   assert.equal(html.includes('Suche das Geschenk mit der Nummer'), false);
 
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.ok(scripts.length >= 2, 'Expected inline theme + reveal script blocks');
+  assert.ok(scripts.length >= 1, 'Expected inline reveal script block');
   for (const m of scripts) {
     assert.doesNotThrow(() => new Function(m[1]));
   }

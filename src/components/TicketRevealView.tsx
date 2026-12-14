@@ -20,7 +20,8 @@ type RevealPhase = 'closed' | 'opening' | 'rolling' | 'revealed';
 
 const THUMB_SIZE = 46;
 const TRACK_INSET = 3;
-const HAPTIC_MIN_INTERVAL_MS = 36;
+const HAPTIC_MIN_INTERVAL_MS = 42;
+const ROLL_HAPTIC_PULSES = [18, 22, 26, 32];
 
 function resetSceneTransforms(root: HTMLElement | null) {
   if (!root) return;
@@ -72,6 +73,7 @@ export function TicketRevealView({
   const dragProgressRef = useRef(0);
   const lastDetentRef = useRef(0);
   const lastHapticAtRef = useRef(0);
+  const wasInFinishZoneRef = useRef(false);
 
   dragProgressRef.current = dragProgress;
 
@@ -103,6 +105,7 @@ export function TicketRevealView({
     setDragProgress(0);
     setIsDragging(false);
     lastDetentRef.current = 0;
+    wasInFinishZoneRef.current = false;
     setDisplayNum(ticket?.num ?? 1);
     setLiveMessage('');
     resetSceneTransforms(sceneWrapRef.current);
@@ -123,7 +126,7 @@ export function TicketRevealView({
     setIsDragging(false);
     setDragProgress(1);
     resetSceneTransforms(sceneWrapRef.current);
-    triggerHaptic([26, 34, 38]);
+    triggerHaptic([40, 35, 65]);
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
@@ -155,13 +158,14 @@ export function TicketRevealView({
           setDisplayNum(pickFake(stepIdx + 1));
           setRollStep(stepIdx + 1);
           if (stepIdx >= delays.length - 4) {
-            triggerHaptic(7 + (stepIdx - (delays.length - 4)) * 2);
+            const pulse = ROLL_HAPTIC_PULSES[stepIdx - (delays.length - 4)] ?? 22;
+            triggerHaptic(pulse);
           }
           rollTimerRef.current = window.setTimeout(nextStep, delays[stepIdx]);
         } else {
           setDisplayNum(ticket.num);
           setPhase('revealed');
-          triggerHaptic([20, 32, 52]);
+          triggerHaptic([35, 35, 85]);
           setLiveMessage(`Deine Losnummer ist ${ticket.num} für ${ticket.label}.`);
         }
       };
@@ -178,6 +182,7 @@ export function TicketRevealView({
     setDragProgress(0);
     setIsDragging(false);
     lastDetentRef.current = 0;
+    wasInFinishZoneRef.current = false;
     if (ticket) setDisplayNum(ticket.num);
     resetSceneTransforms(sceneWrapRef.current);
     setLiveMessage('Los wieder verdeckt.');
@@ -312,10 +317,26 @@ export function TicketRevealView({
       const now = performance.now();
       if (detent > 0 && now - lastHapticAtRef.current >= HAPTIC_MIN_INTERVAL_MS) {
         lastHapticAtRef.current = now;
-        const duration = movingForward ? pulseMs : Math.max(5, Math.round(pulseMs * 0.6));
+        const duration = movingForward ? pulseMs : Math.max(14, Math.round(pulseMs * 0.65));
         triggerHaptic(duration);
       }
     }
+  };
+
+  const applyInteractiveProgress = (next: number) => {
+    const inFinishZone = next >= UNBOX_FINISH_THRESHOLD;
+    if (inFinishZone && !wasInFinishZoneRef.current) {
+      wasInFinishZoneRef.current = true;
+      lastDetentRef.current = getSliderHapticDetent(next).detent;
+      lastHapticAtRef.current = performance.now();
+      triggerHaptic([26, 26, 36]);
+    } else {
+      if (!inFinishZone) {
+        wasInFinishZoneRef.current = false;
+      }
+      fireDetentHapticIfNeeded(next);
+    }
+    setDragProgress(next);
   };
 
   const updateProgressFromClientX = (clientX: number) => {
@@ -325,22 +346,17 @@ export function TicketRevealView({
     const maxTravel = Math.max(1, rect.width - THUMB_SIZE - TRACK_INSET * 2);
     const raw = (clientX - rect.left - TRACK_INSET - THUMB_SIZE / 2) / maxTravel;
     const next = clampProgress(raw);
-
-    if (next >= UNBOX_FINISH_THRESHOLD) {
-      handleOpen();
-    } else {
-      fireDetentHapticIfNeeded(next);
-      setDragProgress(next);
-    }
+    applyInteractiveProgress(next);
   };
 
   const handleSliderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (phase !== 'closed') return;
     if (nudgeTimerRef.current) window.clearTimeout(nudgeTimerRef.current);
     activePointerIdRef.current = e.pointerId;
+    wasInFinishZoneRef.current = false;
     setIsDragging(true);
     lastHapticAtRef.current = performance.now();
-    triggerHaptic(8);
+    triggerHaptic(22);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -354,45 +370,62 @@ export function TicketRevealView({
     updateProgressFromClientX(e.clientX);
   };
 
-  const handleSliderPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleSliderPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (activePointerIdRef.current !== e.pointerId) return;
     activePointerIdRef.current = null;
     setIsDragging(false);
-    if (phase === 'closed' && dragProgressRef.current < UNBOX_FINISH_THRESHOLD) {
-      if (dragProgressRef.current > 0.08) {
-        triggerHaptic(6);
+    if (phase === 'closed') {
+      if (dragProgressRef.current >= UNBOX_FINISH_THRESHOLD) {
+        wasInFinishZoneRef.current = false;
+        handleOpen();
+      } else {
+        if (dragProgressRef.current > 0.08) {
+          triggerHaptic(18);
+        }
+        lastDetentRef.current = 0;
+        wasInFinishZoneRef.current = false;
+        setDragProgress(0);
       }
+    }
+  };
+
+  const handleSliderPointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointerIdRef.current !== e.pointerId) return;
+    activePointerIdRef.current = null;
+    setIsDragging(false);
+    if (phase === 'closed') {
       lastDetentRef.current = 0;
+      wasInFinishZoneRef.current = false;
       setDragProgress(0);
     }
   };
 
   const handleSliderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (phase !== 'closed') return;
-    if (e.key === 'Enter' || e.key === ' ' || e.key === 'End') {
+    if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       handleOpen();
       return;
     }
+    if (e.key === 'End') {
+      e.preventDefault();
+      applyInteractiveProgress(1);
+      return;
+    }
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const next = clampProgress(dragProgress + 0.24);
-      if (next >= UNBOX_FINISH_THRESHOLD) {
-        handleOpen();
-      } else {
-        fireDetentHapticIfNeeded(next);
-        setDragProgress(next);
-      }
+      const next = clampProgress(dragProgress + 0.16);
+      applyInteractiveProgress(next);
       return;
     }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
       e.preventDefault();
-      const next = clampProgress(dragProgress - 0.24);
-      fireDetentHapticIfNeeded(next);
-      setDragProgress(next);
+      const next = clampProgress(dragProgress - 0.16);
+      applyInteractiveProgress(next);
     } else if (e.key === 'Home') {
       e.preventDefault();
       lastDetentRef.current = 0;
+      wasInFinishZoneRef.current = false;
       setDragProgress(0);
     }
   };
@@ -400,7 +433,7 @@ export function TicketRevealView({
   const handleGiftTapNudge = () => {
     if (phase !== 'closed' || isDragging) return;
     if (nudgeTimerRef.current) window.clearTimeout(nudgeTimerRef.current);
-    triggerHaptic(12);
+    triggerHaptic(24);
     setDragProgress(0.26);
     nudgeTimerRef.current = window.setTimeout(() => {
       if (activePointerIdRef.current === null) {
@@ -553,6 +586,7 @@ export function TicketRevealView({
                   tabIndex={0}
                   data-testid="unbox-slider"
                   data-stage={motion.stage}
+                  data-ready={motion.isFinishReached ? 'true' : 'false'}
                   aria-label="Geschenk aufziehen"
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -560,8 +594,8 @@ export function TicketRevealView({
                   aria-valuetext={motion.label}
                   onPointerDown={handleSliderPointerDown}
                   onPointerMove={handleSliderPointerMove}
-                  onPointerUp={handleSliderPointerEnd}
-                  onPointerCancel={handleSliderPointerEnd}
+                  onPointerUp={handleSliderPointerUp}
+                  onPointerCancel={handleSliderPointerCancel}
                   onKeyDown={handleSliderKeyDown}
                   className="unbox-track"
                 >
