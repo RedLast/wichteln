@@ -3,10 +3,11 @@ export type UnboxStage = 0 | 1 | 2 | 3;
 export interface UnboxMotionState {
   progress: number;
   stage: UnboxStage;
+  endCap: number;
   label: string;
   /** Peak horizontal/rotational shake factor (0..1) */
   shakeIntensity: number;
-  /** Vertical lid peek in SVG units (0..-16) */
+  /** Vertical lid peek in SVG units (0..-26) */
   lidPeekY: number;
   /** Lid tilt in degrees (0..-7.5) */
   lidTiltDeg: number;
@@ -39,15 +40,18 @@ export function computeUnboxMotion(progress: number): UnboxMotionState {
   const activeP = p <= 0.05 ? 0 : (p - 0.05) / 0.95;
   const shakeIntensity = Math.pow(activeP, 1.55);
 
-  const lidPeekY = activeP === 0 ? 0 : -(activeP * 15.5);
+  const lidPeekY = activeP === 0 ? 0 : -(activeP * 25.5);
   const lidTiltDeg = activeP === 0 ? 0 : -(activeP * 7.2);
   const starPeekOpacity = p < 0.52 ? 0 : Math.min(0.85, ((p - 0.52) / 0.42) * 0.85);
 
+  const lastTap = getTapProgress(TAP_UNLOCK_COUNT - 1);
+  const endCap = clampProgress((p - lastTap) / (UNBOX_FINISH_THRESHOLD - lastTap));
   const label = 'Schieben zum Öffnen';
 
   return {
     progress: p,
     stage,
+    endCap,
     label,
     shakeIntensity,
     lidPeekY,

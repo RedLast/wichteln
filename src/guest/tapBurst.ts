@@ -27,7 +27,7 @@ export function scatter(layer: HTMLElement, source: Source, progress: number) {
     } else {
       const spread = source === 'lid' ? Math.random() * 26 - 13 : 0;
       particle.style.left = 50 + spread + '%';
-      particle.style.top = (source === 'lid' ? 46 : 36) - progress * 8 + '%';
+      particle.style.top = (source === 'tap' ? 35 : 44) - progress * 6 + '%';
     }
     layer.append(particle);
     // Sample a ballistic arc once, then let the browser composite transform and opacity.
@@ -42,7 +42,7 @@ export function scatter(layer: HTMLElement, source: Source, progress: number) {
     });
     const anim = particle.animate(frames, {
       duration: (opening ? 740 : trail ? 220 : 410) + Math.random() * 180,
-      delay: opening ? Math.random() * 90 : 0,
+      delay: opening ? 115 + Math.random() * 90 : 0,
       fill: 'both',
     });
     anim.onfinish = anim.oncancel = () => particle.remove();

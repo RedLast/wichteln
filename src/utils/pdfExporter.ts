@@ -1,4 +1,4 @@
-import { eventInk, faceLines, faces, inks, scanHint, textInk, ticketArt } from './printTicket';
+import { eventInk, faceLines, faces, inks, scanHint, ticketArt } from './printTicket';
 import { jsPDF } from 'jspdf';
 import type {
   GeneratedTicket,
@@ -361,16 +361,16 @@ function drawTicketCard(
 
   const [left, top, size] = faces[layout].qr;
   drawQrVector(doc, item.grid, x + left, y + top, size);
-  const copy = { group: item.label.toUpperCase(), title: cardTitle, event: eventLine, hint: scanHint };
+  const copy = { title: cardTitle, event: eventLine, hint: scanHint };
   const lines = faceLines(layout);
   for (const key of Object.keys(lines) as Array<keyof typeof lines>) {
     const line = lines[key];
-    doc.setFont('helvetica', key === 'event' ? 'normal' : 'bold');
+    doc.setFont(key === 'title' ? 'times' : 'helvetica', key === 'event' ? 'normal' : 'bold');
     doc.setFontSize(line.pt);
-    doc.setTextColor(key === 'title' ? textInk : key === 'event' ? eventInk : palette.accent);
+    doc.setTextColor(key === 'event' ? eventInk : palette.accent);
     const text = fitTextSingleLine(doc, copy[key], line.w);
-    doc.text(text, x + line.x + (line.center ? line.w / 2 : 0), y + line.y + line.pt * .12, {
-      align: line.center ? 'center' : 'left',
+    doc.text(text, x + line.x + line.w / 2, y + line.y + line.pt * .12, {
+      align: 'center',
     });
   }
 

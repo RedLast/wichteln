@@ -15,7 +15,7 @@ import {
   getUnboxStage,
   UNBOX_FINISH_THRESHOLD,
 } from './unboxSlider';
-import { faces, faceLines, ticketArtwork, scanHint } from './printTicket';
+import { faces, faceLines, ticketArt, ticketArtwork, scanHint } from './printTicket';
 import { buildSheetsPdf } from './pdfExporter';
 
 test('ticketCodec encodes and decodes Damen and Herren bijectively in 4 Base36 chars', () => {
@@ -265,6 +265,10 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
   assert.ok(m3.starPeekOpacity > 0 && m1.starPeekOpacity === 0);
   assert.equal(m3.isFinishReached, false);
   assert.equal(mDone.isFinishReached, true);
+  assert.equal(computeUnboxMotion(getTapProgress(9)).endCap, 0);
+  assert.equal(computeUnboxMotion(.91).endCap, .5);
+  assert.equal(mDone.endCap, 1);
+  assert.equal(computeUnboxMotion(1).endCap, 1);
 
   for (const state of [m0, m1, m2, m3, mDone]) {
     assert.equal(state.label, 'Schieben zum Öffnen');
@@ -312,12 +316,16 @@ test('published guest page matches the shared controller, markup, artwork and of
   assert.ok(html.includes('function decodeTicket'));
   assert.ok(html.includes('<html lang="de" data-theme="dark">'));
   assert.equal(html.includes('id="themeToggle"'), false);
-  assert.ok(html.includes('[85, 90, 95, 105, 115, 130, 150, 175, 210, 260]'));
+  for (const group of ['Damen', 'Herren']) {
+    assert.ok(html.includes(`<h1>Dein Wichtel-Los<span class="ticket-sr"> · ${group}</span></h1>`));
+  }
+  assert.doesNotMatch(html, /Loslassen|Wird geöffnet/i);
   assert.ok(html.includes('id="unboxTrack"'));
   assert.doesNotMatch(html, /navigator\.vibrate|touch-switch|triggerHaptic|fir-branches/);
   for (const marker of ['pointerup', 'pointercancel',
     'lostpointercapture', 'tap-burst', 'requestAnimationFrame', 'cancelAnimationFrame',
-    'thumb-trail', 'village-left', 'village-right', 'festive-lights', 'parcel-sway', 'tapHop', 'gift-rays', 'gift-tag-swing', 'number-tick', 'prefers-reduced-motion']) {
+    'thumb-trail', 'village-left', 'village-right', 'festive-lights', 'parcel-sway', 'tapHop', 'gift-rays', 'gift-tag-swing', 'number-tick', 'prefers-reduced-motion',
+    'stardust', 'window-lights', 'reelRun', 'id="numberReel"', 'slip-back', 'Fraunces']) {
     assert.ok(html.includes(marker), marker);
   }
   assert.doesNotMatch(html, /scene-flake|Schneekristall|fonts\.googleapis|fonts\.gstatic|10× antippen|\.click\(\)/);
@@ -343,6 +351,7 @@ test('standaloneGeneratorHtml embeds valid script, dark default, gift tags, offl
   const html = buildStandaloneGeneratorHtml(DEFAULT_GENERATOR_CONFIG);
   assert.equal(readFileSync('public/generator.html', 'utf8'), html, 'Run npm run pages');
   assert.ok(html.includes('window.confirm('));
+  assert.doesNotMatch(html, /print-group|Beschriftung auf Los/);
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   assert.ok(html.includes('data:image/png;base64,'));
   assert.ok(html.includes('https://redlast.github.io/wichteln/'));
@@ -395,6 +404,20 @@ test('all printed faces keep the QR including its quiet zone free of text and ar
     assert.equal(size, { herma97x42: 27, '3x3': 37, '2x3': 44 }[layout]);
     assert.ok(left > 0 && top > 0 && left + size < width && top + size < height);
     assert.ok(layout === '3x3' ? top > seam + 1 : left + size < seam - 1);
+    // A Bézier lies inside its control points' convex hull. Check the bounds
+    // of each shape, including its control points, against the entire QR area.
+    for (const blue of [false, true]) {
+      for (const shape of ticketArt(layout, blue)) {
+        const points = shape.path.flatMap(s => s.c);
+        const xs = points.filter((_, i) => i % 2 === 0);
+        const ys = points.filter((_, i) => i % 2 === 1);
+        assert.ok(Math.min(...xs) > 0 && Math.max(...xs) < width);
+        assert.ok(Math.min(...ys) > 0 && Math.max(...ys) < height);
+        assert.ok(Math.min(...xs) >= left + size || Math.max(...xs) <= left ||
+          Math.max(...ys) <= top || Math.min(...ys) >= top + size, layout);
+      }
+    }
+    assert.deepEqual(Object.keys(faceLines(layout)), ['title', 'event', 'hint']);
     for (const { x, y, w, pt } of Object.values(faceLines(layout))) {
       const halfHeight = pt * 25.4 / 72 * .6;
       assert.ok(x >= left + size || x + w <= left || y + halfHeight < top || y - halfHeight > top + size);

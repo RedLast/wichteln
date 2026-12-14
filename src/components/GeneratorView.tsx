@@ -413,7 +413,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                       />
                     </label>
                     <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-muted)] min-w-0 col-span-2 sm:col-span-1">
-                      <span>Beschriftung auf Los</span>
+                      <span>Gruppe für Orga & Etiketten</span>
                       <input
                         type="text"
                         disabled={!config.damen.enabled}
@@ -505,7 +505,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                       />
                     </label>
                     <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-muted)] min-w-0 col-span-2 sm:col-span-1">
-                      <span>Beschriftung auf Los</span>
+                      <span>Gruppe für Orga & Etiketten</span>
                       <input
                         type="text"
                         disabled={!config.herren.enabled}
@@ -623,7 +623,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
             >
               {pending
                 ? approved ? 'Änderungen bestätigen oder verwerfen, um wieder zu drucken.' : 'Erstelle die QR-Codes für die Druckvorschau.'
-                : printNote ?? 'Drucke die PDF in Originalgröße (100 %).'}
+                : printNote ?? 'Drucke die PDF auf A4 in Originalgröße (100 %).'}
             </span>
           </div>
 
@@ -725,7 +725,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                   {isHerma ? (
                     <div className="a4-herma-guide no-print">
                       <span>
-                        <strong>HERMA 97 × 42,3 mm</strong> · 2 × 6 Etiketten (Ränder: Keine · 100 % Skalierung)
+                        <strong>HERMA 97 × 42,3 mm</strong> · 2 × 6 Etiketten (100 % · keine zusätzlichen Browserränder)
                       </span>
                       <span>
                         Seite <strong>{pIndex + 1}</strong> / {totalSheetPages}
@@ -765,7 +765,6 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                             <div className="print-qr">
                               <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
                             </div>
-                            <span className="print-group">{ticket.label}</span>
                             <span className="print-title">{cardTitle}</span>
                             <span className="print-event">{eventLine}</span>
                             <span className="print-hint">{scanHint}</span>
@@ -819,7 +818,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                     {isHerma ? (
                       <div className="a4-herma-guide no-print">
                         <span>
-                          <strong>HERMA 97 × 42,3 mm</strong> · Geschenk-Etiketten (Ränder: Keine · 100 % Skalierung)
+                          <strong>HERMA 97 × 42,3 mm</strong> · Geschenk-Etiketten (100 % · keine zusätzlichen Browserränder)
                         </span>
                         <span>
                           Seite <strong>{pageNum}</strong> / {totalSheetPages}

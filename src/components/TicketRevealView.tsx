@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { decodeTicket, encodeTicket, type TicketGroup } from '../utils/ticketCodec';
 import { mountTicket } from '../guest/mountTicket';
 import { SCHAEFFLER_LOGO_DATA_URI } from '../utils/schaefflerLogo';
-import { WinterSceneSvg, OrnamentDividerSvg, ZoneSparks } from './ChristmasArt';
+import { WinterSceneSvg } from './WinterScene';
+import { OrnamentDividerSvg, TicketMark, ZoneSparks } from './ChristmasArt';
 
 interface TicketRevealViewProps {
   token: string | null;
@@ -86,24 +87,36 @@ export function TicketPanel({ view }: { view: TicketView }) {
   const herren = view === 'herren';
   return (
     <section className="ticket-panel" data-variant={view} data-testid="ticket-card" data-state="closed">
+      <div className="sky-glow" aria-hidden="true" />
       <div className="ticket-sr" role="status" aria-atomic="true" id="liveRegion" />
       <div className="ticket-heading">
-        <div className="ticket-group">{herren ? 'Herren' : 'Damen'}</div>
-        <h1>Dein Wichtel-Los</h1>
+        <div className="ticket-group"><OrnamentDividerSvg isHerren={herren} /></div>
+        <h1>Dein Wichtel-Los<span className="ticket-sr"> · {herren ? 'Herren' : 'Damen'}</span></h1>
       </div>
       <div className="ticket-stage">
         <div className="scene-wrap" id="sceneWrap">
-          <button type="button" className="gift-btn" id="giftTrigger" aria-label="Geschenk antippen">
-            <span className="tap-layer"><WinterSceneSvg /></span>
-          </button>
+          <span className="tap-layer"><WinterSceneSvg fir={herren} /></span>
+          <button type="button" className="gift-btn" id="giftTrigger" aria-label="Geschenk antippen" />
         </div>
+        <canvas aria-hidden="true" className="stardust" />
         <div className="ticket-result" id="revealedView" hidden>
-          <OrnamentDividerSvg isHerren={herren} />
-          <div className="number-zone" id="numberZone">
-            <ZoneSparks />
-            <div className="number-caption" id="numberCaption">Deine Losnummer</div>
-            <div className="big-number" id="bigNumber" aria-hidden="true" data-testid="big-ticket-number" />
+          <div className="ticket-turn">
+            <div className="slip-back" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="44" stroke="currentColor" strokeDasharray="2 4"/>
+                <circle cx="50" cy="50" r="39" stroke="currentColor"/>
+                <g transform="translate(50 50) scale(2.9)"><TicketMark fir={herren} /></g>
+              </svg>
+            </div>
+            <div className="slip-front">
+              <div className="number-caption">Deine Losnummer</div>
+              <div className="number-window" aria-hidden="true">
+                <div className="number-tick" id="numberReel" />
+                <div className="big-number" id="bigNumber" data-testid="big-ticket-number" />
+              </div>
+            </div>
           </div>
+          <ZoneSparks />
         </div>
         <span className="tap-burst" aria-hidden="true" />
       </div>
@@ -112,18 +125,22 @@ export function TicketPanel({ view }: { view: TicketView }) {
           aria-label="Geschenk öffnen" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}
           aria-describedby="unboxHelp">
           <div className="unbox-fill" aria-hidden="true" />
+          <span className="seal" aria-hidden="true"><i /><i /><i /></span>
           <span className="thumb-trail" aria-hidden="true" />
           <span className="unbox-label" aria-hidden="true">Schieben zum Öffnen</span>
           <svg className="unbox-finish" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 0 12.5 7.5 20 10 12.5 12.5 10 20 7.5 12.5 0 10 7.5 7.5Z"/>
           </svg>
           <div className="unbox-thumb" aria-hidden="true">
+            <svg className="ready-star" width="26" height="26" viewBox="0 0 26 26" fill="currentColor">
+              <path d="M13 0Q14 12 26 13Q14 14 13 26Q12 14 0 13Q12 12 13 0"/>
+            </svg>
             <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="m6 6 6 6-6 6m7-12 6 6-6 6" />
             </svg>
           </div>
         </div>
-        <span className="ticket-sr" id="unboxHelp">Nach rechts schieben und loslassen oder die Eingabetaste drücken.</span>
+        <span className="ticket-sr" id="unboxHelp">Bis zum Ende nach rechts ziehen und den Finger anheben oder die Eingabetaste drücken.</span>
         <button id="hideBtn" type="button" hidden>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d="M3 3l18 18M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7s-.8 1.5-2.5 3.2M6.3 6.4C3.6 8.5 2 12 2 12s4 7 10 7c1.9 0 3.5-.6 5-1.6M10 10a3 3 0 0 0 4 4"/>
@@ -140,7 +157,7 @@ export function TicketRevealView({ token, isGuestMode, onSelectPreviewToken, onB
   const ticket = decodeTicket(token);
   useLayoutEffect(() => {
     const current = decodeTicket(token);
-    document.title = current ? `Wichtel-Los (${current.label}) · Weihnachtsfeier` : 'Weihnachtsfeier · Wichtel-Los';
+    document.title = 'Weihnachtsfeier · Wichtel-Los';
     if (current && panel.current) return mountTicket(panel.current, current);
   }, [token]);
   return (

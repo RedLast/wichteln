@@ -8,6 +8,5 @@ const template = document.getElementById(view) as HTMLTemplateElement;
 const root = document.getElementById('ticketMount')!;
 root.replaceChildren(template.content.cloneNode(true));
 if (ticket) {
-  document.title = `Wichtel-Los (${ticket.label}) · Weihnachtsfeier`;
   mountTicket(root, ticket);
 }

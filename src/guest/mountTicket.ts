@@ -5,20 +5,26 @@ import {
 } from '../utils/unboxSlider';
 import { createSceneMotion } from './sceneMotion';
 
-const rollDelays = [85, 90, 95, 105, 115, 130, 150, 175, 210, 260];
+const LIFT_MS = 610;
+const ROLL_MS = 1250;
 
 export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const panel = find('.ticket-panel');
   const track = find('#unboxTrack');
+  const sky = find('.sky-glow');
+  const windows = find('.window-lights');
+  const mountains = find('.mountains');
+  const parcel = find('.gift-plane');
   const thumb = find('.unbox-thumb');
-  const label = find('.unbox-label');
   const scene = find('#sceneWrap');
   const gift = find('#giftTrigger') as HTMLButtonElement;
   const layer = find('.tap-layer');
   const result = find('#revealedView');
   const number = find('#bigNumber');
-  const caption = find('#numberCaption');
+  const reel = find('#numberReel');
+  panel.style.setProperty('--lift-time', LIFT_MS + 'ms');
+  panel.style.setProperty('--roll-time', ROLL_MS + 'ms');
   const hide = find('#hideBtn') as HTMLButtonElement;
   const live = find('#liveRegion');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,6 +40,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   let gesture: Gesture | null = null;
   let timer = 0;
   let opening = false;
+  let keyboard = false;
 
   function setProgress(value: number, interactive = false) {
     const motion = computeUnboxMotion(Math.max(getTapProgress(taps), value));
@@ -42,18 +49,21 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.style.setProperty('--progress', String(progress));
     track.dataset.stage = String(motion.stage);
     track.dataset.ready = String(motion.isFinishReached);
-    track.dataset.moving = String(progress > 0.035 && !motion.isFinishReached);
+    track.dataset.moving = String(progress > 0.035);
     track.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     track.setAttribute('aria-valuetext', motion.isFinishReached
       ? 'Bereit zum Öffnen' : Math.round(progress * 100) + ' Prozent');
-    const text = opening ? 'Wird geöffnet …' : motion.isFinishReached
-      ? (gesture ? 'Loslassen' : 'Eingabetaste drücken') : motion.label;
-    if (label.textContent !== text) label.textContent = text;
+    // Progress is measured between thumb centres. Ease across the remaining end cap
+    // only after nine taps, then keep the entire track filled at the unlock point.
+    track.style.setProperty('--cap', String(motion.endCap));
+    sky.style.setProperty('--light', String(progress));
+    windows.style.setProperty('--k', String(progress));
+    mountains.style.setProperty('--k', String(progress));
 
     const shake = interactive && progress > Math.max(0.05, getTapProgress(taps) + 0.01);
     scene.classList.toggle('is-shaking', shake);
     scene.classList.toggle('tap-armed', taps > 0 && !opening && !shake);
-    const vars = scene.style;
+    const vars = parcel.style;
     vars.setProperty('--k', String(progress));
     vars.setProperty('--lid-y', motion.lidPeekY + 'px');
     vars.setProperty('--lid-r', motion.lidTiltDeg + 'deg');
@@ -68,39 +78,44 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   }
 
   function showResult() {
+    window.clearTimeout(timer);
     panel.dataset.state = 'revealed';
+    reel.replaceChildren();
     number.textContent = String(ticket.num);
-    number.className = 'big-number pop-land';
-    caption.textContent = 'Deine Losnummer';
-    hide.disabled = false;
+    track.hidden = true;
+    result.hidden = hide.hidden = false;
     live.textContent = `Deine Losnummer ist ${ticket.num} für ${ticket.label}.`;
-    if (document.activeElement === document.body || panel.contains(document.activeElement)) {
+    if (keyboard && (document.activeElement === document.body || panel.contains(document.activeElement))) {
       hide.focus({ preventScroll: true });
     }
   }
 
   function startRoll() {
-    scene.hidden = track.hidden = true;
-    result.hidden = hide.hidden = false;
     if (reduced.matches) return showResult();
     panel.dataset.state = 'rolling';
-    hide.disabled = true;
-    caption.textContent = 'Deine Nummer wird gezogen …';
-    let index = 0;
-    function tick() {
-      if (index >= rollDelays.length || reduced.matches) return showResult();
-      const max = Math.min(4999, Math.max(25, ticket.num + 12));
-      const candidate = ((ticket.num + (index + 1) * 7) % max) + 1;
-      number.textContent = String(candidate === ticket.num ? (candidate % max) + 1 : candidate);
-      number.classList.remove('number-tick');
-      void number.offsetWidth;
-      number.classList.add('number-tick');
-      timer = window.setTimeout(tick, rollDelays[index++]);
-    }
-    tick();
+    timer = window.setTimeout(showResult, ROLL_MS);
   }
 
-  function open() {
+  function prepareReel() {
+    // Animate one continuous strip, with a final row matching the static result.
+    // The accessible announcement is updated just once, when the reel stops.
+    const max = Math.min(4999, Math.max(25, ticket.num + 12));
+    const rows = Array.from({ length: 13 }, (_, index) => {
+      const row = document.createElement('span');
+      const candidate = (ticket.num + index * 7) % max + 1;
+      row.textContent = String(index === 12 ? ticket.num
+        : candidate === ticket.num ? candidate % max + 1 : candidate);
+      return row;
+    });
+    reel.replaceChildren(...rows);
+  }
+
+  reduced.addEventListener('change', () => {
+    if (reduced.matches && opening && panel.dataset.state !== 'revealed') showResult();
+  }, options);
+
+  function open(fromKeyboard = false) {
+    keyboard = fromKeyboard;
     if (opening) return;
     opening = true;
     gesture = null;
@@ -108,11 +123,13 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.classList.remove('dragging');
     track.setAttribute('aria-disabled', 'true');
     gift.disabled = true;
+    result.hidden = false;
     panel.dataset.state = 'opening';
     setProgress(1);
+    if (reduced.matches) return showResult();
+    prepareReel();
     effects.celebrate('open');
-    if (reduced.matches) startRoll();
-    else timer = window.setTimeout(startRoll, 540);
+    timer = window.setTimeout(startRoll, LIFT_MS);
   }
 
   function reset() {
@@ -123,25 +140,33 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     panel.dataset.state = 'closed';
     layer.removeAttribute('data-tap');
     effects.clear();
-    scene.hidden = track.hidden = gift.disabled = false;
+    track.hidden = gift.disabled = false;
     track.removeAttribute('aria-disabled');
     result.hidden = hide.hidden = true;
-    number.className = 'big-number';
+    reel.replaceChildren();
     number.textContent = '';
     updateTapLabel();
     setProgress(0);
   }
 
-  hide.addEventListener('click', () => {
+  panel.addEventListener('pointermove', event => {
+    if (gesture || opening || !event.isPrimary || reduced.matches) return;
+    effects.look(2 * event.clientX / window.innerWidth - 1, 2 * event.clientY / window.innerHeight - 1);
+  }, options);
+  for (const type of ['pointerleave', 'pointercancel', 'pointerup'] as const) {
+    panel.addEventListener(type, () => { if (!gesture) effects.look(0, 0); }, options);
+  }
+
+  hide.addEventListener('click', event => {
     reset();
     live.textContent = 'Los wieder verdeckt.';
-    track.focus({ preventScroll: true });
+    if (!event.detail) track.focus({ preventScroll: true });
   }, options);
 
-  gift.addEventListener('click', () => {
+  gift.addEventListener('click', event => {
     if (opening || gesture) return;
     taps++;
-    if (taps === TAP_UNLOCK_COUNT) return open();
+    if (taps === TAP_UNLOCK_COUNT) return open(!event.detail);
     updateTapLabel();
     setProgress(getTapProgress(taps));
     effects.celebrate('tap');
@@ -208,7 +233,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   track.addEventListener('keydown', event => {
     if (opening || gesture) return;
     switch (event.key) {
-      case 'Enter': case ' ': open(); break;
+      case 'Enter': case ' ': open(true); break;
       case 'End': setProgress(1, true); break;
       case 'Home': case 'Escape': setProgress(0, true); break;
       case 'ArrowRight': case 'ArrowUp': setProgress(progress + 0.16, true); break;

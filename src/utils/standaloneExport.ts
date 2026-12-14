@@ -38,9 +38,9 @@ export function buildStandaloneIndexHtml(assets: {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#0b152d" />
   <title>Weihnachtsfeier · Wichtel-Los</title>
-  <!-- Generated with npm run pages. Noto Sans font license:
+  <!-- Generated with npm run pages. Noto Sans and Fraunces font licenses:
 ${assets.license.replaceAll('--', '—')} -->
   <style>${assets.css}</style>
 </head>
@@ -820,7 +820,7 @@ ${ticketFaceCss}
               <input id="fEnd" type="number" value="${fEnd}" min="1" max="4999" />
             </label>
             <label class="field">
-              Beschriftung auf Los
+              Gruppe für Orga & Etiketten
               <input id="fLabel" type="text" value="${fLabel}" />
             </label>
           </div>
@@ -859,7 +859,7 @@ ${ticketFaceCss}
               <input id="mEnd" type="number" value="${mEnd}" min="1" max="4999" />
             </label>
             <label class="field">
-              Beschriftung auf Los
+              Gruppe für Orga & Etiketten
               <input id="mLabel" type="text" value="${mLabel}" />
             </label>
           </div>
@@ -901,7 +901,7 @@ ${ticketFaceCss}
         <button class="btn-secondary" id="discard" type="button" hidden>Änderungen verwerfen</button>
         <button class="btn-secondary" id="qrPrintBtn" type="button">Drucken / Als PDF speichern</button>
         <button class="btn-secondary" id="qrCsvBtn" type="button">Orga-Kontrollliste (.csv)</button>
-        <span class="print-note" role="status" id="printNote">Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.</span>
+        <span class="print-note" role="status" id="printNote">A4 · 100 % · keine zusätzlichen Browserränder.</span>
       </div>
     </section>
 
@@ -1481,7 +1481,7 @@ ${ticketFaceCss}
             qrDiv.className = "print-qr";
             qrDiv.innerHTML = QR.toSvg(qrGrid, 4);
             face.append(art, qrDiv);
-            var lines = { group: item.label, title: cardTitle, event: eventLine, hint: "${scanHint}" };
+            var lines = { title: cardTitle, event: eventLine, hint: "${scanHint}" };
             Object.keys(lines).forEach(function (key) {
               var line = document.createElement("span");
               line.className = "print-" + key;
@@ -1630,7 +1630,7 @@ ${ticketFaceCss}
         discard.hidden = true;
         genButton.disabled = !shouldShuffle;
         genButton.textContent = shouldShuffle ? "Neu mischen" : "QR-Codes erstellt";
-        printNote.textContent = "Drucke die Bögen in Originalgröße (100 %) ohne Seitenränder.";
+        printNote.textContent = "A4 · 100 % · keine zusätzlichen Browserränder. Ein randloser Drucker ist nicht erforderlich.";
       } catch (err) {
         showError(err.message);
       }

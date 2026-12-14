@@ -9,9 +9,11 @@ Die Gäste öffnen ihre Losseite per QR-Code. Ein vollständiger Wisch nach rech
 3. Speichere die zugehörige Kontrollliste und drucke in Originalgröße (100 %). Prüfe einen QR-Code auf dem Ausdruck.
 4. „Neu mischen“ ändert nach Bestätigung die Reihenfolge innerhalb der Gruppen. Bei „Abbrechen“ bleibt die bisherige Auswahl erhalten. Layout und Geschenk-Etiketten lassen sich ohne Neumischen ändern.
 
+Für Normalpapier eignet sich der 3×3-Bogen mit neun Losen. Für den PDF-Druck A4 und 100 % wählen. Beim direkten Browserdruck zusätzliche Browserränder sowie Kopf- und Fußzeilen ausschalten. Der Bogen enthält bereits Außenränder. Ein randloser Drucker und Hintergrundgrafiken sind für die QR-Karten nicht nötig. Bei Schwarz-Weiß-Druck kennzeichnet der Stern die rosa Gruppe und die Tanne die blaue. Vor dem Etikettendruck einen Bogen auf Normalpapier mit der Vorlage vergleichen.
+
 Bei verfügbarem lokalem Speicher merkt sich der Browser die bestätigten Einstellungen und die Reihenfolge. Alte Installationen ohne gespeicherte Reihenfolge brauchen einmalig eine Bestätigung.
 
-**Bereits gedruckte Lose bleiben gültig.** Gruppe und Nummer ergeben denselben vierstelligen Code. Die Prüfsumme fängt viele Tippfehler ab. Sie verhindert weder das Kopieren eines Links noch das erneute Öffnen eines Loses. Die Gruppenbezeichnungen auf der Gastseite sind „Damen“ und „Herren“. Individuelle Beschriftungen gelten für die Druckbögen und die Kontrollliste.
+**Bereits gedruckte Lose bleiben gültig.** Gruppe und Nummer ergeben denselben vierstelligen Code. Die Prüfsumme fängt viele Tippfehler ab. Sie verhindert weder das Kopieren eines Links noch das erneute Öffnen eines Loses. Die QR-Lose und die Gastseite zeigen einen Stern auf Rosa oder eine Tanne auf Blau. Die Gruppennamen bleiben für Screenreader, in der Organisation, auf den Geschenk-Etiketten und in der Kontrollliste erhalten.
 
 ## Entwicklung
 
@@ -22,7 +24,7 @@ Mit `bun install --frozen-lockfile` die Abhängigkeiten installieren. Die Skript
 - `npm run build` erzeugt beide HTML-Dateien und baut die React-Anwendung.
 - `npm run lint` und `npm test` prüfen die Typen, die Loslogik und die Übereinstimmung der HTML-Dateien mit dem Quellcode.
 
-Die Vorschau und die Gastseite verwenden dieselben Komponenten, Stile und Ereignisse aus `src/components/TicketRevealView.tsx` und `src/guest/`. Die eigenständige Gastseite enthält das Markup, das Skript und die Schrift. Für GitHub Pages ist nur der Ordner `docs/` vorgesehen.
+Die Vorschau und die Gastseite verwenden dieselben Komponenten, Stile und Ereignisse aus `src/components/TicketRevealView.tsx` und `src/guest/`. Die eigenständige Gastseite enthält das Markup, das Skript und beide Schriften. Die Tiefenwirkung entsteht aus beweglichen SVG-Ebenen, die Lichtspuren und das Feuerwerk aus einem Canvas. Bei reduzierter Bewegung erscheint die Nummer direkt. Die Seite läuft ohne Serverlogik, Vibrationsfunktion und Bewegungssensoren. Für GitHub Pages ist nur der Ordner `docs/` vorgesehen.
 
 ## Kurztest vor der Feier
 

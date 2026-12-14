@@ -1,3 +1,4 @@
+import { createStardust } from './stardust';
 import { scatter } from './tapBurst';
 
 /** One continuous phase keeps the scene in sync as the drag speeds up or reverses. */
@@ -5,6 +6,14 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
   const lights = scene.closest('.guest-main')?.querySelector<SVGElement>('.festive-lights');
   const burst = scene.closest('.ticket-stage')!.querySelector<HTMLElement>('.tap-burst')!;
   const trail = track.querySelector<HTMLElement>('.thumb-trail')!;
+  const stage = scene.closest<HTMLElement>('.ticket-stage')!;
+  const canvas = stage.querySelector('canvas')!;
+  // Restrict inherited frame variables to the elements that actually move.
+  // Updating the stage invalidates every SVG instance including distant windows.
+  const moving = (selector: string) => Array.from(scene.querySelectorAll<SVGElement>(selector));
+  const shaking = moving('.gift-plane,.village-left,.village-right,.scene-stars-top,.parcel-shadow');
+  const panning = [...shaking, ...moving('.mountains,.village-far')];
+  let dust: ReturnType<typeof createStardust>;
   let frame = 0;
   let previousTime = 0;
   let phase = 0;
@@ -16,9 +25,11 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
   let distance = 0;
 
   function rest() {
-    scene.style.removeProperty('--sway');
-    scene.style.removeProperty('--bounce');
-    scene.style.removeProperty('--follow');
+    for (const { style } of shaking) {
+      style.removeProperty('--sway');
+      style.removeProperty('--bounce');
+      style.removeProperty('--follow');
+    }
     lights?.style.removeProperty('--swing');
   }
 
@@ -37,9 +48,12 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
     phase += dt * (13 + strength * 17);
     const sway = Math.sin(phase) * strength;
     const bounce = Math.cos(phase) ** 2 * strength;
-    scene.style.setProperty('--sway', sway.toFixed(4));
-    scene.style.setProperty('--bounce', bounce.toFixed(4));
-    scene.style.setProperty('--follow', (Math.sin(phase - 1.1) * strength).toFixed(4));
+    const follow = Math.sin(phase - 1.1) * strength;
+    for (const { style } of shaking) {
+      style.setProperty('--sway', sway.toFixed(4));
+      style.setProperty('--bounce', bounce.toFixed(4));
+      style.setProperty('--follow', follow.toFixed(4));
+    }
     lights?.style.setProperty('--swing', (Math.sin(phase * .37) * strength).toFixed(4));
     // Distance controls density. Coalesce fast input down to at most one pair per frame.
     if (target && distance >= .035 && now - lastEmission > 32) {
@@ -54,6 +68,10 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
   function move(value: number, intensity: number) {
     if (reduced.matches) return;
     lights?.style.setProperty('--glow', value.toFixed(3));
+    if (value && !dust) dust = createStardust(canvas, stage.closest('.ticket-panel')?.getAttribute('data-variant') === 'herren');
+    dust?.move(value);
+    if (intensity) look((value - .5) * 1.5, -.28 * value);
+    else look(0, 0);
     distance = intensity ? distance + Math.abs(value - progress) : 0;
     progress = value;
     target = intensity;
@@ -64,7 +82,42 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
     }
   }
 
+  // Damped camera input. The foreground, roofline and distant sky use different
+  // travel distances so they never read as one sliding picture.
+  let panFrame = 0, lastPan = 0;
+  let x = 0, y = 0, aimX = 0, aimY = 0;
+  function pan(now: number) {
+    const step = 1 - Math.exp(-Math.max(0, now - lastPan) / 118);
+    lastPan = now;
+    x += (aimX - x) * step;
+    y += (aimY - y) * step;
+    const settled = Math.abs(x-aimX) + Math.abs(y-aimY) < .003;
+    if (settled) { x = aimX; y = aimY; }
+    for (const { style } of panning) {
+      style.setProperty('--pan', x.toFixed(4));
+      style.setProperty('--pitch', y.toFixed(4));
+    }
+    panFrame = settled ? 0 : requestAnimationFrame(pan);
+  }
+
+  function look(horizontal: number, vertical: number) {
+    if (reduced.matches || (aimX === horizontal && aimY === vertical)) return;
+    aimX = horizontal;
+    aimY = vertical;
+    if (!panFrame) {
+      lastPan = performance.now();
+      panFrame = requestAnimationFrame(pan);
+    }
+  }
+
   function clear() {
+    dust?.clear();
+    cancelAnimationFrame(panFrame);
+    panFrame = aimX = aimY = x = y = 0;
+    for (const { style } of panning) {
+      style.removeProperty('--pan');
+      style.removeProperty('--pitch');
+    }
     cancelAnimationFrame(frame);
     frame = strength = target = distance = phase = progress = 0;
     rest();
@@ -74,9 +127,11 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
   }
 
   return {
-    move, clear,
+    move, clear, look,
     celebrate(source: 'tap' | 'open') {
-      if (!reduced.matches) scatter(burst, source, progress);
+      if (reduced.matches) return;
+      if (source === 'open') dust?.open();
+      scatter(burst, source, progress);
     },
   };
 }

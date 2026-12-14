@@ -21,7 +21,9 @@ export function renderGuestPage() {
     ).join('\n  '),
     css: outputFiles.find(file => file.path.endsWith('.css'))!.text,
     script: outputFiles.find(file => file.path.endsWith('.js'))!.text,
-    license: readFileSync('node_modules/@fontsource-variable/noto-sans/LICENSE', 'utf8'),
+    license: ['noto-sans', 'fraunces'].map(name =>
+      readFileSync(`node_modules/@fontsource-variable/${name}/LICENSE`, 'utf8')
+    ).join('\n'),
   };
   return buildStandaloneIndexHtml(assets);
 }

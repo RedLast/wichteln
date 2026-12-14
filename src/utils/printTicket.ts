@@ -1,45 +1,44 @@
 import type { SheetLayout } from './sheetBuilder';
 
-// All distances are in millimetres. Text coordinates are the centres of the lines.
+// Distances are millimetres from the upper left corner of the cut card.
+// Each line is centred on its y coordinate, including the caption below the QR.
 interface TicketFace {
   width: number;
   height: number;
   seam: number;
   qr: [left: number, top: number, size: number];
-  gift: [centreX: number, centreY: number, size: number];
-  copy: [left: number, width: number, groupY: number, titleY: number, eventY: number];
+  copy: [left: number, width: number, ornamentY: number, titleY: number, eventY: number];
   hint: [left: number, width: number, centreY: number];
 }
 export const faces: Record<SheetLayout, TicketFace> = {
   herma97x42: {
-    width: 92.12, height: 38.73, seam: 32, qr: [2.5, 5.865, 27],
-    gift: [79, 19.1, 21], copy: [36.5, 32, 7.6, 15, 21], hint: [36.5, 32, 30.7],
+    width: 92.12, height: 38.73, seam: 32, qr: [2.5, 2.1, 27],
+    copy: [43.25, 37.62, 5.3, 11.6, 17.2], hint: [1.5, 29, 32.3],
   },
   '3x3': {
-    width: 160 / 3, height: 76, seam: 23, qr: [(160 / 3 - 37) / 2, 26, 37],
-    gift: [41.5, 11.4, 17.5], copy: [3.6, 29.5, 5.2, 11.6, 17.3], hint: [3, 160 / 3 - 6, 67.5],
+    width: 160 / 3, height: 76, seam: 29, qr: [(160 / 3 - 37) / 2, 30.3, 37],
+    copy: [10.5, 160 / 3 - 21, 4.7, 9.85, 14.6], hint: [3, 160 / 3 - 6, 70.7],
   },
   '2x3': {
-    width: 82.5, height: 76, seam: 49, qr: [2.5, 11, 44],
-    gift: [65.75, 24.5, 25], copy: [51, 29.5, 43, 50.5, 57], hint: [2, 45, 62],
+    width: 82.5, height: 76, seam: 49, qr: [2.5, 10.7, 44],
+    copy: [51, 29.5, 13.5, 22.4, 29.4], hint: [2, 45, 59.5],
   },
 };
 export const scanHint = 'Scannen & auspacken';
 export const inks = {
-  damen: { tint: '#FCF1F5', edge: '#D799B2', accent: '#932C59', wrap: '#CE5681' },
-  herren: { tint: '#EDF6FC', edge: '#92B8D5', accent: '#204D77', wrap: '#4087B9' },
+  damen: { snow: '#FCE9F0', edge: '#E8BCCF', rock: '#D880A5', accent: '#932C59', wall: '#C84174' },
+  herren: { snow: '#E6F2FC', edge: '#B3CDE6', rock: '#6A9EC9', accent: '#174E7B', wall: '#3477A9' },
 };
-export const textInk = '#192539';
-export const eventInk = '#454F61';
+export const eventInk = '#384355';
 
 export function faceLines(layout: SheetLayout) {
-  const { copy: [x, w, groupY, titleY, eventY], hint } = faces[layout];
-  const center = layout === '2x3';
+  const { copy: [x, w, , titleY, eventY], hint } = faces[layout];
+  const tall = layout === '2x3';
+  const compact = layout === '3x3';
   return {
-    group: { x, w, y: groupY, pt: 8, center },
-    title: { x, w, y: titleY, pt: layout === 'herma97x42' ? 14 : 12.5, center },
-    event: { x, w, y: eventY, pt: 7.2, center },
-    hint: { x: hint[0], w: hint[1], y: hint[2], pt: 8, center: layout !== 'herma97x42' },
+    title: { x, w, y: titleY, pt: tall ? 14 : compact ? 16 : 18.5 },
+    event: { x, w, y: eventY, pt: tall ? 7.5 : compact ? 7.8 : 8.6 },
+    hint: { x: hint[0], w: hint[1], y: hint[2], pt: compact || tall ? 8.5 : 7 },
   };
 }
 
@@ -48,10 +47,12 @@ type Segment = { op: 'm' | 'l' | 'c' | 'h'; c: number[] };
 type Shape = { color: string; path: Segment[] };
 
 export function ticketArt(layout: SheetLayout, herren: boolean) {
-  const { width, height, seam, gift: [cx, cy, size] } = faces[layout];
-  const { tint, edge, accent, wrap } = herren ? inks.herren : inks.damen;
-  const gold = '#C58731';
-  const silk = '#F6C470';
+  const { width, height, seam, copy } = faces[layout];
+  const { snow, edge, accent, wall, rock } = herren ? inks.herren : inks.damen;
+  const gold = '#BD7D26';
+  const light = '#FFCE72';
+  const ink = '#202F4B';
+  const white = '#FFFFFF';
   const shapes: Shape[] = [];
   const point = (x: number, y: number): Segment => ({ op: 'm', c: [x, y] });
   const line = (x: number, y: number): Segment => ({ op: 'l', c: [x, y] });
@@ -59,55 +60,112 @@ export function ticketArt(layout: SheetLayout, herren: boolean) {
   function fill(color: string, ...segments: Segment[]) {
     shapes.push({ color, path: [...segments, { op: 'h', c: [] }] });
   }
+  function poly(color: string, ...xy: number[]) {
+    const path = [point(xy[0], xy[1])];
+    for (let i = 2; i < xy.length; i += 2) path.push(line(xy[i], xy[i+1]));
+    fill(color, ...path);
+  }
   function rect(color: string, x: number, y: number, w: number, h: number) {
-    fill(color, point(x,y), line(x+w,y), line(x+w,y+h), line(x,y+h));
+    poly(color, x,y, x+w,y, x+w,y+h, x,y+h);
   }
   function star(x: number, y: number, r: number, color = gold) {
     const k = r * .26;
-    fill(color, point(x,y-r), line(x+k,y-k), line(x+r,y), line(x+k,y+k),
-      line(x,y+r), line(x-k,y+k), line(x-r,y), line(x-k,y-k));
+    poly(color, x,y-r, x+k,y-k, x+r,y, x+k,y+k, x,y+r, x-k,y+k, x-r,y, x-k,y-k);
   }
 
-  const horizontal = layout === '3x3';
-  if (horizontal) rect(tint, 0, 0, width, seam);
-  else rect(tint, seam, 0, width - seam, height);
-  const length = horizontal ? width : height;
-  for (let d = 3.6; d < length - 4; d += 2.4) {
-    if (horizontal) rect(edge, d, seam - .12, 1.15, .24);
-    else rect(edge, seam - .12, d, .24, 1.15);
-  }
-  for (const d of [1.65, length - 1.65]) {
-    star(horizontal ? d : seam, horizontal ? seam : d, 1.1);
+  const compact = layout === '3x3';
+  const tall = layout === '2x3';
+  if (!compact) {
+    for (let y = 2.5; y < height - 3; y += 1.95) rect(edge, seam - .11, y, .22, 1);
   }
 
-  // Wrapped parcel with a folded bow, gold cross ribbon and surrounding stars.
-  const s = size / 100;
-  const x = (n: number) => cx + s * n;
-  const y = (n: number) => cy + s * n;
-  const box = (color: string, l: number, t: number, w: number, h: number) =>
-    rect(color, x(l), y(t), w * s, h * s);
-  star(x(-42), y(-27), 8*s);
-  star(x(36), y(-39), 6*s, wrap);
-  star(x(44), y(19), 5*s);
-  star(x(-45), y(30), 4*s, edge);
-  star(x(-12), y(-47), 3*s);
-  box(wrap, -32, -6, 64, 45);
-  box(accent, 0, -6, 32, 45);
-  for (const stripe of [-24, -15, 15, 24]) box(stripe < 0 ? edge : wrap, stripe, 0, 1, 38);
-  box(silk, -32, 13, 64, 9);
-  box(silk, -6, -6, 12, 45);
-  box(accent, -32, -6, 64, 6);
-  box(wrap, -36, -18, 72, 15);
-  box(accent, 0, -18, 36, 15);
-  box(silk, -6, -18, 12, 15);
-  for (const sign of [-1, 1]) {
-    const a = (n: number) => x(n * sign);
-    fill(gold, point(cx,y(-18)), curve(a(14),y(-49),a(35),y(-35),a(23),y(-22)),
-      curve(a(20),y(-18),a(13),y(-18),cx,y(-18)));
-    fill(tint, point(a(6),y(-22)), curve(a(18),y(-36),a(30),y(-23),a(6),y(-22)));
-    fill(silk, point(cx,y(-18)), line(a(12),y(-7)), line(a(19),y(-7)), line(a(5),y(-18)));
+  // The cut-paper star and fir are also used on the matching digital gift tag.
+  const [left, span, top] = copy;
+  const mid = left + span / 2;
+  const wing = tall ? 8 : 11;
+  rect(gold, mid - 4 - wing, top - .095, wing, .19);
+  rect(gold, mid + 4, top - .095, wing, .19);
+  if (herren) {
+    poly(accent, mid,top-1.6, mid-1.25,top+.15, mid-.65,top+.15,
+      mid-1.85,top+1.55, mid+1.85,top+1.55, mid+.65,top+.15, mid+1.25,top+.15);
+    rect(accent, mid - .28, top + 1.5, .56, .65);
+    star(mid, top - 2.15, .55);
+  } else {
+    star(mid, top, 2.25, accent);
+    star(mid, top, .96, light);
   }
-  box(silk, -4.5, -23, 9, 8);
+
+  // An unprinted sky and snow line leave room for ordinary printers to drift.
+  // The landscape is composed separately for the wide and narrow cards.
+  const w = compact ? width - 5 : width - seam - 5;
+  const x = mid - w / 2;
+  const end = x + w;
+  const base = compact ? seam - 2.3 : height - (tall ? 10 : 4.1);
+  const h = compact ? 9.35 : tall ? 18 : 13;
+  function peak(p: number, altitude: number, l: number, r: number) {
+    const a = x + p*w, b = base - h*altitude;
+    const dx = a - l, dy = base - b, dr = r - a;
+    poly(edge, l,base, a,b, r,base);
+    poly(rock, a,b, a+dr*.21,b+dy*.43, a+dr*.14,b+dy*.42, a+dr*.32,b+dy*.69, a+dr*.21,b+dy*.66, a+dr*.46,base, r,base);
+    poly(white, a,b+.56, a-dx*.42,b+dy*.46, a-dx*.21,b+dy*.33, a-dx*.22,b+dy*.49, a-dx*.095,b+dy*.32, a,b+dy*.37);
+  }
+  if (!tall) peak(.63, .73, x+w*.34, end);
+  peak(.83, .91, x+w*.52, end);
+  if (!tall) peak(.31, .75, x, x+w*.62);
+  peak(tall ? .26 : .16, 1, x, x+w*.58);
+  fill(wall, point(x,base), curve(x+w*.31,base-h*.45,mid,base-h*.05,end,base),
+    line(end,base+.3), line(x,base+.3));
+  fill(snow, point(x,base), curve(x+w*.34,base-h*.32,mid,base-h*.15,end,base),
+    line(end,base+.55), line(x,base+.55));
+
+  const unit = compact ? .8 : tall ? .88 : 1;
+  function house(at: number, scale: number, roof: string, facade: string) {
+    const u = unit * scale;
+    const a = x + at*w, b = base - 3*u;
+    rect(facade, a-2.7*u, b, 5.4*u, 3.28*u);
+    poly(facade, a-2.7*u,b, a-.7*u,b-1.8*u, a+1.3*u,b);
+    poly(roof, a-.7*u,b-1.8*u, a+1.6*u,b-1.8*u, a+3.1*u,b, a+1.1*u,b);
+    rect(roof, a+1.1*u, b, 1.6*u, 3.25*u);
+    rect(roof, a+1.34*u,b-2.45*u,.55*u,1.12*u);
+    poly(white, a-3.1*u,b, a-.8*u,b-2.1*u, a+1.7*u,b-2.1*u, a+1.95*u,b-1.7*u,
+      a-.62*u,b-1.7*u, a-2.75*u,b+.28*u);
+    for (const pos of [-2, -.44, 1.6]) rect(light, a+pos*u, b+.58*u, .65*u, 1.04*u);
+    rect(ink, a-1.15*u, b+1.95*u, .78*u, 1.16*u);
+  }
+  const u = unit * (tall ? 1.33 : 1);
+  const tx = x + w*.58;
+  const ty = base - 6.4*u;
+  rect(ink, tx-1.46*u,ty,2.92*u,6.6*u);
+  poly(accent, tx-1.83*u,ty, tx,ty-4.1*u, tx+1.83*u,ty);
+  poly(ink, tx,ty-4.1*u, tx+.49*u,ty, tx+1.83*u,ty);
+  rect(light,tx-.49*u,ty+1.16*u,.98*u,1.6*u);
+  star(tx,ty-4.52*u,.67*u);
+  if (!tall) {
+    house(.125,.75,ink,accent);
+    house(.24,1.23,accent,wall);
+    house(.86,1.1,ink,wall);
+    house(.77,.7,accent,rock);
+  }
+  house(.39,tall ? 1.15 : .84,ink,wall);
+  house(.5,.8,accent,rock);
+  house(.67,1.18,ink,accent);
+  if (tall) house(.21,.76,ink,accent);
+  fill(white, point(x,base-.82), curve(mid,base+1.7,mid,base-1.47,end,base-.45),
+    line(end,base+1.2), line(x,base+1.2));
+  fill(edge, point(x+w*.12,base+.2), curve(x+w*.35,base+1.22,mid,base+.53,x+w*.73,base+.25),
+    curve(mid,base+1.08,x+w*.26,base+1.64,x+w*.12,base+.2));
+
+  // Crescent moon and just a few points of light, kept clear of custom copy.
+  const moonX = x + w*(tall ? .7 : .89);
+  const moonY = tall ? 40 : compact ? 12.8 : 14.8;
+  const r = tall ? 2.65 : compact ? 1.54 : 2;
+  fill(gold, point(moonX,moonY-r),
+    curve(moonX-r*1.35,moonY-r, moonX-r*1.35,moonY+r, moonX,moonY+r),
+    curve(moonX+r*.57,moonY+r, moonX+r*.88,moonY+r*.58, moonX+r,moonY+r*.26),
+    curve(moonX+r*.24,moonY+r*.42, moonX-r*.18,moonY-r*.35, moonX,moonY-r));
+  star(x+w*.09, tall ? 40.3 : compact ? 13 : 15.3, 1.12);
+  star(x+w*.23, tall ? 44.6 : compact ? 16.1 : 19.3, .56, wall);
+  star(x+w*.95, moonY-2.6, .69, wall);
   return shapes;
 }
 
@@ -138,15 +196,14 @@ export const ticketFaceCss = `
     display: block; line-height: 1.2; white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; font-weight: 700; transform: translateY(-50%);
   }
-  .print-face .print-group { letter-spacing: .14em; text-transform: uppercase; }
-  .print-face .print-title { letter-spacing: -.025em; color: ${textInk}; }
+  .print-face .print-title { font-family: "Times New Roman", Times, serif; letter-spacing: -.018em; }
   .print-face .print-event { color: ${eventInk}; font-weight: 400; }
   ${layouts.map(layout => {
     const { qr: [x, y, side] } = faces[layout];
     const selector = '.print-face[data-layout="' + layout + '"]';
     return `${selector} .print-qr { left:${x}mm; top:${y}mm; width:${side}mm; height:${side}mm; }
       ${Object.entries(faceLines(layout)).map(([key, line]) =>
-        `${selector} .print-${key} { left:${line.x}mm; top:${line.y}mm; width:${line.w}mm; font-size:${line.pt}pt; text-align:${line.center ? 'center' : 'left'}; }`
+        `${selector} .print-${key} { left:${line.x}mm; top:${line.y}mm; width:${line.w}mm; font-size:${line.pt}pt; text-align:center; }`
       ).join('\n')}`;
   }).join('\n')}
 `;
