@@ -2,60 +2,86 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 /* ============================================================
-   Schaeffler CD 2.0 Tokens – Variante Damen (Standard) & Herren
+   Schaeffler CD 2.0 × Winter Color-Theory Palette
+   - Nocturnal pine-charcoal luminance elevation in Dark Mode
+   - Split-complementary Mulberry (Damen) & Nordic Blue (Herren)
+     around Schaeffler Emerald (#00893D) + Champagne Gold accents
    ============================================================ */
 :root {
   --green: #00893D;
   --forest-100: #00603B;
-  --forest-60: #66A089;
-  --jade-100: #32AD99;
-  --jade-60: #84CEC2;
-  --jade-20: #D6EFEB;
+  --emerald-dark: #3FC28A;
 
+  /* Damen: Deep Mulberry / Berry Rose */
+  --berry-100: #8E245C;
+  --berry-60: #C98AA9;
+  --berry-20: #F5E6EE;
+  --berry-dark: #E08CB5;
+
+  /* Herren: Nordic Midnight Blue / Frost Slate */
   --navy-100: #1C3F5E;
   --pigeon-60: #8AAEC6;
-  --pigeon-20: #DDE8F0;
+  --pigeon-20: #E4EDF5;
+  --frost-dark: #7EB6D9;
 
-  --chili-100: #CB1F27;
+  /* Festive 5% Quiet-Luxury Highlights */
+  --gold: #B8862D;
+  --chili-100: #B4232C;
   --chili-50: #E58F93;
-  --berry-100: #9E2A6B;
-  --berry-50: #D485B0;
 
-  --ink: #2C2C2C;
-  --ink-muted: #646464;
-  --carbon-80: #838383;
-  --carbon-60: #A2A2A2;
-  --carbon-40: #C1C1C1;
-  --carbon-20: #E0E0E0;
+  --ink: #222926;
+  --ink-muted: #5B6661;
+  --carbon-80: #7A8680;
+  --carbon-60: #9AA9A2;
+  --carbon-40: #C4CEC9;
+  --carbon-20: #DFE6E2;
 
-  /* Light Damen (Jade / Forest + Berry-Akzent) */
+  /* Light Default (Generator & Neutral Brand Anchor) */
   --page-bg: #FFFFFF;
-  --workspace-bg: #F3F5F4;
+  --workspace-bg: #F3F6F4;
   --surface: #FFFFFF;
+  --input-bg: #FFFFFF;
   --topbar-bg: #FFFFFF;
-  --zone-bg: var(--jade-20);
-  --band-bg: var(--jade-20);
-  --band-stroke: var(--jade-60);
+  --zone-bg: #E6F2EC;
+  --zone-border: rgba(0, 96, 59, 0.16);
+  --band-bg: #E6F2EC;
+  --band-stroke: #82B99D;
   --band-highlight: var(--forest-100);
   --text: var(--ink);
   --text-muted: var(--ink-muted);
   --accent-text: var(--forest-100);
   --hairline: var(--carbon-20);
   --card-line: var(--carbon-40);
-  --input-border: var(--carbon-80);
+  --input-border: #8E9C96;
   --error-text: var(--chili-100);
 
   --ill-line: var(--ink-muted);
   --ill-primary: var(--forest-100);
   --ill-accent: var(--green);
-  --ill-fill: var(--jade-20);
-  --ill-star: var(--forest-60);
-  --ill-detail: var(--berry-100);
+  --ill-fill: #E6F2EC;
+  --ill-star: #66A089;
+  --ill-detail: var(--gold);
 }
 
-/* Light Herren (2. CD-Farbfamilie: Pigeon / Navy + Chili-Akzent) */
+/* Light Damen (Complementary Mulberry / Blush + Champagne Gold) */
+[data-variant="damen"] {
+  --zone-bg: var(--berry-20);
+  --zone-border: rgba(142, 36, 92, 0.2);
+  --band-bg: var(--berry-20);
+  --band-stroke: var(--berry-60);
+  --band-highlight: var(--berry-100);
+  --accent-text: var(--berry-100);
+
+  --ill-primary: var(--berry-100);
+  --ill-fill: var(--berry-20);
+  --ill-star: var(--berry-60);
+  --ill-detail: var(--gold);
+}
+
+/* Light Herren (Analogous Nordic Midnight Blue / Ice Mist + Cranberry/Gold) */
 [data-variant="herren"] {
   --zone-bg: var(--pigeon-20);
+  --zone-border: rgba(28, 63, 94, 0.2);
   --band-bg: var(--pigeon-20);
   --band-stroke: var(--pigeon-60);
   --band-highlight: var(--navy-100);
@@ -67,42 +93,61 @@
   --ill-detail: var(--chili-100);
 }
 
-/* Dark Damen */
+/* Dark Default (Nocturnal Pine-Charcoal Luminance Elevation) */
 [data-theme="dark"] {
-  --page-bg: #242424;
-  --workspace-bg: #1E1E1E;
-  --surface: #2C2C2C;
+  --page-bg: #0E1311;
+  --workspace-bg: #0E1311;
+  --surface: #161E1B;
+  --input-bg: #1D2824;
   --topbar-bg: #000000; /* CD: #00893D Logo auf Schwarz (4,6:1) */
-  --zone-bg: #22372F;
-  --band-bg: #22372F;
-  --band-stroke: rgba(132, 206, 194, 0.38);
-  --band-highlight: var(--jade-100);
-  --text: var(--carbon-20);
-  --text-muted: var(--carbon-60);
-  --accent-text: var(--jade-100);
-  --hairline: #3E3E3E;
-  --card-line: #4C4C4C;
-  --input-border: #686868;
+  --zone-bg: #152921;
+  --zone-border: rgba(63, 194, 138, 0.26);
+  --band-bg: #152921;
+  --band-stroke: rgba(63, 194, 138, 0.34);
+  --band-highlight: var(--emerald-dark);
+  --text: #F2EFE9;
+  --text-muted: #9AA9A2;
+  --accent-text: var(--emerald-dark);
+  --hairline: #26332E;
+  --card-line: #32433C;
+  --input-border: #445A51;
   --error-text: var(--chili-50);
+  --gold: #DFB15B;
 
-  --ill-line: var(--carbon-60);
-  --ill-primary: var(--jade-100);
-  --ill-fill: #22372F;
-  --ill-star: var(--jade-60);
-  --ill-detail: var(--berry-50);
+  --ill-line: #9AA9A2;
+  --ill-primary: var(--emerald-dark);
+  --ill-fill: #1A3127;
+  --ill-star: #6DA88E;
+  --ill-detail: var(--gold);
 }
 
-/* Dark Herren */
-[data-theme="dark"][data-variant="herren"] {
-  --zone-bg: #23303B;
-  --band-bg: #23303B;
-  --band-stroke: rgba(138, 174, 198, 0.38);
-  --band-highlight: #85C1DE;
-  --accent-text: #85C1DE;
+/* Dark Damen (Velvet Mulberry + Rose + Champagne Gold) */
+[data-theme="dark"][data-variant="damen"] {
+  --zone-bg: #261820;
+  --zone-border: rgba(224, 140, 181, 0.28);
+  --band-bg: #261820;
+  --band-stroke: rgba(224, 140, 181, 0.34);
+  --band-highlight: var(--berry-dark);
+  --accent-text: var(--berry-dark);
 
-  --ill-primary: #85C1DE;
-  --ill-fill: #23303B;
-  --ill-star: #8AAEC6;
+  --ill-primary: var(--berry-dark);
+  --ill-fill: #341F2B;
+  --ill-star: #B8799A;
+  --ill-detail: var(--gold);
+}
+
+/* Dark Herren (Nordic Midnight + Frost Blue + Gold/Cranberry) */
+[data-theme="dark"][data-variant="herren"] {
+  --zone-bg: #15222E;
+  --zone-border: rgba(126, 182, 217, 0.28);
+  --band-bg: #15222E;
+  --band-stroke: rgba(126, 182, 217, 0.34);
+  --band-highlight: var(--frost-dark);
+  --accent-text: var(--frost-dark);
+
+  --ill-primary: var(--frost-dark);
+  --ill-fill: #1C2E3E;
+  --ill-star: #7FA5BE;
   --ill-detail: var(--chili-50);
 }
 
@@ -152,10 +197,139 @@
   -webkit-text-stroke: 0;
 }
 
-/* One-Shot Auspack-Motion (startet nur auf Klick, kein Loop) */
+/* Taktiler Deckel-Hover + Multi-Layer Shake-Ursprünge + One-Shot Auspack-Motion */
+.scene-gift {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.scene-deco-left.deco-tree,
+.scene-deco-right.deco-tree {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.scene-deco-left.deco-ornament,
+.scene-deco-right.deco-ornament,
+.scene-flake-left,
+.scene-flake-right,
+.scene-stars-top {
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+.gift-btn {
+  transition: transform 0.16s ease;
+}
+.gift-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
 .gift-lid {
   transform-box: fill-box;
   transform-origin: center bottom;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .gift-btn:hover:not(:disabled) .gift-lid {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+}
+.is-shaking .gift-lid {
+  transition: none;
+}
+
+/* Drag-to-Unbox Schieberegler (Schaeffler CD 2.0) */
+.unbox-track {
+  position: relative;
+  height: 54px;
+  border-radius: 6px;
+  background: var(--zone-bg);
+  border: 1px solid var(--zone-border);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+.unbox-track[data-stage="3"] {
+  border-color: var(--gold);
+}
+.unbox-track:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.unbox-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: var(--green);
+  pointer-events: none;
+}
+.unbox-fill.is-spring,
+.unbox-thumb.is-spring,
+.unbox-label-invert.is-spring {
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.unbox-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 46px;
+  height: 46px;
+  border-radius: 4px;
+  background: var(--green);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  z-index: 3;
+}
+.unbox-thumb:active {
+  cursor: grabbing;
+}
+.unbox-track[data-stage="3"] .unbox-thumb {
+  border-color: var(--gold);
+}
+.unbox-label-base,
+.unbox-label-invert {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 56px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.unbox-label-base {
+  color: var(--accent-text);
+  z-index: 1;
+}
+.unbox-label-invert {
+  color: #FFFFFF;
+  z-index: 2;
+}
+.unbox-finish {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 1;
+}
+.unbox-finish-bar {
+  width: 2px;
+  height: 100%;
+  background: var(--gold);
+  opacity: 0.72;
 }
 .gift-ribbon-v {
   transform-box: fill-box;
@@ -224,12 +398,10 @@
 @keyframes focusIn {
   from {
     opacity: 0;
-    filter: blur(6px);
     transform: translateY(8px);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translateY(0);
   }
 }
@@ -244,6 +416,62 @@
   to {
     stroke-dashoffset: 0;
   }
+}
+
+/* 1,5s Ziehungs-Fortschrittsbalken in Champagner-Gold (Compositor-only) */
+.roll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--gold);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: rollSweep 1.58s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes rollSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Flache geometrische Eck-Markierungen im Losnummern-Feld */
+.zone-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: var(--gold);
+  opacity: 0.65;
+  pointer-events: none;
+}
+.zone-corner-tl {
+  top: 8px;
+  left: 8px;
+  border-top: 1.5px solid var(--gold);
+  border-left: 1.5px solid var(--gold);
+}
+.zone-corner-tr {
+  top: 8px;
+  right: 8px;
+  border-top: 1.5px solid var(--gold);
+  border-right: 1.5px solid var(--gold);
+}
+.zone-corner-bl {
+  bottom: 8px;
+  left: 8px;
+  border-bottom: 1.5px solid var(--gold);
+  border-left: 1.5px solid var(--gold);
+}
+.zone-corner-br {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 1.5px solid var(--gold);
+  border-right: 1.5px solid var(--gold);
 }
 
 .pop-land {
@@ -292,11 +520,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .gift-btn,
+  .gift-lid {
+    transition: none !important;
+  }
   .is-opening .gift-lid,
   .is-opening .gift-ribbon-v,
   .is-opening .burst-stars,
   .reveal-focus-in,
   .draw-line,
+  .roll-progress,
   .pop-land,
   .spark-go .spark {
     animation: none !important;
@@ -377,7 +610,7 @@
   height: 100%;
   padding: 0;
   background: #FFFFFF;
-  border: 0.35mm dashed #84CEC2;
+  border: 0.35mm dashed #C98AA9;
   border-radius: 2mm;
   overflow: hidden;
   position: relative;
@@ -393,16 +626,25 @@
 .a4-ticket:hover {
   border-color: #00893D;
 }
+.a4-ticket.is-gift-tag {
+  cursor: default;
+}
+.a4-ticket.is-gift-tag:hover {
+  border-color: #C98AA9;
+}
+.a4-ticket.is-gift-tag.is-herren:hover {
+  border-color: #8AAEC6;
+}
 
 .a4-band {
   position: relative;
-  background: #D6EFEB;
+  background: #F5E6EE;
   height: 11mm;
   width: 100%;
   flex-shrink: 0;
 }
 .a4-ticket.is-herren .a4-band {
-  background: #DDE8F0;
+  background: #E4EDF5;
 }
 .cols-2 .a4-band {
   height: 12.5mm;
@@ -422,14 +664,14 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 0.24mm #84CEC2;
+  -webkit-text-stroke: 0.24mm #C98AA9;
   paint-order: stroke fill;
 }
 .a4-ticket.is-herren .a4-pattern {
   -webkit-text-stroke: 0.24mm #8AAEC6;
 }
 .a4-pattern .hl {
-  color: #00603B;
+  color: #8E245C;
   -webkit-text-stroke: 0;
 }
 .a4-ticket.is-herren .a4-pattern .hl {
@@ -453,7 +695,7 @@
 .cols-3 .a4-body {
   flex: 1;
   width: 100%;
-  padding: 2.8mm 3mm 2.2mm;
+  padding: 3.2mm 3.2mm 4.2mm;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -469,9 +711,14 @@
   text-align: left;
   padding: 0 0.5mm;
 }
+.cols-3 .a4-head-text {
+  min-width: 0;
+  flex: 1;
+}
 .cols-3 .a4-qr {
   width: 37mm;
   height: 37mm;
+  margin: auto 0;
   flex-shrink: 0;
 }
 
@@ -502,12 +749,15 @@
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: #00603B;
+  color: #8E245C;
   line-height: 1.25;
 }
 .cols-3 .a4-eyebrow-ticket {
-  font-size: 5.6pt;
-  letter-spacing: 0.06em;
+  font-size: 5.1pt;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .a4-ticket.is-herren .a4-eyebrow-ticket {
   color: #1C3F5E;
@@ -551,6 +801,70 @@
   font-family: Consolas, ui-monospace, monospace;
   font-size: 6.4pt;
   color: #838383;
+}
+
+/* Geschenk-Etiketten (für die Geschenke auf den Tischen, Nr. 1–N) */
+.a4-gift-body {
+  flex: 1;
+  width: 100%;
+  padding: 3.4mm 3.6mm 3.8mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 2mm;
+}
+.a4-gift-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5mm;
+}
+.a4-gift-plate {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #F5E6EE;
+  border: 0.3mm solid rgba(142, 36, 92, 0.22);
+  border-radius: 1.8mm;
+}
+.a4-ticket.is-herren .a4-gift-plate {
+  background: #E4EDF5;
+  border-color: rgba(28, 63, 94, 0.22);
+}
+.a4-gift-caption {
+  font-size: 5.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8E245C;
+  margin-bottom: 0.8mm;
+}
+.a4-ticket.is-herren .a4-gift-caption {
+  color: #1C3F5E;
+}
+.a4-gift-num {
+  font-size: 40pt;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #8E245C;
+}
+.cols-2 .a4-gift-num {
+  font-size: 46pt;
+}
+.a4-ticket.is-herren .a4-gift-num {
+  color: #1C3F5E;
+}
+.a4-gift-foot {
+  font-size: 6.2pt;
+  color: #5B6661;
+  text-align: center;
+  letter-spacing: 0.04em;
 }
 
 .a4-footer {

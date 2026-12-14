@@ -7,10 +7,10 @@ import { encodeTicket } from './utils/ticketCodec';
 const THEME_STORAGE_KEY = 'schaeffler-wichteln.theme';
 
 function readInitialTheme(): 'light' | 'dark' {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark') {
-    return 'dark';
+  if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light') {
+    return 'light';
   }
-  return 'light';
+  return 'dark';
 }
 
 function readUrlTicketParam(): { hasParam: boolean; token: string | null } {

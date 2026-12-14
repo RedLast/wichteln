@@ -3,7 +3,17 @@ import assert from 'node:assert/strict';
 import { decodeTicket, encodeTicket } from './ticketCodec';
 import { qrEncode, qrMinVersion, qrToSvgPath } from './qrEncoder';
 import { buildSheets, DEFAULT_GENERATOR_CONFIG } from './sheetBuilder';
-import { buildStandaloneIndexHtml } from './standaloneExport';
+import {
+  buildOrgaCsv,
+  buildStandaloneGeneratorHtml,
+  buildStandaloneIndexHtml,
+} from './standaloneExport';
+import {
+  clampProgress,
+  computeUnboxMotion,
+  getUnboxStage,
+  UNBOX_FINISH_THRESHOLD,
+} from './unboxSlider';
 
 test('ticketCodec encodes and decodes Damen and Herren bijectively in 4 Base36 chars', () => {
   const seen = new Set<string>();
@@ -169,9 +179,130 @@ test('sheetBuilder returns inline errors for invalid configuration', () => {
   assert.equal(tooMany.ok, false);
 });
 
-test('standaloneExport embeds Schaeffler logo and decoder cleanly', () => {
+test('sheetBuilder builds sequential unshuffled giftTagPages when includeGiftTags is enabled', () => {
+  const built = buildSheets(
+    {
+      ...DEFAULT_GENERATOR_CONFIG,
+      layout: '3x3',
+      damen: { enabled: true, start: 1, end: 5, label: 'Damen' },
+      herren: { enabled: true, start: 1, end: 5, label: 'Herren' },
+      shuffle: true,
+      splitGender: true,
+      includeGiftTags: true,
+    },
+    () => 0.25
+  );
+
+  assert.equal(built.ok, true);
+  if (!built.ok) return;
+  assert.equal(built.giftTagPages.length, 2);
+  assert.deepEqual(
+    built.giftTagPages[0].map((t) => t.num),
+    [1, 2, 3, 4, 5]
+  );
+  assert.ok(built.giftTagPages[0].every((t) => t.group === 'damen'));
+  assert.deepEqual(
+    built.giftTagPages[1].map((t) => t.num),
+    [1, 2, 3, 4, 5]
+  );
+  assert.ok(built.giftTagPages[1].every((t) => t.group === 'herren'));
+
+  const disabled = buildSheets({ ...DEFAULT_GENERATOR_CONFIG, includeGiftTags: false });
+  assert.equal(disabled.ok, true);
+  if (!disabled.ok) return;
+  assert.equal(disabled.giftTagPages.length, 0);
+});
+
+test('unboxSlider stages and motion curves escalate smoothly from rest to finish line', () => {
+  assert.equal(clampProgress(-0.5), 0);
+  assert.equal(clampProgress(1.4), 1);
+  assert.equal(clampProgress(Number.NaN), 0);
+
+  assert.equal(getUnboxStage(0), 0);
+  assert.equal(getUnboxStage(0.07), 0);
+  assert.equal(getUnboxStage(0.08), 1);
+  assert.equal(getUnboxStage(0.41), 1);
+  assert.equal(getUnboxStage(0.42), 2);
+  assert.equal(getUnboxStage(0.77), 2);
+  assert.equal(getUnboxStage(0.78), 3);
+  assert.equal(getUnboxStage(1), 3);
+
+  const m0 = computeUnboxMotion(0);
+  const m1 = computeUnboxMotion(0.25);
+  const m2 = computeUnboxMotion(0.6);
+  const m3 = computeUnboxMotion(0.86);
+  const mDone = computeUnboxMotion(UNBOX_FINISH_THRESHOLD);
+
+  assert.equal(m0.shakeIntensity, 0);
+  assert.equal(m0.lidPeekY, 0);
+  assert.equal(m0.starPeekOpacity, 0);
+  assert.equal(m0.isFinishReached, false);
+
+  assert.ok(m1.shakeIntensity > m0.shakeIntensity);
+  assert.ok(m2.shakeIntensity > m1.shakeIntensity);
+  assert.ok(m3.shakeIntensity > m2.shakeIntensity);
+  assert.ok(m3.lidPeekY < m2.lidPeekY && m2.lidPeekY < m1.lidPeekY);
+  assert.ok(m3.starPeekOpacity > 0 && m1.starPeekOpacity === 0);
+  assert.equal(m3.isFinishReached, false);
+  assert.equal(mDone.isFinishReached, true);
+});
+
+test('standaloneExport embeds Schaeffler logo, dark default, drag-to-unbox slider, and valid scripts', () => {
   const html = buildStandaloneIndexHtml();
   assert.ok(html.includes('data:image/png;base64,'));
   assert.ok(html.includes('Copyright Schaeffler Technologies AG &amp; Co. KG, 2026'));
   assert.ok(html.includes('function decodeTicket'));
+  assert.ok(html.includes('saved ? saved === "dark" : true'));
+  assert.ok(html.includes('[90, 95, 100, 105, 115, 125, 140, 160, 185, 215, 250]'));
+  assert.ok(html.includes('id="unboxTrack"'));
+  assert.ok(html.includes('function tickShake'));
+  assert.ok(html.includes('zone-corner-tl'));
+  assert.equal(html.includes('unbox-tick'), false);
+  assert.equal(html.includes('unbox-bars'), false);
+  assert.equal(html.includes('filter: blur('), false);
+
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length >= 2, 'Expected inline theme + reveal script blocks');
+  for (const m of scripts) {
+    assert.doesNotThrow(() => new Function(m[1]));
+  }
+});
+
+test('standaloneGeneratorHtml embeds valid script, dark default, gift tags, offline QR, CSV export, and zero removed labels', () => {
+  const html = buildStandaloneGeneratorHtml(DEFAULT_GENERATOR_CONFIG);
+  assert.ok(html.includes('data:image/png;base64,'));
+  assert.ok(html.includes('https://redlast.github.io/wichteln/'));
+  assert.ok(html.includes('Wichtel-Kontrollliste.csv'));
+  assert.ok(html.includes('saved ? saved === "dark" : true'));
+  assert.ok(html.includes('id="qrGiftTags"'));
+  assert.ok(html.includes('t-gift-plate'));
+  assert.equal(html.includes('QR-Code mit der Kamera scannen'), false);
+  assert.equal(html.includes('Jade · Weihnachtsstern'), false);
+  assert.equal(html.includes('Eisblau · Winter-Tanne'), false);
+  assert.equal(/\balert\s*\(/.test(html), false, 'Standalone generator must not call window.alert');
+
+  // Verify the embedded <script> blocks parse with zero JavaScript syntax errors
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length >= 2, 'Expected inline theme + generator script blocks');
+  for (const m of scripts) {
+    assert.doesNotThrow(() => new Function(m[1]));
+  }
+});
+
+test('buildOrgaCsv outputs UTF-8 BOM semicolon checklist matching all tickets', () => {
+  const built = buildSheets({
+    ...DEFAULT_GENERATOR_CONFIG,
+    damen: { enabled: true, start: 1, end: 2, label: 'Damen' },
+    herren: { enabled: true, start: 1, end: 1, label: 'Herren' },
+    shuffle: false,
+  });
+  assert.equal(built.ok, true);
+  if (!built.ok) return;
+
+  const csv = buildOrgaCsv(built);
+  assert.equal(csv.startsWith('\uFEFFSeite;Variante;Losnummer;Code;URL\r\n'), true);
+  const lines = csv.slice(1).trim().split('\r\n');
+  assert.equal(lines.length, 4); // header + 3 tickets
+  assert.ok(lines[1].startsWith('1;Damen;1;'));
+  assert.ok(lines[3].startsWith('1;Herren;1;'));
 });

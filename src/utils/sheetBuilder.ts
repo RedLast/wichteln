@@ -20,6 +20,7 @@ export interface GeneratorConfig {
   shuffle: boolean;
   showRef: boolean;
   splitGender: boolean;
+  includeGiftTags: boolean;
 }
 
 export interface GeneratedTicket {
@@ -33,9 +34,17 @@ export interface GeneratedTicket {
   grid: QrGrid;
 }
 
+export interface GiftTagItem {
+  id: string;
+  group: TicketGroup;
+  label: string;
+  num: number;
+}
+
 export interface SheetBuildSuccess {
   ok: true;
   pages: GeneratedTicket[][];
+  giftTagPages: GiftTagItem[][];
   totalCount: number;
   damenCount: number;
   herrenCount: number;
@@ -75,6 +84,7 @@ export const DEFAULT_GENERATOR_CONFIG: GeneratorConfig = {
   shuffle: true,
   showRef: false,
   splitGender: false,
+  includeGiftTags: false,
 };
 
 export function shuffleItems<T>(arr: T[], rng: () => number = Math.random): T[] {
@@ -232,9 +242,42 @@ export function buildSheets(
       pages = chunkItems(encoded, perPage);
     }
 
+    let giftTagPages: GiftTagItem[][] = [];
+    if (config.includeGiftTags) {
+      const damenTags: GiftTagItem[] = [];
+      if (config.damen.enabled) {
+        for (let i = config.damen.start; i <= config.damen.end; i++) {
+          damenTags.push({
+            id: `tag-damen-${i}`,
+            group: 'damen',
+            label: damenLabel,
+            num: i,
+          });
+        }
+      }
+      const herrenTags: GiftTagItem[] = [];
+      if (config.herren.enabled) {
+        for (let j = config.herren.start; j <= config.herren.end; j++) {
+          herrenTags.push({
+            id: `tag-herren-${j}`,
+            group: 'herren',
+            label: herrenLabel,
+            num: j,
+          });
+        }
+      }
+      if (config.splitGender) {
+        if (damenTags.length > 0) giftTagPages.push(...chunkItems(damenTags, perPage));
+        if (herrenTags.length > 0) giftTagPages.push(...chunkItems(herrenTags, perPage));
+      } else {
+        giftTagPages = chunkItems([...damenTags, ...herrenTags], perPage);
+      }
+    }
+
     return {
       ok: true,
       pages,
+      giftTagPages,
       totalCount: encoded.length,
       damenCount: damenEncoded.length,
       herrenCount: herrenEncoded.length,

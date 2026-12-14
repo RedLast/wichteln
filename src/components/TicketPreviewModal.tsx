@@ -63,22 +63,37 @@ export function TicketPreviewModal({
         }
       }}
       aria-labelledby="qr-dialog-title"
-      className="cd-dialog m-auto bg-[var(--surface)] text-[var(--text)] border border-[var(--card-line)] rounded-[8px] p-6 max-w-[540px] w-[calc(100%-32px)]"
+      className="cd-dialog m-auto bg-[var(--surface)] text-[var(--text)] border border-[var(--card-line)] rounded-[8px] p-0 overflow-hidden max-w-[540px] w-[calc(100%-32px)]"
     >
       {ticket && (
         <div>
-          <div className="text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--accent-text)] mb-1">
-            Los-Vorschau · Code {ticket.token}
-          </div>
-          <h2 id="qr-dialog-title" className="text-[20px] font-normal text-[var(--text)] mb-4">
-            Los Nr. {ticket.num} ({ticket.label})
-          </h2>
+          <div
+            className={`h-[3px] w-full ${
+              ticket.group === 'herren'
+                ? 'bg-[#1C3F5E] dark:bg-[#7EB6D9]'
+                : 'bg-[#8E245C] dark:bg-[#E08CB5]'
+            }`}
+            aria-hidden="true"
+          />
+          <div className="p-6">
+            <div
+              className={`text-[11px] font-bold tracking-[0.12em] uppercase mb-1 ${
+                ticket.group === 'herren'
+                  ? 'text-[#1C3F5E] dark:text-[#7EB6D9]'
+                  : 'text-[#8E245C] dark:text-[#E08CB5]'
+              }`}
+            >
+              Los-Vorschau · Code {ticket.token}
+            </div>
+            <h2 id="qr-dialog-title" className="text-[20px] font-normal text-[var(--text)] mb-4">
+              Los Nr. {ticket.num} ({ticket.label})
+            </h2>
 
-          <div className="w-[184px] h-[184px] mx-auto mb-4 bg-white border border-[var(--card-line)] rounded-[4px] p-2">
-            <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code für Los Nr. ${ticket.num} (${ticket.label})`} />
-          </div>
+            <div className="w-[184px] h-[184px] mx-auto mb-4 bg-white border border-[var(--card-line)] rounded-[4px] p-2">
+              <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code für Los Nr. ${ticket.num} (${ticket.label})`} />
+            </div>
 
-          <div className="flex items-center gap-2 bg-[var(--zone-bg)] rounded-[4px] px-3 py-2 mb-5">
+          <div className="flex items-center gap-2 bg-[var(--input-bg)] border border-[var(--hairline)] rounded-[4px] px-3 py-2 mb-5">
             <pre className="font-code text-[12px] text-[var(--text)] break-all whitespace-pre-wrap flex-1">
               {ticket.url}
             </pre>
@@ -124,6 +139,7 @@ export function TicketPreviewModal({
             >
               Schließen
             </button>
+          </div>
           </div>
         </div>
       )}

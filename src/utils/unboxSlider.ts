@@ -1,0 +1,72 @@
+export type UnboxStage = 0 | 1 | 2 | 3;
+
+export interface UnboxMotionState {
+  progress: number;
+  stage: UnboxStage;
+  label: string;
+  hint: string;
+  /** Peak horizontal/rotational shake factor (0..1) */
+  shakeIntensity: number;
+  /** Vertical lid peek in SVG units (0..-16) */
+  lidPeekY: number;
+  /** Lid tilt in degrees (0..-7.5) */
+  lidTiltDeg: number;
+  /** Opacity of the burst stars peeking out near the finish line (0..0.85) */
+  starPeekOpacity: number;
+  /** Whether the slider has reached the unlock finish line */
+  isFinishReached: boolean;
+}
+
+export const UNBOX_FINISH_THRESHOLD = 0.92;
+
+export function clampProgress(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(1, value));
+}
+
+export function getUnboxStage(progress: number): UnboxStage {
+  const p = clampProgress(progress);
+  if (p < 0.08) return 0;
+  if (p < 0.42) return 1;
+  if (p < 0.78) return 2;
+  return 3;
+}
+
+export function computeUnboxMotion(progress: number): UnboxMotionState {
+  const p = clampProgress(progress);
+  const stage = getUnboxStage(p);
+
+  // Non-linear ramp so early movement feels gentle and near-finish feels intensely excited
+  const activeP = p <= 0.05 ? 0 : (p - 0.05) / 0.95;
+  const shakeIntensity = Math.pow(activeP, 1.55);
+
+  const lidPeekY = activeP === 0 ? 0 : -(activeP * 15.5);
+  const lidTiltDeg = activeP === 0 ? 0 : -(activeP * 7.2);
+  const starPeekOpacity = p < 0.52 ? 0 : Math.min(0.85, ((p - 0.52) / 0.42) * 0.85);
+
+  let label = 'Schieben zum Öffnen';
+  let hint = 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.';
+
+  if (stage === 1) {
+    label = 'Weiter ziehen …';
+    hint = 'Das Geschenk bewegt sich bereits …';
+  } else if (stage === 2) {
+    label = 'Es wackelt stärker …';
+    hint = 'Gleich springt der Deckel auf …';
+  } else if (stage === 3) {
+    label = 'Fast am Ziel';
+    hint = 'Noch ein kleines Stück bis zur Losnummer …';
+  }
+
+  return {
+    progress: p,
+    stage,
+    label,
+    hint,
+    shakeIntensity,
+    lidPeekY,
+    lidTiltDeg,
+    starPeekOpacity,
+    isFinishReached: p >= UNBOX_FINISH_THRESHOLD,
+  };
+}
