@@ -247,19 +247,26 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
   assert.equal(mDone.isFinishReached, true);
 });
 
-test('standaloneExport embeds Schaeffler logo, dark default, drag-to-unbox slider, and valid scripts', () => {
+test('standaloneExport embeds Schaeffler logo, dark default, variant-colored slider, and valid scripts', () => {
   const html = buildStandaloneIndexHtml();
   assert.ok(html.includes('data:image/png;base64,'));
-  assert.ok(html.includes('Copyright Schaeffler Technologies AG &amp; Co. KG, 2026'));
   assert.ok(html.includes('function decodeTicket'));
   assert.ok(html.includes('saved ? saved === "dark" : true'));
-  assert.ok(html.includes('[90, 95, 100, 105, 115, 125, 140, 160, 185, 215, 250]'));
+  assert.ok(html.includes('[85, 90, 95, 105, 115, 130, 150, 175, 210, 260]'));
   assert.ok(html.includes('id="unboxTrack"'));
+  assert.ok(html.includes('--slider-fill: #A83B70'));
+  assert.ok(html.includes('--slider-fill: #2A648C'));
   assert.ok(html.includes('function tickShake'));
+  assert.ok(html.includes('gift-rays'));
+  assert.ok(html.includes('gift-tag-swing'));
+  assert.ok(html.includes('number-tick'));
   assert.ok(html.includes('zone-corner-tl'));
+  assert.equal(html.includes('roll-progress'), false);
   assert.equal(html.includes('unbox-tick'), false);
   assert.equal(html.includes('unbox-bars'), false);
   assert.equal(html.includes('filter: blur('), false);
+  assert.equal(html.includes('Copyright Schaeffler Technologies'), false);
+  assert.equal(html.includes('Suche das Geschenk mit der Nummer'), false);
 
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length >= 2, 'Expected inline theme + reveal script blocks');

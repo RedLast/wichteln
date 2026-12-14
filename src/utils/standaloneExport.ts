@@ -92,6 +92,10 @@ export function buildStandaloneIndexHtml(): string {
       --ill-fill: #E6F2EC;
       --ill-star: #66A089;
       --ill-detail: var(--gold);
+      --slider-fill: var(--forest-100);
+      --slider-thumb: var(--green);
+      --slider-thumb-border: rgba(255, 255, 255, 0.35);
+      --slider-fg: #FFFFFF;
     }
     [data-variant="damen"] {
       --zone-bg: var(--berry-20);
@@ -104,6 +108,10 @@ export function buildStandaloneIndexHtml(): string {
       --ill-fill: var(--berry-20);
       --ill-star: var(--berry-60);
       --ill-detail: var(--gold);
+      --slider-fill: #8E245C;
+      --slider-thumb: #AB3372;
+      --slider-thumb-border: rgba(255, 255, 255, 0.42);
+      --slider-fg: #FFFFFF;
     }
     [data-variant="herren"] {
       --zone-bg: var(--pigeon-20);
@@ -116,6 +124,10 @@ export function buildStandaloneIndexHtml(): string {
       --ill-fill: var(--pigeon-20);
       --ill-star: var(--pigeon-60);
       --ill-detail: var(--chili-100);
+      --slider-fill: #1C3F5E;
+      --slider-thumb: #2C5C85;
+      --slider-thumb-border: rgba(255, 255, 255, 0.42);
+      --slider-fg: #FFFFFF;
     }
     [data-theme="dark"] {
       --page-bg: #0E1311;
@@ -137,6 +149,10 @@ export function buildStandaloneIndexHtml(): string {
       --ill-fill: #1A3127;
       --ill-star: #6DA88E;
       --ill-detail: var(--gold);
+      --slider-fill: #1E6B4C;
+      --slider-thumb: #2A8A62;
+      --slider-thumb-border: #82D9B3;
+      --slider-fg: #FFFFFF;
     }
     [data-theme="dark"][data-variant="damen"] {
       --zone-bg: #261820;
@@ -149,6 +165,10 @@ export function buildStandaloneIndexHtml(): string {
       --ill-fill: #341F2B;
       --ill-star: #B8799A;
       --ill-detail: var(--gold);
+      --slider-fill: #A83B70;
+      --slider-thumb: #C9528C;
+      --slider-thumb-border: #F0B6D2;
+      --slider-fg: #FFFFFF;
     }
     [data-theme="dark"][data-variant="herren"] {
       --zone-bg: #15222E;
@@ -161,6 +181,10 @@ export function buildStandaloneIndexHtml(): string {
       --ill-fill: #1C2E3E;
       --ill-star: #7FA5BE;
       --ill-detail: var(--chili-50);
+      --slider-fill: #2A648C;
+      --slider-thumb: #3D80AE;
+      --slider-thumb-border: #A8D4EE;
+      --slider-fg: #FFFFFF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { min-height: 100dvh; font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page-bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -177,7 +201,7 @@ export function buildStandaloneIndexHtml(): string {
     .app-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); }
     .app-name { font-size: 15px; font-weight: 400; color: var(--text); }
     .theme-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text); border: 1px solid var(--card-line); border-radius: 4px; cursor: pointer; flex-shrink: 0; }
-    .theme-btn:focus-visible, .btn:focus-visible, .gift-btn:focus-visible, .unbox-track:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .theme-btn:focus-visible, .btn:focus-visible, .gift-btn:focus-visible, .unbox-track:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
     .icon-sun { display: none; }
     [data-theme="dark"] .icon-moon { display: none; }
     [data-theme="dark"] .icon-sun { display: block; }
@@ -188,7 +212,7 @@ export function buildStandaloneIndexHtml(): string {
     .pattern-row.offset-3 { transform: translateX(3%); }
     .pattern-highlight { color: var(--band-highlight); -webkit-text-stroke: 0; }
     .marker-container { max-width: 640px; margin: 0 auto; padding: 0 20px; position: relative; height: 0; }
-    .cd-marker { position: absolute; left: 20px; top: -7px; width: 126px; height: 14px; background: var(--green); }
+    .cd-marker { position: absolute; left: 20px; top: -7px; width: 126px; height: 14px; background: var(--slider-fill); }
     .main { flex: 1; width: 100%; max-width: 500px; margin: 0 auto; padding: 32px 20px 44px; }
     .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
     .eyebrow strong { color: var(--accent-text); font-weight: 700; margin-right: 6px; }
@@ -203,69 +227,75 @@ export function buildStandaloneIndexHtml(): string {
     .christmas-svg { width: 100%; height: auto; display: block; overflow: visible; }
     .scene-gift, .deco-tree { transform-box: fill-box; transform-origin: center bottom; }
     .deco-ornament, .scene-flake-left, .scene-flake-right, .scene-stars-top { transform-box: fill-box; transform-origin: center center; }
+    .scene-bauble-left, .scene-bauble-right { transform-box: fill-box; transform-origin: center top; }
+    .gift-tag-swing { transform-box: fill-box; transform-origin: left top; }
+    .gift-rays { opacity: 0; transform-box: fill-box; transform-origin: center bottom; }
     .gift-lid { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
     @media (hover: hover) { .gift-btn:hover:not(:disabled) .gift-lid { transform: translateY(-4px) rotate(-1.5deg); } }
     .is-shaking .gift-lid { transition: none; }
     .gift-ribbon-v { transform-box: fill-box; transform-origin: center center; }
     .burst-stars { opacity: 0; transform-box: fill-box; transform-origin: center center; }
-    .is-opening .gift-lid { animation: lidSpring 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .is-opening .scene-gift { animation: giftLaunch 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .is-opening .gift-lid { animation: lidSpring 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .is-opening .gift-ribbon-v { animation: ribbonRelease 0.36s ease-out forwards; }
-    .is-opening .burst-stars { animation: starBurst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes lidSpring { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 35% { transform: translateY(-20px) rotate(-5deg); opacity: 1; } 100% { transform: translateY(-42px) rotate(-11deg); opacity: 0; } }
-    @keyframes ribbonRelease { 0% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1.35); opacity: 0; } }
-    @keyframes starBurst { 0% { opacity: 0; transform: scale(0.45); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.42) translateY(-12px); } }
+    .is-opening .gift-rays { animation: rayBurst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .is-opening .burst-stars { animation: starBurst 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .is-opening .scene-deco-left, .is-opening .scene-deco-right { animation: decoBounce 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes giftLaunch { 0% { transform: scale(1.06, 0.91); } 26% { transform: translateY(-7px) scale(0.96, 1.05); } 60% { transform: translateY(0) scale(1.02, 0.98); } 100% { transform: translateY(0) scale(1, 1); } }
+    @keyframes lidSpring { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 30% { transform: translateY(-28px) rotate(-8deg); opacity: 1; } 100% { transform: translateY(-56px) rotate(-18deg); opacity: 0; } }
+    @keyframes ribbonRelease { 0% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1.42); opacity: 0; } }
+    @keyframes rayBurst { 0% { opacity: 0.4; transform: scale(0.65); } 35% { opacity: 1; transform: scale(1.18); } 100% { opacity: 0; transform: scale(1.38) translateY(-10px); } }
+    @keyframes starBurst { 0% { opacity: 0; transform: scale(0.45); } 28% { opacity: 1; } 100% { opacity: 0; transform: scale(1.48) translateY(-18px); } }
+    @keyframes decoBounce { 0% { transform: translateY(0); } 40% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
     .unbox-track { position: relative; height: 54px; border-radius: 6px; background: var(--zone-bg); border: 1px solid var(--zone-border); overflow: hidden; touch-action: none; user-select: none; cursor: pointer; transition: border-color 0.18s ease; }
     .unbox-track[data-stage="3"] { border-color: var(--gold); }
-    .unbox-fill { position: absolute; top: 0; left: 0; bottom: 0; background: var(--green); pointer-events: none; width: 0; }
-    .unbox-thumb { position: absolute; top: 3px; left: 3px; width: 46px; height: 46px; border-radius: 4px; background: var(--green); border: 1.5px solid rgba(255, 255, 255, 0.28); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: grab; z-index: 3; }
+    .unbox-fill { position: absolute; top: 0; left: 0; bottom: 0; background: var(--slider-fill); pointer-events: none; width: 0; }
+    .unbox-thumb { position: absolute; top: 3px; left: 3px; width: 46px; height: 46px; border-radius: 4px; background: var(--slider-thumb); border: 1.5px solid var(--slider-thumb-border); color: var(--slider-fg); display: flex; align-items: center; justify-content: center; cursor: grab; z-index: 3; }
     .unbox-thumb:active { cursor: grabbing; }
     .unbox-track[data-stage="3"] .unbox-thumb { border-color: var(--gold); }
     .unbox-fill.is-spring, .unbox-thumb.is-spring, .unbox-label-invert.is-spring { transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     .unbox-label-base, .unbox-label-invert { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 56px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; pointer-events: none; white-space: nowrap; }
     .unbox-label-base { color: var(--accent-text); z-index: 1; }
-    .unbox-label-invert { color: #FFFFFF; z-index: 2; clip-path: inset(0 100% 0 0); }
+    .unbox-label-invert { color: var(--slider-fg); z-index: 2; clip-path: inset(0 100% 0 0); }
     .unbox-finish { position: absolute; top: 8px; bottom: 8px; right: 14px; display: flex; align-items: center; gap: 5px; pointer-events: none; z-index: 1; }
     .unbox-finish-bar { width: 2px; height: 100%; background: var(--gold); opacity: 0.72; }
     .revealed { display: none; text-align: center; position: relative; }
-    .revealed.visible { display: block; animation: focusIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .revealed.visible { display: block; animation: focusIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes focusIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .ornament-divider { width: 220px; height: 24px; margin: 0 auto 16px; display: block; }
     .draw-line { stroke-dasharray: 90; stroke-dashoffset: 90; }
     .revealed.visible .draw-line { animation: strokeDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards; }
     @keyframes strokeDraw { to { stroke-dashoffset: 0; } }
     .number-zone { position: relative; background: var(--zone-bg); border: 1px solid var(--zone-border); border-radius: 8px; padding: 24px 16px 26px; margin-bottom: 20px; overflow: hidden; }
-    .zone-corner { position: absolute; width: 9px; height: 9px; opacity: 0.65; pointer-events: none; }
+    .zone-corner { position: absolute; width: 10px; height: 10px; opacity: 0.65; pointer-events: none; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease; }
     .zone-corner-tl { top: 8px; left: 8px; border-top: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
     .zone-corner-tr { top: 8px; right: 8px; border-top: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
     .zone-corner-bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
     .zone-corner-br { bottom: 8px; right: 8px; border-bottom: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
-    .roll-progress { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold); transform-origin: left center; transform: scaleX(0); }
-    .roll-progress.is-active { display: block; animation: rollSweep 1.58s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
-    @keyframes rollSweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .number-zone.spark-go .zone-corner { opacity: 1; animation: cornerLock 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
+    @keyframes cornerLock { 0% { transform: scale(1); } 45% { transform: scale(1.32); } 100% { transform: scale(1); } }
     .number-caption { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 10px; }
+    .number-slot { overflow: hidden; padding: 4px 0; }
     .big-number { font-size: clamp(84px, 24vw, 120px); font-weight: 900; line-height: 1; color: var(--accent-text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: inline-block; }
     .big-number.is-rolling { color: var(--text); }
-    .big-number.pop-land { animation: springPop 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
-    @keyframes springPop { 0% { transform: scale(0.84); opacity: 0.7; } 65% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .big-number.number-tick { animation: numberTick 0.085s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes numberTick { 0% { transform: translateY(11px) scale(0.95); opacity: 0.82; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    .big-number.pop-land { animation: springPop 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
+    @keyframes springPop { 0% { transform: scale(0.78); opacity: 0.75; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
     .zone-sparks { position: absolute; inset: 0; pointer-events: none; }
-    .spark { position: absolute; width: 10px; height: 10px; opacity: 0; }
+    .spark { position: absolute; width: 11px; height: 11px; opacity: 0; }
     .number-zone.spark-go .spark { animation: sparkPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards; }
     @keyframes sparkPop { 0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); } 35% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1) rotate(45deg); } 100% { opacity: 0; transform: translate(calc(var(--tx) * 1.45), calc(var(--ty) * 1.45)) scale(0.6) rotate(90deg); } }
     .gift-meta { margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--text); }
-    .result-text { font-size: 15px; color: var(--text); margin-bottom: 4px; }
-    .result-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
-    .rule { border: none; border-top: 1px solid var(--hairline); margin: 20px 0; }
     .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 20px; font-family: inherit; font-size: 15px; font-weight: 700; border-radius: 4px; cursor: pointer; }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--card-line); font-weight: 400; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--card-line); font-weight: 400; transition: border-color 0.16s ease; }
+    .btn-secondary:hover { border-color: var(--accent-text); }
     .msg-head { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--error-text); margin-bottom: 8px; }
     .msg-body { font-size: 15px; color: var(--text); }
-    .footer { border-top: 1px solid var(--hairline); padding: 16px 20px 24px; font-size: 12px; color: var(--text-muted); }
-    .footer-inner { max-width: 640px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
-    .copyright { color: var(--carbon-80); font-size: 11px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) {
       .gift-btn, .gift-lid { transition: none !important; }
-      .is-opening .gift-lid, .is-opening .gift-ribbon-v, .is-opening .burst-stars, .revealed.visible, .revealed.visible .draw-line, .roll-progress.is-active, .big-number.pop-land, .number-zone.spark-go .spark { animation: none !important; }
+      .is-opening .scene-gift, .is-opening .gift-lid, .is-opening .gift-ribbon-v, .is-opening .gift-rays, .is-opening .burst-stars, .is-opening .scene-deco-left, .is-opening .scene-deco-right, .revealed.visible, .revealed.visible .draw-line, .big-number.number-tick, .big-number.pop-land, .number-zone.spark-go .spark, .number-zone.spark-go .zone-corner { animation: none !important; }
       .draw-line { stroke-dashoffset: 0 !important; }
     }
   </style>
@@ -300,12 +330,6 @@ export function buildStandaloneIndexHtml(): string {
     <div id="liveRegion" class="sr-only" aria-live="polite"></div>
     <section class="card" id="ticketCard"></section>
   </main>
-  <footer class="footer">
-    <div class="footer-inner">
-      <span>Weihnachtsfeier · Wichteln</span>
-      <span class="copyright">Copyright Schaeffler Technologies AG &amp; Co. KG, 2026 – All rights reserved.</span>
-    </div>
-  </footer>
   <script>
     document.getElementById("themeToggle").addEventListener("click", function () {
       var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -327,15 +351,41 @@ export function buildStandaloneIndexHtml(): string {
     }
     var ticket = decodeTicket(new URLSearchParams(window.location.search).get("l"));
     var card = document.getElementById("ticketCard"), lead = document.getElementById("leadText"), live = document.getElementById("liveRegion");
-    var giftBox = '<g class="burst-stars"><path d="M160 40v12M154 46h12" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/><path d="M122 52v10M117 57h10M198 52v10M193 57h10" stroke="var(--ill-primary)" stroke-width="1.6" stroke-linecap="round"/><circle cx="137" cy="44" r="3" fill="var(--gold)"/><circle cx="183" cy="44" r="3" fill="var(--ill-accent)"/></g><g class="scene-gift"><rect x="122" y="96" width="76" height="58" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2"/><rect class="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ill-accent)"/><rect x="122" y="119" width="76" height="12" fill="var(--ill-accent)"/><rect x="122" y="96" width="76" height="58" rx="3" stroke="var(--ill-primary)" stroke-width="2"/><g class="gift-lid"><rect x="116" y="80" width="88" height="16" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2"/><rect x="153" y="80" width="14" height="16" fill="var(--ill-accent)"/><rect x="116" y="80" width="88" height="16" rx="3" stroke="var(--ill-primary)" stroke-width="2"/><path d="M160 79 C148 58, 126 62, 134 75 C138 79, 151 79, 160 79 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round"/><path d="M160 79 C172 58, 194 62, 186 75 C182 79, 169 79, 160 79 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="160" cy="78" r="4.2" fill="var(--gold)"/></g></g>';
-    var snow = '<g class="scene-flake-left"><path d="M104.5 28.5L123.5 39.5 M108.1 30.6L104.5 31.6 M108.1 30.6L107.1 27.0 M119.9 37.4L123.5 36.4 M119.9 37.4L120.9 41.0 M114.0 23.0L114.0 45.0 M114.0 27.2L111.4 24.5 M114.0 27.2L116.6 24.5 M114.0 40.8L116.6 43.5 M114.0 40.8L111.4 43.5 M123.5 28.5L104.5 39.5 M119.9 30.6L120.9 27.0 M119.9 30.6L123.5 31.6 M108.1 37.4L107.1 41.0 M108.1 37.4L104.5 36.4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round"/></g><g class="scene-flake-right"><path d="M198.7 31.5L221.3 44.5 M203.0 34.0L198.8 35.1 M203.0 34.0L201.9 29.7 M217.0 42.0L221.2 40.9 M217.0 42.0L218.1 46.3 M210.0 25.0L210.0 51.0 M210.0 29.9L206.9 26.8 M210.0 29.9L213.1 26.8 M210.0 46.1L213.1 49.2 M210.0 46.1L206.9 49.2 M221.3 31.5L198.7 44.5 M217.0 34.0L218.1 29.7 M217.0 34.0L221.2 35.1 M203.0 42.0L201.9 46.3 M203.0 42.0L198.8 40.9" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round"/></g><g class="scene-stars-top"><path d="M160 18v12M154 24h12M32 42v10M27 47h10M288 44v10M283 49h10" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round"/></g><line x1="20" y1="154" x2="300" y2="154" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round"/>';
-    var herrenSceneSvg = '<svg class="christmas-svg" viewBox="0 0 320 174" fill="none" role="img" aria-label="Weihnachtsgrafik mit Wintertannen, Schneekristallen und Wichtelgeschenk">' + snow + '<g class="scene-deco-left deco-tree"><polygon points="68,54 86,84 68,84" fill="var(--ill-fill)"/><polygon points="68,72 94,110 68,110" fill="var(--ill-fill)"/><polygon points="68,94 102,138 68,138" fill="var(--ill-fill)"/><polygon points="68,54 50,84 86,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="56,84 42,110 94,110 80,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="49,110 34,138 102,138 87,110" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><rect x="63" y="138" width="10" height="16" stroke="var(--ill-primary)" stroke-width="1.8"/><path d="M68 37v10M63 42h10M64.5 38.5l7 7M71.5 38.5l-7 7" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/><circle cx="58" cy="101" r="3" fill="var(--ill-detail)"/><circle cx="79" cy="125" r="3" fill="var(--gold)"/><circle cx="53" cy="127" r="2.6" fill="var(--ill-accent)"/></g><g class="scene-deco-right deco-tree"><polygon points="256,72 271,98 256,98" fill="var(--ill-fill)"/><polygon points="256,88 278,120 256,120" fill="var(--ill-fill)"/><polygon points="256,108 284,140 256,140" fill="var(--ill-fill)"/><polygon points="256,72 241,98 271,98" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="246,98 234,120 278,120 266,98" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="240,120 228,140 284,140 272,120" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><rect x="252" y="140" width="8" height="14" stroke="var(--ill-primary)" stroke-width="1.8"/><circle cx="248" cy="129" r="2.8" fill="var(--gold)"/><circle cx="265" cy="111" r="2.6" fill="var(--ill-accent)"/></g>' + giftBox + '</svg>';
-    var damenSceneSvg = '<svg class="christmas-svg" viewBox="0 0 320 174" fill="none" role="img" aria-label="Weihnachtsgrafik mit Weihnachtssternen, Schneekristallen und Wichtelgeschenk">' + snow + '<g class="scene-deco-left deco-ornament"><circle cx="64" cy="108" r="28" stroke="var(--ill-star)" stroke-width="1.6" stroke-dasharray="4 3.5"/><polygon points="64,84 70,101 88,108 70,115 64,132 58,115 40,108 58,101" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><path d="M49 93l30 30M79 93l-30 30" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round"/><circle cx="64" cy="108" r="4" fill="var(--gold)"/><circle cx="64" cy="77" r="2.6" fill="var(--gold)"/><circle cx="64" cy="139" r="2.6" fill="var(--gold)"/><circle cx="33" cy="108" r="2.4" fill="var(--ill-accent)"/><circle cx="95" cy="108" r="2.4" fill="var(--ill-accent)"/></g><g class="scene-deco-right deco-ornament"><circle cx="256" cy="114" r="22" stroke="var(--ill-star)" stroke-width="1.6" stroke-dasharray="3.5 3"/><polygon points="256,95 261,108 275,114 261,120 256,133 251,120 237,114 251,108" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="256" cy="114" r="3.4" fill="var(--gold)"/><circle cx="256" cy="89" r="2.2" fill="var(--ill-accent)"/><circle cx="256" cy="139" r="2.2" fill="var(--ill-accent)"/></g>' + giftBox + '</svg>';
+    var giftBox = '<g class="gift-rays"><line x1="160" y1="82" x2="160" y2="42" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/><line x1="148" y1="84" x2="128" y2="50" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/><line x1="172" y1="84" x2="192" y2="50" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/><line x1="138" y1="88" x2="112" y2="68" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linecap="round"/><line x1="182" y1="88" x2="208" y2="68" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linecap="round"/></g>' +
+      '<g class="burst-stars"><polygon points="160,34 162.8,41.2 170,44 162.8,46.8 160,54 157.2,46.8 150,44 157.2,41.2" fill="var(--gold)"/><polygon points="122,48 124,53 129,55 124,57 122,62 120,57 115,55 120,53" fill="var(--ill-primary)"/><polygon points="198,48 200,53 205,55 200,57 198,62 196,57 191,55 196,53" fill="var(--ill-primary)"/><rect x="135" y="42" width="5.5" height="5.5" fill="var(--gold)" transform="rotate(45 137.75 44.75)"/><rect x="180" y="42" width="5.5" height="5.5" fill="var(--ill-accent)" transform="rotate(45 182.75 44.75)"/><circle cx="108" cy="68" r="2.6" fill="var(--gold)"/><circle cx="212" cy="68" r="2.6" fill="var(--ill-accent)"/></g>' +
+      '<g class="scene-gift"><rect x="120" y="96" width="80" height="58" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2"/><rect x="160" y="97" width="39" height="56" rx="2" fill="var(--ill-fill)"/><line x1="132" y1="98" x2="132" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="143" y1="98" x2="143" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="177" y1="98" x2="177" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="188" y1="98" x2="188" y2="152" stroke="var(--hairline)" stroke-width="1"/><rect class="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ill-accent)"/><rect x="120" y="119" width="80" height="12" fill="var(--ill-accent)"/><line x1="160" y1="97" x2="160" y2="153" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/><rect x="120" y="96" width="80" height="58" rx="3" stroke="var(--ill-primary)" stroke-width="2"/>' +
+      '<g class="gift-lid"><rect x="114" y="79" width="92" height="17" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2"/><rect x="160" y="80" width="45" height="15" rx="2" fill="var(--ill-fill)"/><rect x="153" y="79" width="14" height="17" fill="var(--ill-accent)"/><rect x="114" y="79" width="92" height="17" rx="3" stroke="var(--ill-primary)" stroke-width="2"/><path d="M156 79 L142 93 L147 93 L158 81 Z" fill="var(--ill-accent)"/><path d="M164 79 L178 93 L173 93 L162 81 Z" fill="var(--ill-accent)"/><path d="M160 78 C146 53, 121 58, 130 73 C135 79, 150 78, 160 78 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round"/><path d="M160 78 C174 53, 199 58, 190 73 C185 79, 170 78, 160 78 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round"/><path d="M158 77 C149 64, 136 66, 141 74 C144 77, 152 77, 158 77 Z" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.25"/><path d="M162 77 C171 64, 184 66, 179 74 C176 77, 168 77, 162 77 Z" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.25"/><g class="gift-tag-swing"><line x1="164" y1="78" x2="181" y2="91" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/><polygon points="180,89 194,95 190,111 174,104 176,92" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="180.5" cy="93.5" r="1.3" fill="var(--gold)"/><polygon points="184,99 185.2,101.6 187.8,102.5 185.2,103.5 184,106 182.8,103.5 180.2,102.5 182.8,101.6" fill="var(--ill-primary)"/></g><rect x="155.5" y="73.5" width="9" height="9" rx="2" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.4"/></g></g>';
+    function buildBackdrop(isHerren) {
+      var bL = isHerren ? '<polygon points="34,34 40,42 34,51 28,42" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="34" cy="42" r="2" fill="var(--gold)"/>' : '<rect x="31.5" y="32" width="5" height="3" rx="1" fill="var(--gold)"/><circle cx="34" cy="43" r="8" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5"/><path d="M27 43 L34 39 L41 43 L34 47 Z" stroke="var(--gold)" stroke-width="1.1" fill="none"/>';
+      var bR = isHerren ? '<polygon points="286,38 291,45 286,53 281,45" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="286" cy="45" r="1.8" fill="var(--ill-detail)"/>' : '<rect x="283.5" y="36" width="5" height="3" rx="1" fill="var(--gold)"/><circle cx="286" cy="46" r="7" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5"/><circle cx="286" cy="46" r="2.2" fill="var(--gold)"/>';
+      return '<path d="M44 154 A116 116 0 0 1 276 154" stroke="var(--hairline)" stroke-width="1" stroke-dasharray="3 4"/><line x1="16" y1="154" x2="304" y2="154" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round"/><path d="M28 154 Q44 148 60 154" fill="var(--ill-fill)" stroke="var(--hairline)" stroke-width="1.1"/><path d="M256 154 Q274 147 292 154" fill="var(--ill-fill)" stroke="var(--hairline)" stroke-width="1.1"/>' +
+        '<g class="scene-bauble-left"><line x1="34" y1="8" x2="34" y2="34" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/>' + bL + '</g>' +
+        '<g class="scene-bauble-right"><line x1="286" y1="8" x2="286" y2="38" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/>' + bR + '</g>' +
+        '<g class="scene-flake-left"><path d="M104.5 28.5L123.5 39.5 M108.1 30.6L104.5 31.6 M108.1 30.6L107.1 27.0 M119.9 37.4L123.5 36.4 M119.9 37.4L120.9 41.0 M114.0 23.0L114.0 45.0 M114.0 27.2L111.4 24.5 M114.0 27.2L116.6 24.5 M114.0 40.8L116.6 43.5 M114.0 40.8L111.4 43.5 M123.5 28.5L104.5 39.5 M119.9 30.6L120.9 27.0 M119.9 30.6L123.5 31.6 M108.1 37.4L107.1 41.0 M108.1 37.4L104.5 36.4" stroke="var(--ill-star)" stroke-width="1.45" stroke-linecap="round"/><circle cx="114" cy="34" r="1.6" fill="var(--gold)"/></g>' +
+        '<g class="scene-flake-right"><path d="M198.7 31.5L221.3 44.5 M203.0 34.0L198.8 35.1 M203.0 34.0L201.9 29.7 M217.0 42.0L221.2 40.9 M217.0 42.0L218.1 46.3 M210.0 25.0L210.0 51.0 M210.0 29.9L206.9 26.8 M210.0 29.9L213.1 26.8 M210.0 46.1L213.1 49.2 M210.0 46.1L206.9 49.2 M221.3 31.5L198.7 44.5 M217.0 34.0L218.1 29.7 M217.0 34.0L221.2 35.1 M203.0 42.0L201.9 46.3 M203.0 42.0L198.8 40.9" stroke="var(--ill-star)" stroke-width="1.45" stroke-linecap="round"/><circle cx="210" cy="38" r="1.8" fill="var(--gold)"/></g>' +
+        '<g class="scene-stars-top"><polygon points="160,12 162.2,18.2 168.5,20.5 162.2,22.8 160,29 157.8,22.8 151.5,20.5 157.8,18.2" fill="var(--gold)"/><polygon points="78,24 79.4,28 83.5,29.5 79.4,31 78,35 76.6,31 72.5,29.5 76.6,28" fill="var(--ill-star)"/><polygon points="244,20 245.4,24 249.5,25.5 245.4,27 244,31 242.6,27 238.5,25.5 242.6,24" fill="var(--gold)"/><circle cx="137" cy="24" r="1.5" fill="var(--ill-star)"/><circle cx="184" cy="26" r="1.5" fill="var(--gold)"/></g>';
+    }
+    var herrenSceneSvg = '<svg class="christmas-svg" viewBox="0 0 320 176" fill="none" role="img" aria-label="Weihnachtsgrafik mit Wintertannen, Schneekristallen und Wichtelgeschenk">' + buildBackdrop(true) +
+      '<g class="scene-deco-left deco-tree"><polygon points="68,54 87,84 68,84" fill="var(--ill-fill)"/><polygon points="68,72 96,110 68,110" fill="var(--ill-fill)"/><polygon points="68,94 104,138 68,138" fill="var(--ill-fill)"/><polygon points="68,54 49,84 87,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="55,84 40,110 96,110 81,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="48,110 32,138 104,138 88,110" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><path d="M52 94 Q68 102 84 94" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M43 122 Q68 132 93 122" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" fill="none"/><rect x="63" y="138" width="10" height="16" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8"/><polygon points="68,36 70.5,42.5 77,45 70.5,47.5 68,54 65.5,47.5 59,45 65.5,42.5" fill="var(--gold)"/><circle cx="57" cy="102" r="3.1" fill="var(--ill-detail)"/><circle cx="79" cy="126" r="3.1" fill="var(--gold)"/><circle cx="51" cy="128" r="2.7" fill="var(--ill-accent)"/><circle cx="74" cy="77" r="2.2" fill="var(--gold)"/></g>' +
+      '<g class="scene-deco-right deco-tree"><polygon points="254,70 270,96 254,96" fill="var(--ill-fill)"/><polygon points="254,86 277,118 254,118" fill="var(--ill-fill)"/><polygon points="254,106 283,140 254,140" fill="var(--ill-fill)"/><polygon points="254,70 238,96 270,96" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="244,96 231,118 277,118 264,96" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="238,118 225,140 283,140 270,118" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><path d="M241 106 Q254 113 267 106" stroke="var(--gold)" stroke-width="1.1" stroke-linecap="round" fill="none"/><rect x="250" y="140" width="8" height="14" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8"/><polygon points="254,58 255.8,62.5 260,64 255.8,65.5 254,70 252.2,65.5 248,64 252.2,62.5" fill="var(--gold)"/><circle cx="246" cy="129" r="2.9" fill="var(--gold)"/><circle cx="264" cy="111" r="2.7" fill="var(--ill-accent)"/><circle cx="261" cy="131" r="2.4" fill="var(--ill-detail)"/></g>' + giftBox + '</svg>';
+    var damenSceneSvg = '<svg class="christmas-svg" viewBox="0 0 320 176" fill="none" role="img" aria-label="Weihnachtsgrafik mit Weihnachtssternen, Schneekristallen und Wichtelgeschenk">' + buildBackdrop(false) +
+      '<g class="scene-deco-left deco-ornament"><circle cx="64" cy="108" r="30" stroke="var(--ill-star)" stroke-width="1.4" stroke-dasharray="3.5 3.5"/><circle cx="64" cy="108" r="22" stroke="var(--hairline)" stroke-width="1"/><polygon points="46,90 61,102 82,90 70,105 82,126 67,114 46,126 58,111" fill="var(--ill-fill)" stroke="var(--ill-star)" stroke-width="1.35" stroke-linejoin="round"/><polygon points="64,81 70.5,101.5 91,108 70.5,114.5 64,135 57.5,114.5 37,108 57.5,101.5" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="64" cy="108" r="5" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.6"/><circle cx="64" cy="108" r="2.2" fill="var(--gold)"/><circle cx="64" cy="75" r="2.6" fill="var(--gold)"/><circle cx="64" cy="141" r="2.6" fill="var(--gold)"/><circle cx="31" cy="108" r="2.4" fill="var(--ill-accent)"/><circle cx="97" cy="108" r="2.4" fill="var(--ill-accent)"/></g>' +
+      '<g class="scene-deco-right deco-ornament"><circle cx="256" cy="114" r="23" stroke="var(--ill-star)" stroke-width="1.4" stroke-dasharray="3 3"/><polygon points="243,101 254,109 269,101 261,112 269,127 258,119 243,127 251,116" fill="var(--ill-fill)" stroke="var(--ill-star)" stroke-width="1.2" stroke-linejoin="round"/><polygon points="256,93 261.2,108.8 277,114 261.2,119.2 256,135 250.8,119.2 235,114 250.8,108.8" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="256" cy="114" r="3.6" fill="var(--gold)"/><circle cx="256" cy="88" r="2.2" fill="var(--ill-accent)"/><circle cx="256" cy="140" r="2.2" fill="var(--ill-accent)"/><circle cx="230" cy="114" r="2" fill="var(--gold)"/><circle cx="282" cy="114" r="2" fill="var(--gold)"/></g>' + giftBox + '</svg>';
     function buildDividerSvg(isHerren) {
       var c = isHerren ? '<path d="M5.1 8.0L18.9 16.0 M7.7 9.5L5.1 10.2 M7.7 9.5L7.0 6.9 M16.3 14.5L18.9 13.8 M16.3 14.5L17.0 17.1 M12.0 4.0L12.0 20.0 M12.0 7.0L10.1 5.1 M12.0 7.0L13.9 5.1 M12.0 17.0L13.9 18.9 M12.0 17.0L10.1 18.9 M18.9 8.0L5.1 16.0 M16.3 9.5L17.0 6.9 M16.3 9.5L18.9 10.2 M7.7 14.5L7.0 17.1 M7.7 14.5L5.1 13.8" stroke="var(--ill-primary)" stroke-width="1.5" stroke-linecap="round"/>' : '<polygon points="12,3 14.2,9.8 21,12 14.2,14.2 12,21 9.8,14.2 3,12 9.8,9.8" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="var(--gold)"/>';
       return '<svg class="ornament-divider" viewBox="0 0 220 24" fill="none" aria-hidden="true"><line class="draw-line" x1="86" y1="12" x2="10" y2="12" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round"/><line class="draw-line" x1="134" y1="12" x2="210" y2="12" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round"/><path class="draw-line" d="M74 12l-7-5M74 12l-7 5M60 12l-6-4M60 12l-6 4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round"/><path class="draw-line" d="M146 12l7-5M146 12l7 5M160 12l6-4M160 12l6 4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round"/><g transform="translate(98 0)">' + c + '</g><circle cx="88" cy="12" r="2.4" fill="var(--gold)"/><circle cx="132" cy="12" r="2.4" fill="var(--gold)"/></svg>';
     }
-    var sparksHtml = '<div class="zone-sparks" aria-hidden="true"><svg class="spark" style="left:18%;top:26%;--tx:-18px;--ty:-14px;--d:0.05s" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="spark" style="right:18%;top:24%;--tx:18px;--ty:-14px;--d:0.1s" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="spark" style="left:14%;bottom:26%;--tx:-16px;--ty:12px;--d:0.15s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.2" fill="var(--gold)"/></svg><svg class="spark" style="right:14%;bottom:26%;--tx:16px;--ty:12px;--d:0.18s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.2" fill="var(--ill-accent)"/></svg><svg class="spark" style="left:32%;top:16%;--tx:-10px;--ty:-16px;--d:0.12s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--ill-star)" transform="rotate(45 6 6)"/></svg><svg class="spark" style="right:32%;top:16%;--tx:10px;--ty:-16px;--d:0.08s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--gold)" transform="rotate(45 6 6)"/></svg></div>';
+    var sparksHtml = '<div class="zone-sparks" aria-hidden="true">' +
+      '<svg class="spark" style="left:16%;top:22%;--tx:-22px;--ty:-18px;--d:0.03s" viewBox="0 0 14 14"><polygon points="7,1 8.8,5.2 13,7 8.8,8.8 7,13 5.2,8.8 1,7 5.2,5.2" fill="var(--gold)"/></svg>' +
+      '<svg class="spark" style="right:16%;top:20%;--tx:22px;--ty:-18px;--d:0.07s" viewBox="0 0 14 14"><polygon points="7,1 8.8,5.2 13,7 8.8,8.8 7,13 5.2,8.8 1,7 5.2,5.2" fill="var(--ill-primary)"/></svg>' +
+      '<svg class="spark" style="left:12%;bottom:24%;--tx:-20px;--ty:16px;--d:0.12s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.4" fill="var(--gold)"/></svg>' +
+      '<svg class="spark" style="right:12%;bottom:24%;--tx:20px;--ty:16px;--d:0.15s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.4" fill="var(--ill-accent)"/></svg>' +
+      '<svg class="spark" style="left:30%;top:14%;--tx:-14px;--ty:-20px;--d:0.09s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--ill-star)" transform="rotate(45 6 6)"/></svg>' +
+      '<svg class="spark" style="right:30%;top:14%;--tx:14px;--ty:-20px;--d:0.05s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--gold)" transform="rotate(45 6 6)"/></svg>' +
+      '<svg class="spark" style="left:22%;top:52%;--tx:-26px;--ty:-4px;--d:0.11s" viewBox="0 0 12 12"><rect x="2" y="4.5" width="8" height="3" rx="1" fill="var(--ill-accent)" transform="rotate(-24 6 6)"/></svg>' +
+      '<svg class="spark" style="right:22%;top:52%;--tx:26px;--ty:-4px;--d:0.13s" viewBox="0 0 12 12"><rect x="2" y="4.5" width="8" height="3" rx="1" fill="var(--gold)" transform="rotate(24 6 6)"/></svg>' +
+      '<svg class="spark" style="left:42%;bottom:16%;--tx:-10px;--ty:18px;--d:0.16s" viewBox="0 0 12 12"><polygon points="6,1 7.4,4.6 11,6 7.4,7.4 6,11 4.6,7.4 1,6 4.6,4.6" fill="var(--ill-star)"/></svg>' +
+      '<svg class="spark" style="right:42%;bottom:16%;--tx:10px;--ty:18px;--d:0.14s" viewBox="0 0 12 12"><polygon points="6,1 7.4,4.6 11,6 7.4,7.4 6,11 4.6,7.4 1,6 4.6,4.6" fill="var(--gold)"/></svg></div>';
     if (!ticket) {
       lead.textContent = "Für diese Seite wurde kein gültiger Loscode übergeben.";
       card.innerHTML = '<div class="card-accent-bar" aria-hidden="true"></div><div class="card-body"><div class="msg-head">Hinweis</div><p class="msg-body">Scanne dein Wichtel-Los mit der Smartphone-Kamera, um deine Losnummer zu öffnen.</p></div>';
@@ -356,10 +406,10 @@ export function buildStandaloneIndexHtml(): string {
         '</div></div>' +
         '<div id="revealedView" class="revealed">' + buildDividerSvg(isHerren) +
         '<div class="number-zone" id="numberZone"><span class="zone-corner zone-corner-tl" aria-hidden="true"></span><span class="zone-corner zone-corner-tr" aria-hidden="true"></span><span class="zone-corner zone-corner-bl" aria-hidden="true"></span><span class="zone-corner zone-corner-br" aria-hidden="true"></span>' + sparksHtml +
-        '<div class="number-caption">Deine Losnummer · ' + ticket.label + '</div><div class="big-number" id="bigNumber">' + ticket.num + '</div><div class="gift-meta" id="giftMeta">Geschenk Nr. ' + ticket.num + ' · ' + ticket.label + '</div><div class="roll-progress" id="rollProgress" aria-hidden="true"></div></div>' +
-        '<div id="resultDetails" style="transition: opacity 0.2s ease;"><p class="result-text">Frohe Weihnachten und viel Freude beim Wichteln.</p><p class="result-sub">Suche das Geschenk mit der Nummer ' + ticket.num + ' auf dem ' + ticket.label + '-Tisch.</p><hr class="rule" /><button id="hideBtn" class="btn btn-secondary" type="button">Los wieder verdecken</button></div></div></div>';
+        '<div class="number-caption">Deine Losnummer · ' + ticket.label + '</div><div class="number-slot"><div class="big-number" id="bigNumber">' + ticket.num + '</div></div><div class="gift-meta" id="giftMeta">Geschenk Nr. ' + ticket.num + ' · ' + ticket.label + '</div></div>' +
+        '<div id="resultDetails" style="transition: opacity 0.2s ease;"><button id="hideBtn" class="btn btn-secondary" type="button">Los wieder verdecken</button></div></div></div>';
 
-      var closedView = document.getElementById("closedView"), revealedView = document.getElementById("revealedView"), sceneWrap = document.getElementById("sceneWrap"), bigNumber = document.getElementById("bigNumber"), numberZone = document.getElementById("numberZone"), giftMeta = document.getElementById("giftMeta"), resultDetails = document.getElementById("resultDetails"), rollProgress = document.getElementById("rollProgress");
+      var closedView = document.getElementById("closedView"), revealedView = document.getElementById("revealedView"), sceneWrap = document.getElementById("sceneWrap"), bigNumber = document.getElementById("bigNumber"), numberZone = document.getElementById("numberZone"), giftMeta = document.getElementById("giftMeta"), resultDetails = document.getElementById("resultDetails");
       var track = document.getElementById("unboxTrack"), fill = document.getElementById("unboxFill"), thumb = document.getElementById("unboxThumb"), labelBase = document.getElementById("labelBase"), labelInvert = document.getElementById("labelInvert");
       var opening = false, openTimer = null, rollTimer = null, nudgeTimer = null, dragging = false, activePointerId = null, progress = 0, lastStage = 0, rafId = 0, phaseAngle = 0, lastTime = 0;
       var THUMB = 46, INSET = 3, FINISH = 0.92;
@@ -367,7 +417,7 @@ export function buildStandaloneIndexHtml(): string {
 
       function getStage(p) { return p < 0.08 ? 0 : (p < 0.42 ? 1 : (p < 0.78 ? 2 : 3)); }
       function resetTransforms() {
-        [".scene-gift",".gift-lid",".burst-stars",".scene-deco-left",".scene-deco-right",".scene-flake-left",".scene-flake-right",".scene-stars-top"].forEach(function (sel) {
+        [".scene-gift",".gift-lid",".gift-tag-swing",".gift-rays",".burst-stars",".scene-deco-left",".scene-deco-right",".scene-bauble-left",".scene-bauble-right",".scene-flake-left",".scene-flake-right",".scene-stars-top"].forEach(function (sel) {
           var el = sceneWrap.querySelector(sel); if (el) { el.style.transform = ""; el.style.opacity = ""; }
         });
       }
@@ -383,17 +433,22 @@ export function buildStandaloneIndexHtml(): string {
         var amp = Math.pow(activeP, 1.55);
         var lidPeekY = -(activeP * 15.5), lidTilt = -(activeP * 7.2);
         var starOp = progress < 0.52 ? 0 : Math.min(0.85, ((progress - 0.52) / 0.42) * 0.85);
-        phaseAngle += dt * (16 + progress * 38);
+        var rayP = progress < 0.24 ? 0 : Math.min(1, (progress - 0.24) / 0.66);
+        phaseAngle += dt * (16 + progress * 40);
         var s1 = Math.sin(phaseAngle), c1 = Math.cos(phaseAngle * 1.19), s2 = Math.sin(phaseAngle * 0.87 + 1.3), s3 = Math.sin(phaseAngle * 1.31 + 2.4);
-        var g = sceneWrap.querySelector(".scene-gift"), lid = sceneWrap.querySelector(".gift-lid"), bs = sceneWrap.querySelector(".burst-stars"), dl = sceneWrap.querySelector(".scene-deco-left"), dr = sceneWrap.querySelector(".scene-deco-right"), fl = sceneWrap.querySelector(".scene-flake-left"), fr = sceneWrap.querySelector(".scene-flake-right"), st = sceneWrap.querySelector(".scene-stars-top");
-        if (g) g.style.transform = "translate(" + (s1 * 5.2 * amp).toFixed(2) + "px," + (-Math.abs(c1) * 2.6 * amp).toFixed(2) + "px) rotate(" + (c1 * 4.6 * amp).toFixed(2) + "deg)";
-        if (lid) lid.style.transform = "translateY(" + (lidPeekY - Math.abs(s3) * 3.2 * amp).toFixed(2) + "px) rotate(" + (lidTilt + s3 * 4.2 * amp).toFixed(2) + "deg)";
-        if (bs) { bs.style.opacity = starOp.toFixed(3); bs.style.transform = "translateY(" + (-starOp * 8).toFixed(2) + "px) scale(" + (0.7 + starOp * 0.38).toFixed(3) + ")"; }
-        if (dl) dl.style.transform = "translate(" + (s2 * 2.4 * amp).toFixed(2) + "px," + (-Math.abs(s2) * 1.4 * amp).toFixed(2) + "px) rotate(" + (s2 * 5.4 * amp).toFixed(2) + "deg)";
-        if (dr) dr.style.transform = "translate(" + (-s2 * 2.5 * amp).toFixed(2) + "px," + (-Math.abs(s3) * 1.5 * amp).toFixed(2) + "px) rotate(" + (-s3 * 5.8 * amp).toFixed(2) + "deg)";
-        if (fl) fl.style.transform = "translate(" + (c1 * 2.8 * amp).toFixed(2) + "px," + (s2 * 2.2 * amp).toFixed(2) + "px) rotate(" + (s1 * 12 * amp).toFixed(2) + "deg)";
-        if (fr) fr.style.transform = "translate(" + (-s3 * 3.0 * amp).toFixed(2) + "px," + (c1 * 2.4 * amp).toFixed(2) + "px) rotate(" + (-c1 * 13 * amp).toFixed(2) + "deg)";
-        if (st) st.style.transform = "translate(" + (Math.cos(phaseAngle * 1.12) * 1.8 * amp).toFixed(2) + "px," + (Math.sin(phaseAngle * 1.45) * 2.4 * amp).toFixed(2) + "px)";
+        var g = sceneWrap.querySelector(".scene-gift"), lid = sceneWrap.querySelector(".gift-lid"), tg = sceneWrap.querySelector(".gift-tag-swing"), ry = sceneWrap.querySelector(".gift-rays"), bs = sceneWrap.querySelector(".burst-stars"), dl = sceneWrap.querySelector(".scene-deco-left"), dr = sceneWrap.querySelector(".scene-deco-right"), bl = sceneWrap.querySelector(".scene-bauble-left"), br = sceneWrap.querySelector(".scene-bauble-right"), fl = sceneWrap.querySelector(".scene-flake-left"), fr = sceneWrap.querySelector(".scene-flake-right"), st = sceneWrap.querySelector(".scene-stars-top");
+        if (g) { var sq = 0.055 * amp + Math.max(0, -s1) * 0.024 * amp; g.style.transform = "translate(" + (s1 * 5.2 * amp).toFixed(2) + "px," + (-Math.abs(c1) * 2.6 * amp).toFixed(2) + "px) rotate(" + (c1 * 4.6 * amp).toFixed(2) + "deg) scale(" + (1 + sq).toFixed(3) + "," + (1 - sq * 0.9).toFixed(3) + ")"; }
+        if (lid) lid.style.transform = "translateY(" + (lidPeekY - Math.abs(s3) * 3.6 * amp).toFixed(2) + "px) rotate(" + (lidTilt + s3 * 4.8 * amp).toFixed(2) + "deg)";
+        if (tg) tg.style.transform = "rotate(" + (s3 * 22 * amp + progress * 6).toFixed(2) + "deg)";
+        if (ry) { ry.style.opacity = (rayP * 0.92).toFixed(3); ry.style.transform = "scale(" + (0.35 + rayP * 0.75 + Math.abs(s1) * 0.06 * amp).toFixed(3) + ")"; }
+        if (bs) { bs.style.opacity = starOp.toFixed(3); bs.style.transform = "translateY(" + (-starOp * 10).toFixed(2) + "px) scale(" + (0.72 + starOp * 0.4).toFixed(3) + ")"; }
+        if (dl) dl.style.transform = "translate(" + (s2 * 2.5 * amp).toFixed(2) + "px," + (-Math.abs(s2) * 1.5 * amp).toFixed(2) + "px) rotate(" + (s2 * 5.6 * amp).toFixed(2) + "deg)";
+        if (dr) dr.style.transform = "translate(" + (-s2 * 2.6 * amp).toFixed(2) + "px," + (-Math.abs(s3) * 1.6 * amp).toFixed(2) + "px) rotate(" + (-s3 * 6.0 * amp).toFixed(2) + "deg)";
+        if (bl) bl.style.transform = "rotate(" + (s2 * 14 * amp).toFixed(2) + "deg)";
+        if (br) br.style.transform = "rotate(" + (-s3 * 16 * amp).toFixed(2) + "deg)";
+        if (fl) fl.style.transform = "translate(" + (c1 * 2.8 * amp).toFixed(2) + "px," + (s2 * 2.2 * amp).toFixed(2) + "px) rotate(" + (s1 * 14 * amp).toFixed(2) + "deg)";
+        if (fr) fr.style.transform = "translate(" + (-s3 * 3.0 * amp).toFixed(2) + "px," + (c1 * 2.4 * amp).toFixed(2) + "px) rotate(" + (-c1 * 15 * amp).toFixed(2) + "deg)";
+        if (st) st.style.transform = "translate(" + (Math.cos(phaseAngle * 1.12) * 1.8 * amp).toFixed(2) + "px," + (Math.sin(phaseAngle * 1.45) * 2.4 * amp).toFixed(2) + "px) scale(" + (1 + amp * 0.14).toFixed(3) + ")";
         rafId = requestAnimationFrame(tickShake);
       }
       function renderSlider(p, isSpring) {
@@ -420,6 +475,12 @@ export function buildStandaloneIndexHtml(): string {
           stopShake();
         }
       }
+      function playTick(val) {
+        bigNumber.classList.remove("number-tick");
+        bigNumber.textContent = val;
+        void bigNumber.offsetWidth;
+        bigNumber.classList.add("number-tick");
+      }
       function openTicket() {
         if (opening) return;
         opening = true;
@@ -429,28 +490,26 @@ export function buildStandaloneIndexHtml(): string {
         renderSlider(1, true);
         vibrate([22, 35, 22]);
         if (reducedMotion) {
-          closedView.style.display = "none"; revealedView.classList.add("visible"); bigNumber.textContent = ticket.num; giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; lead.textContent = "Dein Geschenk für die Weihnachtsfeier steht fest."; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + "."; return;
+          closedView.style.display = "none"; revealedView.classList.add("visible"); bigNumber.textContent = ticket.num; giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; lead.textContent = "Frohe Weihnachten – dein Geschenk steht fest."; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + "."; return;
         }
         sceneWrap.classList.add("is-opening");
         openTimer = setTimeout(function () {
-          var delays = [90, 95, 100, 105, 115, 125, 140, 160, 185, 215, 250], maxRoll = Math.max(25, ticket.num + 12), stepIdx = 0;
+          var delays = [85, 90, 95, 105, 115, 130, 150, 175, 210, 260], maxRoll = Math.max(25, ticket.num + 12), stepIdx = 0;
           function pickFake(step) { var fake = ((ticket.num + step * 7) % maxRoll) + 1; if (fake === ticket.num) fake = (fake % maxRoll) + 1; return fake; }
           closedView.style.display = "none"; revealedView.classList.add("visible"); lead.textContent = "Deine Losnummer wird aufgedeckt …"; giftMeta.textContent = "Losnummer wird gezogen · " + ticket.label; resultDetails.style.opacity = "0"; resultDetails.style.pointerEvents = "none";
-          bigNumber.classList.remove("pop-land"); bigNumber.classList.add("is-rolling"); bigNumber.textContent = pickFake(1);
-          rollProgress.classList.remove("is-active"); void rollProgress.offsetWidth; rollProgress.classList.add("is-active");
+          bigNumber.classList.remove("pop-land"); bigNumber.classList.add("is-rolling"); playTick(pickFake(1));
           function nextStep() {
             stepIdx++;
             if (stepIdx < delays.length) {
-              bigNumber.textContent = pickFake(stepIdx + 1);
+              playTick(pickFake(stepIdx + 1));
               rollTimer = setTimeout(nextStep, delays[stepIdx]);
             } else {
-              rollProgress.classList.remove("is-active");
-              bigNumber.classList.remove("is-rolling"); bigNumber.textContent = ticket.num; void bigNumber.offsetWidth; bigNumber.classList.add("pop-land"); numberZone.classList.add("spark-go"); giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; lead.textContent = "Dein Geschenk für die Weihnachtsfeier steht fest."; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
+              bigNumber.classList.remove("is-rolling", "number-tick"); bigNumber.textContent = ticket.num; void bigNumber.offsetWidth; bigNumber.classList.add("pop-land"); numberZone.classList.add("spark-go"); giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; lead.textContent = "Frohe Weihnachten – dein Geschenk steht fest."; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
               vibrate(45);
             }
           }
           rollTimer = setTimeout(nextStep, delays[0]);
-        }, 480);
+        }, 540);
       }
       function closeTicket() {
         if (openTimer) clearTimeout(openTimer);
@@ -458,7 +517,7 @@ export function buildStandaloneIndexHtml(): string {
         if (nudgeTimer) clearTimeout(nudgeTimer);
         opening = false; dragging = false; activePointerId = null; lastStage = 0;
         stopShake();
-        sceneWrap.classList.remove("is-opening"); revealedView.classList.remove("visible"); numberZone.classList.remove("spark-go"); rollProgress.classList.remove("is-active"); bigNumber.classList.remove("pop-land", "is-rolling"); closedView.style.display = "block";
+        sceneWrap.classList.remove("is-opening"); revealedView.classList.remove("visible"); numberZone.classList.remove("spark-go"); bigNumber.classList.remove("pop-land", "is-rolling", "number-tick"); closedView.style.display = "block";
         renderSlider(0, true);
         live.textContent = "Los wieder verdeckt.";
       }

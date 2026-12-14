@@ -35,9 +35,13 @@ function resetSceneTransforms(root: HTMLElement | null) {
   const selectors = [
     '.scene-gift',
     '.gift-lid',
+    '.gift-tag-swing',
+    '.gift-rays',
     '.burst-stars',
     '.scene-deco-left',
     '.scene-deco-right',
+    '.scene-bauble-left',
+    '.scene-bauble-right',
     '.scene-flake-left',
     '.scene-flake-right',
     '.scene-stars-top',
@@ -62,6 +66,7 @@ export function TicketRevealView({
 
   const [phase, setPhase] = useState<RevealPhase>('closed');
   const [displayNum, setDisplayNum] = useState<number>(ticket?.num ?? 1);
+  const [rollStep, setRollStep] = useState(0);
   const [liveMessage, setLiveMessage] = useState('');
   const [dragProgress, setDragProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -137,7 +142,7 @@ export function TicketRevealView({
 
     setPhase('opening');
     openTimerRef.current = window.setTimeout(() => {
-      const delays = [90, 95, 100, 105, 115, 125, 140, 160, 185, 215, 250];
+      const delays = [85, 90, 95, 105, 115, 130, 150, 175, 210, 260];
       const maxRoll = Math.max(25, ticket.num + 12);
       let stepIdx = 0;
 
@@ -148,12 +153,14 @@ export function TicketRevealView({
       };
 
       setDisplayNum(pickFake(1));
+      setRollStep(1);
       setPhase('rolling');
 
       const nextStep = () => {
         stepIdx += 1;
         if (stepIdx < delays.length) {
           setDisplayNum(pickFake(stepIdx + 1));
+          setRollStep(stepIdx + 1);
           rollTimerRef.current = window.setTimeout(nextStep, delays[stepIdx]);
         } else {
           setDisplayNum(ticket.num);
@@ -164,7 +171,7 @@ export function TicketRevealView({
       };
 
       rollTimerRef.current = window.setTimeout(nextStep, delays[0]);
-    }, 480);
+    }, 540);
   }, [phase, ticket]);
 
   const handleClose = () => {
@@ -195,9 +202,13 @@ export function TicketRevealView({
 
     const giftEl = root.querySelector<SVGElement>('.scene-gift');
     const lidEl = root.querySelector<SVGElement>('.gift-lid');
+    const tagEl = root.querySelector<SVGElement>('.gift-tag-swing');
+    const raysEl = root.querySelector<SVGElement>('.gift-rays');
     const starsBurstEl = root.querySelector<SVGElement>('.burst-stars');
     const decoLeftEl = root.querySelector<SVGElement>('.scene-deco-left');
     const decoRightEl = root.querySelector<SVGElement>('.scene-deco-right');
+    const baubleLeftEl = root.querySelector<SVGElement>('.scene-bauble-left');
+    const baubleRightEl = root.querySelector<SVGElement>('.scene-bauble-right');
     const flakeLeftEl = root.querySelector<SVGElement>('.scene-flake-left');
     const flakeRightEl = root.querySelector<SVGElement>('.scene-flake-right');
     const skyStarsEl = root.querySelector<SVGElement>('.scene-stars-top');
@@ -212,8 +223,8 @@ export function TicketRevealView({
 
       const m = computeUnboxMotion(dragProgressRef.current);
       const amp = m.shakeIntensity;
-      // Angular speed ramps smoothly from calm tremor (~16 rad/s) to excited rattle (~54 rad/s)
-      const omega = 16 + m.progress * 38;
+      // Angular speed ramps smoothly from calm tremor (~16 rad/s) to excited rattle (~56 rad/s)
+      const omega = 16 + m.progress * 40;
       phaseAngle += dt * omega;
 
       const s1 = Math.sin(phaseAngle);
@@ -225,44 +236,66 @@ export function TicketRevealView({
         const gx = s1 * (5.2 * amp);
         const gy = -Math.abs(c1) * (2.6 * amp);
         const gr = c1 * (4.6 * amp);
-        giftEl.style.transform = `translate(${gx.toFixed(2)}px, ${gy.toFixed(2)}px) rotate(${gr.toFixed(2)}deg)`;
+        const squash = 0.055 * amp + Math.max(0, -s1) * 0.024 * amp;
+        const sx = 1 + squash;
+        const sy = 1 - squash * 0.9;
+        giftEl.style.transform = `translate(${gx.toFixed(2)}px, ${gy.toFixed(2)}px) rotate(${gr.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
       }
       if (lidEl) {
-        const ly = m.lidPeekY - Math.abs(s3) * (3.2 * amp);
-        const lr = m.lidTiltDeg + s3 * (4.2 * amp);
+        const ly = m.lidPeekY - Math.abs(s3) * (3.6 * amp);
+        const lr = m.lidTiltDeg + s3 * (4.8 * amp);
         lidEl.style.transform = `translateY(${ly.toFixed(2)}px) rotate(${lr.toFixed(2)}deg)`;
       }
+      if (tagEl) {
+        const tr = s3 * (22 * amp) + m.progress * 6;
+        tagEl.style.transform = `rotate(${tr.toFixed(2)}deg)`;
+      }
+      if (raysEl) {
+        const rayP = m.progress < 0.24 ? 0 : Math.min(1, (m.progress - 0.24) / 0.66);
+        const rayScale = 0.35 + rayP * 0.75 + Math.abs(s1) * 0.06 * amp;
+        raysEl.style.opacity = (rayP * 0.92).toFixed(3);
+        raysEl.style.transform = `scale(${rayScale.toFixed(3)})`;
+      }
       if (starsBurstEl) {
-        const sc = 0.7 + m.starPeekOpacity * 0.38;
+        const sc = 0.72 + m.starPeekOpacity * 0.4;
         starsBurstEl.style.opacity = m.starPeekOpacity.toFixed(3);
-        starsBurstEl.style.transform = `translateY(${(-m.starPeekOpacity * 8).toFixed(2)}px) scale(${sc.toFixed(3)})`;
+        starsBurstEl.style.transform = `translateY(${(-m.starPeekOpacity * 10).toFixed(2)}px) scale(${sc.toFixed(3)})`;
       }
       if (decoLeftEl) {
-        const lx = s2 * (2.4 * amp);
-        const lr = s2 * (5.4 * amp);
-        decoLeftEl.style.transform = `translate(${lx.toFixed(2)}px, ${(-Math.abs(s2) * 1.4 * amp).toFixed(2)}px) rotate(${lr.toFixed(2)}deg)`;
+        const lx = s2 * (2.5 * amp);
+        const lr = s2 * (5.6 * amp);
+        decoLeftEl.style.transform = `translate(${lx.toFixed(2)}px, ${(-Math.abs(s2) * 1.5 * amp).toFixed(2)}px) rotate(${lr.toFixed(2)}deg)`;
       }
       if (decoRightEl) {
-        const rx = -s2 * (2.5 * amp);
-        const rr = -s3 * (5.8 * amp);
-        decoRightEl.style.transform = `translate(${rx.toFixed(2)}px, ${(-Math.abs(s3) * 1.5 * amp).toFixed(2)}px) rotate(${rr.toFixed(2)}deg)`;
+        const rx = -s2 * (2.6 * amp);
+        const rr = -s3 * (6.0 * amp);
+        decoRightEl.style.transform = `translate(${rx.toFixed(2)}px, ${(-Math.abs(s3) * 1.6 * amp).toFixed(2)}px) rotate(${rr.toFixed(2)}deg)`;
+      }
+      if (baubleLeftEl) {
+        const blr = s2 * (14 * amp);
+        baubleLeftEl.style.transform = `rotate(${blr.toFixed(2)}deg)`;
+      }
+      if (baubleRightEl) {
+        const brr = -s3 * (16 * amp);
+        baubleRightEl.style.transform = `rotate(${brr.toFixed(2)}deg)`;
       }
       if (flakeLeftEl) {
         const flx = c1 * (2.8 * amp);
         const fly = s2 * (2.2 * amp);
-        const flr = s1 * (12 * amp);
+        const flr = s1 * (14 * amp);
         flakeLeftEl.style.transform = `translate(${flx.toFixed(2)}px, ${fly.toFixed(2)}px) rotate(${flr.toFixed(2)}deg)`;
       }
       if (flakeRightEl) {
         const frx = -s3 * (3.0 * amp);
         const fry = c1 * (2.4 * amp);
-        const frr = -c1 * (13 * amp);
+        const frr = -c1 * (15 * amp);
         flakeRightEl.style.transform = `translate(${frx.toFixed(2)}px, ${fry.toFixed(2)}px) rotate(${frr.toFixed(2)}deg)`;
       }
       if (skyStarsEl) {
         const sy = Math.sin(phaseAngle * 1.45) * (2.4 * amp);
         const sx = Math.cos(phaseAngle * 1.12) * (1.8 * amp);
-        skyStarsEl.style.transform = `translate(${sx.toFixed(2)}px, ${sy.toFixed(2)}px)`;
+        const ssc = 1 + amp * 0.14;
+        skyStarsEl.style.transform = `translate(${sx.toFixed(2)}px, ${sy.toFixed(2)}px) scale(${ssc.toFixed(3)})`;
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -392,7 +425,7 @@ export function TicketRevealView({
           </div>
         </div>
         <div className="max-w-[640px] mx-auto px-5 relative h-0">
-          <div className="absolute left-5 -top-[7px] w-[126px] h-[14px] bg-[var(--green)]" />
+          <div className="absolute left-5 -top-[7px] w-[126px] h-[14px] bg-[var(--slider-fill)]" />
         </div>
       </div>
 
@@ -465,7 +498,7 @@ export function TicketRevealView({
             : phase === 'rolling'
               ? 'Deine Losnummer wird aufgedeckt …'
               : phase === 'revealed'
-                ? 'Dein Geschenk für die Weihnachtsfeier steht fest.'
+                ? 'Frohe Weihnachten – dein Geschenk steht fest.'
                 : motion.hint}
         </p>
 
@@ -599,24 +632,24 @@ export function TicketRevealView({
                   <div className="text-[12px] font-bold tracking-[0.13em] uppercase text-[var(--accent-text)] mb-2.5">
                     Deine Losnummer · {ticket.label}
                   </div>
-                  <div
-                    data-testid="big-ticket-number"
-                    className={`text-[clamp(84px,24vw,120px)] font-black leading-none tracking-[-0.02em] inline-block tabular-nums ${
-                      phase === 'rolling'
-                        ? 'text-[var(--text)]'
-                        : 'text-[var(--accent-text)] pop-land'
-                    }`}
-                  >
-                    {displayNum}
+                  <div className="overflow-hidden py-1">
+                    <div
+                      key={phase === 'rolling' ? `roll-${rollStep}` : 'final'}
+                      data-testid="big-ticket-number"
+                      className={`text-[clamp(84px,24vw,120px)] font-black leading-none tracking-[-0.02em] inline-block tabular-nums ${
+                        phase === 'rolling'
+                          ? 'text-[var(--text)] number-tick'
+                          : 'text-[var(--accent-text)] pop-land'
+                      }`}
+                    >
+                      {displayNum}
+                    </div>
                   </div>
                   <div className="mt-3.5 text-[13px] font-bold text-[var(--text)] min-h-[20px]">
                     {phase === 'revealed'
                       ? `Geschenk Nr. ${ticket.num} · ${ticket.label}`
                       : `Losnummer wird gezogen · ${ticket.label}`}
                   </div>
-
-                  {/* 1.45s Champagne Gold Suspense Sweep Bar during rolling */}
-                  {phase === 'rolling' && <div className="roll-progress" aria-hidden="true" />}
                 </div>
 
                 <div
@@ -624,19 +657,10 @@ export function TicketRevealView({
                     phase === 'revealed' ? 'opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                 >
-                  <p className="text-[15px] text-[var(--text)] mb-1">
-                    Frohe Weihnachten und viel Freude beim Wichteln.
-                  </p>
-                  <p className="text-[14px] text-[var(--text-muted)] mb-5">
-                    Suche das Geschenk mit der Nummer {ticket.num} auf dem {ticket.label}-Tisch.
-                  </p>
-
-                  <hr className="border-0 border-t border-[var(--hairline)] my-5" />
-
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="inline-flex items-center justify-center w-full min-h-[44px] px-5 py-2.5 text-[15px] font-normal rounded-[4px] bg-[var(--surface)] text-[var(--text)] border border-[var(--card-line)] cursor-pointer hover:border-[var(--green)] transition-colors"
+                    className="inline-flex items-center justify-center w-full min-h-[44px] px-5 py-2.5 text-[15px] font-normal rounded-[4px] bg-[var(--surface)] text-[var(--text)] border border-[var(--card-line)] cursor-pointer hover:border-[var(--accent-text)] transition-colors"
                   >
                     Los wieder verdecken
                   </button>
@@ -646,16 +670,6 @@ export function TicketRevealView({
           </div>
         </section>
       </main>
-
-      {/* Footer with official Schaeffler Copyright */}
-      <footer className="border-t border-[var(--hairline)] px-5 pt-4 pb-6 text-[12px] text-[var(--text-muted)]">
-        <div className="max-w-[640px] mx-auto flex flex-wrap justify-between items-baseline gap-x-4 gap-y-2">
-          <span>Weihnachtsfeier · Wichteln</span>
-          <span className="text-[var(--carbon-80)] text-[11px]">
-            Copyright Schaeffler Technologies AG &amp; Co. KG, 2026 – All rights reserved.
-          </span>
-        </div>
-      </footer>
     </div>
   );
 }
