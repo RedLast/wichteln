@@ -1,0 +1,622 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/* ============================================================
+   Schaeffler CD 2.0 Tokens – Variante Damen (Standard) & Herren
+   ============================================================ */
+:root {
+  --green: #00893D;
+  --forest-100: #00603B;
+  --forest-60: #66A089;
+  --jade-100: #32AD99;
+  --jade-60: #84CEC2;
+  --jade-20: #D6EFEB;
+
+  --navy-100: #1C3F5E;
+  --pigeon-60: #8AAEC6;
+  --pigeon-20: #DDE8F0;
+
+  --chili-100: #CB1F27;
+  --chili-50: #E58F93;
+  --berry-100: #9E2A6B;
+  --berry-50: #D485B0;
+
+  --ink: #2C2C2C;
+  --ink-muted: #646464;
+  --carbon-80: #838383;
+  --carbon-60: #A2A2A2;
+  --carbon-40: #C1C1C1;
+  --carbon-20: #E0E0E0;
+
+  /* Light Damen (Jade / Forest + Berry-Akzent) */
+  --page-bg: #FFFFFF;
+  --workspace-bg: #F3F5F4;
+  --surface: #FFFFFF;
+  --topbar-bg: #FFFFFF;
+  --zone-bg: var(--jade-20);
+  --band-bg: var(--jade-20);
+  --band-stroke: var(--jade-60);
+  --band-highlight: var(--forest-100);
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --accent-text: var(--forest-100);
+  --hairline: var(--carbon-20);
+  --card-line: var(--carbon-40);
+  --input-border: var(--carbon-80);
+  --error-text: var(--chili-100);
+
+  --ill-line: var(--ink-muted);
+  --ill-primary: var(--forest-100);
+  --ill-accent: var(--green);
+  --ill-fill: var(--jade-20);
+  --ill-star: var(--forest-60);
+  --ill-detail: var(--berry-100);
+}
+
+/* Light Herren (2. CD-Farbfamilie: Pigeon / Navy + Chili-Akzent) */
+[data-variant="herren"] {
+  --zone-bg: var(--pigeon-20);
+  --band-bg: var(--pigeon-20);
+  --band-stroke: var(--pigeon-60);
+  --band-highlight: var(--navy-100);
+  --accent-text: var(--navy-100);
+
+  --ill-primary: var(--navy-100);
+  --ill-fill: var(--pigeon-20);
+  --ill-star: var(--pigeon-60);
+  --ill-detail: var(--chili-100);
+}
+
+/* Dark Damen */
+[data-theme="dark"] {
+  --page-bg: #242424;
+  --workspace-bg: #1E1E1E;
+  --surface: #2C2C2C;
+  --topbar-bg: #000000; /* CD: #00893D Logo auf Schwarz (4,6:1) */
+  --zone-bg: #22372F;
+  --band-bg: #22372F;
+  --band-stroke: rgba(132, 206, 194, 0.38);
+  --band-highlight: var(--jade-100);
+  --text: var(--carbon-20);
+  --text-muted: var(--carbon-60);
+  --accent-text: var(--jade-100);
+  --hairline: #3E3E3E;
+  --card-line: #4C4C4C;
+  --input-border: #686868;
+  --error-text: var(--chili-50);
+
+  --ill-line: var(--carbon-60);
+  --ill-primary: var(--jade-100);
+  --ill-fill: #22372F;
+  --ill-star: var(--jade-60);
+  --ill-detail: var(--berry-50);
+}
+
+/* Dark Herren */
+[data-theme="dark"][data-variant="herren"] {
+  --zone-bg: #23303B;
+  --band-bg: #23303B;
+  --band-stroke: rgba(138, 174, 198, 0.38);
+  --band-highlight: #85C1DE;
+  --accent-text: #85C1DE;
+
+  --ill-primary: #85C1DE;
+  --ill-fill: #23303B;
+  --ill-star: #8AAEC6;
+  --ill-detail: var(--chili-50);
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100dvh;
+    font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page-bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+}
+
+.font-code {
+  font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* CD Weihnachtsmuster-Band */
+.cd-pattern-row {
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: clamp(23px, 6.2vw, 36px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.35px var(--band-stroke);
+  paint-order: stroke fill;
+  text-align: center;
+}
+
+.cd-pattern-highlight {
+  color: var(--band-highlight);
+  -webkit-text-stroke: 0;
+}
+
+/* One-Shot Auspack-Motion (startet nur auf Klick, kein Loop) */
+.gift-lid {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.gift-ribbon-v {
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+.burst-stars {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.is-opening .gift-lid {
+  animation: lidSpring 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.is-opening .gift-ribbon-v {
+  animation: ribbonRelease 0.36s ease-out forwards;
+}
+.is-opening .burst-stars {
+  animation: starBurst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lidSpring {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(-20px) rotate(-5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-42px) rotate(-11deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ribbonRelease {
+  0% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes starBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42) translateY(-12px);
+  }
+}
+
+.reveal-focus-in {
+  animation: focusIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes focusIn {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.draw-line {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: strokeDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+@keyframes strokeDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pop-land {
+  animation: springPop 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@keyframes springPop {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+  65% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.spark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+}
+
+.spark-go .spark {
+  animation: sparkPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards;
+}
+
+@keyframes sparkPop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(var(--tx), var(--ty)) scale(1) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--tx) * 1.45), calc(var(--ty) * 1.45)) scale(0.6) rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-opening .gift-lid,
+  .is-opening .gift-ribbon-v,
+  .is-opening .burst-stars,
+  .reveal-focus-in,
+  .draw-line,
+  .pop-land,
+  .spark-go .spark {
+    animation: none !important;
+  }
+  .draw-line {
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ============================================================
+   A4 Handout Druckbogen (immer Hellmodus, exakte Millimeter-Maße)
+   ============================================================ */
+.a4-sheet {
+  position: relative;
+  width: 210mm;
+  height: 296.5mm;
+  background: #FFFFFF;
+  color: #2C2C2C;
+  border: 1px solid #C1C1C1;
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+  flex-shrink: 0;
+}
+.a4-sheet:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.a4-header {
+  position: absolute;
+  top: 13mm;
+  left: 20mm;
+  right: 20mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.a4-eyebrow {
+  font-size: 7.6pt;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #646464;
+}
+.a4-eyebrow strong {
+  color: #00603B;
+  font-weight: 700;
+  margin-right: 4px;
+}
+.a4-logo {
+  width: 30mm;
+  height: auto;
+  display: block;
+}
+
+.a4-grid {
+  position: absolute;
+  top: 27mm;
+  left: 20mm;
+  right: 20mm;
+  height: 239mm;
+  display: grid;
+  gap: 5mm;
+}
+.a4-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 76mm);
+}
+.a4-grid.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(3, 76mm);
+}
+
+.a4-ticket {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: #FFFFFF;
+  border: 0.35mm dashed #84CEC2;
+  border-radius: 2mm;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  text-align: left;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  transition: border-color 0.15s ease;
+}
+.a4-ticket.is-herren {
+  border-color: #8AAEC6;
+}
+.a4-ticket:hover {
+  border-color: #00893D;
+}
+
+.a4-band {
+  position: relative;
+  background: #D6EFEB;
+  height: 11mm;
+  width: 100%;
+  flex-shrink: 0;
+}
+.a4-ticket.is-herren .a4-band {
+  background: #DDE8F0;
+}
+.cols-2 .a4-band {
+  height: 12.5mm;
+}
+.a4-band-inner {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 0 2mm;
+}
+.a4-pattern {
+  white-space: nowrap;
+  font-size: 8.2pt;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 0.24mm #84CEC2;
+  paint-order: stroke fill;
+}
+.a4-ticket.is-herren .a4-pattern {
+  -webkit-text-stroke: 0.24mm #8AAEC6;
+}
+.a4-pattern .hl {
+  color: #00603B;
+  -webkit-text-stroke: 0;
+}
+.a4-ticket.is-herren .a4-pattern .hl {
+  color: #1C3F5E;
+}
+.a4-marker {
+  position: absolute;
+  left: 3.5mm;
+  bottom: -1.1mm;
+  width: 14mm;
+  height: 2.2mm;
+  background: #00893D;
+}
+.cols-2 .a4-marker {
+  width: 18mm;
+  height: 2.4mm;
+  bottom: -1.2mm;
+  left: 4.5mm;
+}
+
+.cols-3 .a4-body {
+  flex: 1;
+  width: 100%;
+  padding: 2.8mm 3mm 2.2mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+.cols-3 .a4-head-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5mm;
+  text-align: left;
+  padding: 0 0.5mm;
+}
+.cols-3 .a4-qr {
+  width: 37mm;
+  height: 37mm;
+  flex-shrink: 0;
+}
+
+.cols-2 .a4-body {
+  flex: 1;
+  width: 100%;
+  padding: 4mm 4.5mm 3.5mm;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4.5mm;
+  text-align: left;
+}
+.cols-2 .a4-qr {
+  width: 44mm;
+  height: 44mm;
+  flex-shrink: 0;
+}
+
+.a4-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.a4-eyebrow-ticket {
+  font-size: 6.1pt;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #00603B;
+  line-height: 1.25;
+}
+.cols-3 .a4-eyebrow-ticket {
+  font-size: 5.6pt;
+  letter-spacing: 0.06em;
+}
+.a4-ticket.is-herren .a4-eyebrow-ticket {
+  color: #1C3F5E;
+}
+.a4-title {
+  font-size: 9.8pt;
+  font-weight: 400;
+  color: #2C2C2C;
+  line-height: 1.2;
+}
+.cols-2 .a4-title {
+  font-size: 11.8pt;
+}
+.a4-sub {
+  font-size: 6.8pt;
+  color: #646464;
+  line-height: 1.25;
+}
+.a4-sub-row {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1.5mm;
+}
+.a4-sub-row.has-ref {
+  justify-content: space-between;
+  padding: 0 0.5mm;
+}
+.a4-ref-inline {
+  font-family: Consolas, ui-monospace, monospace;
+  font-size: 6.2pt;
+  color: #838383;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.a4-ref {
+  position: absolute;
+  right: 2.6mm;
+  bottom: 1.6mm;
+  font-family: Consolas, ui-monospace, monospace;
+  font-size: 6.4pt;
+  color: #838383;
+}
+
+.a4-footer {
+  position: absolute;
+  top: 273mm;
+  left: 20mm;
+  right: 20mm;
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.6pt;
+  color: #646464;
+}
+.a4-page strong {
+  color: #2C2C2C;
+  font-weight: 700;
+}
+.a4-legal {
+  position: absolute;
+  top: 280.5mm;
+  left: 20mm;
+  right: 20mm;
+  text-align: right;
+  font-size: 7pt;
+  color: #838383;
+}
+
+/* Native dialog backdrop */
+dialog.cd-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.52);
+}
+
+/* Druckmodus erzwingt immer helles Farbschema & exakte A4-Ausgabe */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #2C2C2C !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheets-container {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .a4-sheet-scaler {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  .a4-sheet {
+    border: none !important;
+    margin: 0 !important;
+  }
+}

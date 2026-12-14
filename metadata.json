@@ -1,0 +1,6 @@
+{
+  "name": "Weihnachtsfeier Wichtel-Verlosung",
+  "description": "QR-Lose A4-Druckbogen-Generator und mobile Wichtel-Los-Ansicht im Schaeffler CD 2.0 Weihnachtsdesign.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
