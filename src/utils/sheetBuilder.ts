@@ -56,7 +56,7 @@ export type SheetBuildResult = SheetBuildSuccess | SheetBuildError;
 export const MAX_TOTAL_TICKETS = 300;
 
 export const DEFAULT_GENERATOR_CONFIG: GeneratorConfig = {
-  baseUrl: 'https://DEIN-NAME.github.io/wichteln/',
+  baseUrl: 'https://redlast.github.io/wichteln/',
   layout: '3x3',
   damen: {
     enabled: true,

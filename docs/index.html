@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weihnachtsfeier · Wichtel-Los</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("schaeffler-wichteln.theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+
+  <style>
+    /* ============================================================
+       Schaeffler CD 2.0 Tokens – Variante Damen (Standard) & Herren
+       ============================================================ */
+    :root {
+      --green: #00893D;
+      --forest-100: #00603B;
+      --forest-60: #66A089;
+      --jade-100: #32AD99;
+      --jade-60: #84CEC2;
+      --jade-20: #D6EFEB;
+
+      --navy-100: #1C3F5E;
+      --pigeon-60: #8AAEC6;
+      --pigeon-20: #DDE8F0;
+
+      --chili-100: #CB1F27;
+      --chili-50: #E58F93;
+      --berry-100: #9E2A6B;
+      --berry-50: #D485B0;
+
+      --ink: #2C2C2C;
+      --ink-muted: #646464;
+      --carbon-80: #838383;
+      --carbon-60: #A2A2A2;
+      --carbon-40: #C1C1C1;
+      --carbon-20: #E0E0E0;
+
+      /* Light Damen (Jade / Forest + Berry-Akzent) */
+      --page-bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --topbar-bg: #FFFFFF;
+      --zone-bg: var(--jade-20);
+      --band-bg: var(--jade-20);
+      --band-stroke: var(--jade-60);
+      --band-highlight: var(--forest-100);
+      --text: var(--ink);
+      --text-muted: var(--ink-muted);
+      --accent-text: var(--forest-100);
+      --hairline: var(--carbon-20);
+      --card-line: var(--carbon-40);
+      --error-text: var(--chili-100);
+
+      --ill-line: var(--ink-muted);
+      --ill-primary: var(--forest-100);
+      --ill-accent: var(--green);
+      --ill-fill: var(--jade-20);
+      --ill-star: var(--forest-60);
+      --ill-detail: var(--berry-100);
+    }
+
+    /* Light Herren (2. CD-Farbfamilie: Pigeon / Navy + Chili-Akzent) */
+    [data-variant="herren"] {
+      --zone-bg: var(--pigeon-20);
+      --band-bg: var(--pigeon-20);
+      --band-stroke: var(--pigeon-60);
+      --band-highlight: var(--navy-100);
+      --accent-text: var(--navy-100);
+
+      --ill-primary: var(--navy-100);
+      --ill-fill: var(--pigeon-20);
+      --ill-star: var(--pigeon-60);
+      --ill-detail: var(--chili-100);
+    }
+
+    /* Dark Damen */
+    [data-theme="dark"] {
+      --page-bg: #242424;
+      --surface: #2C2C2C;
+      --topbar-bg: #000000; /* CD: Grün auf Schwarz (4,6:1) */
+      --zone-bg: #22372F;
+      --band-bg: #22372F;
+      --band-stroke: rgba(132, 206, 194, 0.38);
+      --band-highlight: var(--jade-100);
+      --text: var(--carbon-20);
+      --text-muted: var(--carbon-60);
+      --accent-text: var(--jade-100);
+      --hairline: #3E3E3E;
+      --card-line: #4C4C4C;
+      --error-text: var(--chili-50);
+
+      --ill-line: var(--carbon-60);
+      --ill-primary: var(--jade-100);
+      --ill-fill: #22372F;
+      --ill-star: var(--jade-60);
+      --ill-detail: var(--berry-50);
+    }
+
+    /* Dark Herren */
+    [data-theme="dark"][data-variant="herren"] {
+      --zone-bg: #23303B;
+      --band-bg: #23303B;
+      --band-stroke: rgba(138, 174, 198, 0.38);
+      --band-highlight: #85C1DE;
+      --accent-text: #85C1DE;
+
+      --ill-primary: #85C1DE;
+      --ill-fill: #23303B;
+      --ill-star: #8AAEC6;
+      --ill-detail: var(--chili-50);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100dvh;
+      font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { display: flex; flex-direction: column; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--green);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 16px; top: 12px; border-radius: 4px; }
+
+    /* Top Bar mit offiziellem Logo-Schutzraum h */
+    .topbar {
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-group { display: flex; align-items: center; min-width: 0; }
+    .logo-slot {
+      display: flex;
+      align-items: center;
+      padding: 16px 16px 16px 0;
+      flex-shrink: 0;
+    }
+    .brand-logo { display: block; width: 126px; height: auto; }
+    .brand-divider { width: 1px; height: 28px; background: var(--hairline); flex-shrink: 0; }
+    .app-identity { padding-left: 16px; line-height: 1.2; }
+    .app-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+    }
+    .app-name { font-size: 15px; font-weight: 400; color: var(--text); }
+
+    .theme-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--card-line);
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .theme-btn:focus-visible, .btn:focus-visible, .gift-btn:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+    .icon-sun { display: none; }
+    [data-theme="dark"] .icon-moon { display: none; }
+    [data-theme="dark"] .icon-sun { display: block; }
+
+    /* CD Weihnachtsmuster-Band + Marker */
+    .pattern-wrap { position: relative; background: var(--band-bg); }
+    .pattern-band {
+      overflow: hidden;
+      padding: 14px 0 18px;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pattern-row {
+      display: flex;
+      justify-content: center;
+      white-space: nowrap;
+      font-weight: 900;
+      font-size: clamp(23px, 6.2vw, 36px);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1.35px var(--band-stroke);
+      paint-order: stroke fill;
+    }
+    .pattern-row.offset-1 { transform: translateX(-3%); }
+    .pattern-row.offset-3 { transform: translateX(3%); }
+    .pattern-highlight { color: var(--band-highlight); -webkit-text-stroke: 0; }
+
+    .marker-container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      height: 0;
+    }
+    .cd-marker {
+      position: absolute;
+      left: 20px;
+      top: -7px;
+      width: 126px;
+      height: 14px;
+      background: var(--green);
+    }
+
+    /* Hauptbereich */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 32px 20px 44px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .eyebrow strong { color: var(--accent-text); font-weight: 700; margin-right: 6px; }
+
+    h1 {
+      font-size: clamp(28px, 6.8vw, 34px);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .lead { font-size: 15px; color: var(--text-muted); margin-bottom: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--card-line);
+      border-radius: 8px;
+      padding: 24px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Geschenk-Szene (geschlossen) */
+    .scene-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .gift-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      width: 100%;
+      max-width: 320px;
+      display: block;
+      border-radius: 4px;
+    }
+    .christmas-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .gift-lid {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+    .gift-ribbon-v {
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+    .burst-stars {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+
+    /* One-Shot Auspack-Motion (startet nur auf Klick, kein Loop) */
+    .is-opening .gift-lid {
+      animation: lidSpring 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .is-opening .gift-ribbon-v {
+      animation: ribbonRelease 0.36s ease-out forwards;
+    }
+    .is-opening .burst-stars {
+      animation: starBurst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes lidSpring {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      35%  { transform: translateY(-20px) rotate(-5deg); opacity: 1; }
+      100% { transform: translateY(-42px) rotate(-11deg); opacity: 0; }
+    }
+    @keyframes ribbonRelease {
+      0%   { transform: scaleX(1); opacity: 1; }
+      100% { transform: scaleX(1.35); opacity: 0; }
+    }
+    @keyframes starBurst {
+      0%   { opacity: 0; transform: scale(0.45); }
+      30%  { opacity: 1; }
+      100% { opacity: 0; transform: scale(1.42) translateY(-12px); }
+    }
+
+    /* Aufgedeckte Ansicht */
+    .revealed {
+      display: none;
+      text-align: center;
+      position: relative;
+    }
+    .revealed.visible {
+      display: block;
+      animation: focusIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes focusIn {
+      from { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+      to   { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    /* Zeichnende Ornament-Linie */
+    .ornament-divider {
+      width: 220px;
+      height: 24px;
+      margin: 0 auto 16px;
+      display: block;
+    }
+    .draw-line {
+      stroke-dasharray: 90;
+      stroke-dashoffset: 90;
+    }
+    .revealed.visible .draw-line {
+      animation: strokeDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+    }
+    @keyframes strokeDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .number-zone {
+      position: relative;
+      background: var(--zone-bg);
+      border-radius: 8px;
+      padding: 24px 16px 26px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .number-caption {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      margin-bottom: 10px;
+    }
+    .big-number {
+      font-size: clamp(84px, 24vw, 120px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--accent-text);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+    }
+    .big-number.is-rolling {
+      opacity: 0.65;
+      filter: blur(1px);
+    }
+    .big-number.pop-land {
+      animation: springPop 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+    @keyframes springPop {
+      0%   { transform: scale(0.84); opacity: 0.7; }
+      65%  { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .zone-sparks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0;
+    }
+    .number-zone.spark-go .spark {
+      animation: sparkPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards;
+    }
+    @keyframes sparkPop {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+      35%  { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1) rotate(45deg); }
+      100% { opacity: 0; transform: translate(calc(var(--tx) * 1.45), calc(var(--ty) * 1.45)) scale(0.6) rotate(90deg); }
+    }
+
+    .gift-meta {
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .result-text { font-size: 15px; color: var(--text); margin-bottom: 4px; }
+    .result-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+    .rule { border: none; border-top: 1px solid var(--hairline); margin: 20px 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--green);
+      color: #FFFFFF;
+      border: 1px solid var(--green);
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--card-line);
+      font-weight: 400;
+    }
+
+    .msg-head {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--error-text);
+      margin-bottom: 8px;
+    }
+    .msg-body { font-size: 15px; color: var(--text); }
+
+    .footer {
+      border-top: 1px solid var(--hairline);
+      padding: 16px 20px 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+    }
+    .copyright { color: var(--carbon-80); font-size: 11px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .is-opening .gift-lid,
+      .is-opening .gift-ribbon-v,
+      .is-opening .burst-stars,
+      .revealed.visible,
+      .revealed.visible .draw-line,
+      .big-number.pop-land,
+      .number-zone.spark-go .spark {
+        animation: none !important;
+      }
+      .draw-line { stroke-dashoffset: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="logo-slot">
+          <img id="topBrandLogo" alt="Schaeffler" class="brand-logo" width="560" height="64" />
+        </div>
+        <div class="brand-divider" aria-hidden="true"></div>
+        <div class="app-identity">
+          <div class="app-eyebrow">Weihnachtsfeier</div>
+          <div class="app-name">Wichteln</div>
+        </div>
+      </div>
+
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Farbschema wechseln" title="Hell / Dunkel wechseln">
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+        </svg>
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="pattern-wrap" aria-hidden="true">
+    <div class="pattern-band">
+      <div class="pattern-row offset-1"><span>WEIHNACHTEN » WICHTELN » ADVENTSZEIT » WEIHNACHTEN » WICHTELN »</span></div>
+      <div class="pattern-row"><span>WICHTELN » <span class="pattern-highlight" id="bandHighlight">» WEIHNACHTSFEIER</span> » WICHTELN »</span></div>
+      <div class="pattern-row offset-3"><span>ADVENTSZEIT » WEIHNACHTEN » WICHTELN » ADVENTSZEIT » WEIHNACHTEN »</span></div>
+    </div>
+    <div class="marker-container">
+      <div class="cd-marker"></div>
+    </div>
+  </div>
+
+  <main id="inhalt" class="main">
+    <div class="eyebrow" id="pageEyebrow"><strong>2026</strong>WEIHNACHTSFEIER · WICHTELN</div>
+    <h1 id="pageTitle">Dein Wichtel-Los</h1>
+    <p class="lead" id="leadText">Tippe auf das Geschenk, um deine Losnummer aufzudecken.</p>
+
+    <div id="liveRegion" class="sr-only" aria-live="polite"></div>
+    <section class="card" id="ticketCard"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Weihnachtsfeier · Wichteln</span>
+      <span class="copyright">Copyright Schaeffler Technologies AG &amp; Co. KG, 2026 – All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script>
+    /* Eingebettetes Schaeffler-Logo (transparent, #00893D) */
+    document.getElementById("topBrandLogo").src = "data:image/png;base64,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";
+
+    document.getElementById("themeToggle").addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("schaeffler-wichteln.theme", next); } catch (e) {}
+    });
+
+    /* Manipulationssicherer 4-Zeichen-Decoder (Gruppe Damen/Herren + Nr. 1..4999) */
+    var MOD = 1048576;
+    var INV_MULT = 600785;
+    var XOR_KEY = 0x5A3C7;
+
+    function decodeTicket(code) {
+      if (!code || !/^[0-9a-z]{1,4}$/i.test(code)) return null;
+      var mixed = parseInt(code.toLowerCase(), 36);
+      if (isNaN(mixed) || mixed < 0 || mixed >= MOD) return null;
+      var packed = ((mixed ^ XOR_KEY) * INV_MULT) % MOD;
+      var val = Math.floor(packed / 100);
+      var checksum = packed % 100;
+      if (val < 1 || val > 9999) return null;
+      if ((val * 37 + 13) % 97 !== checksum) return null;
+      if (val <= 4999) return { group: "damen", label: "Damen", num: val };
+      if (val >= 5001) return { group: "herren", label: "Herren", num: val - 5000 };
+      return null;
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var ticket = decodeTicket(params.get("l"));
+    var card = document.getElementById("ticketCard");
+    var lead = document.getElementById("leadText");
+    var live = document.getElementById("liveRegion");
+
+    var herrenSceneSvg = `
+      <svg class="christmas-svg" viewBox="0 0 320 174" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Weihnachtsgrafik mit Wintertannen, Schneekristallen und Wichtelgeschenk">
+        <path d="M104.5 28.5L123.5 39.5 M108.1 30.6L104.5 31.6 M108.1 30.6L107.1 27.0 M119.9 37.4L123.5 36.4 M119.9 37.4L120.9 41.0 M114.0 23.0L114.0 45.0 M114.0 27.2L111.4 24.5 M114.0 27.2L116.6 24.5 M114.0 40.8L116.6 43.5 M114.0 40.8L111.4 43.5 M123.5 28.5L104.5 39.5 M119.9 30.6L120.9 27.0 M119.9 30.6L123.5 31.6 M108.1 37.4L107.1 41.0 M108.1 37.4L104.5 36.4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M198.7 31.5L221.3 44.5 M203.0 34.0L198.8 35.1 M203.0 34.0L201.9 29.7 M217.0 42.0L221.2 40.9 M217.0 42.0L218.1 46.3 M210.0 25.0L210.0 51.0 M210.0 29.9L206.9 26.8 M210.0 29.9L213.1 26.8 M210.0 46.1L213.1 49.2 M210.0 46.1L206.9 49.2 M221.3 31.5L198.7 44.5 M217.0 34.0L218.1 29.7 M217.0 34.0L221.2 35.1 M203.0 42.0L201.9 46.3 M203.0 42.0L198.8 40.9" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M160 18v12M154 24h12M36 38v10M31 43h10M286 44v10M281 49h10" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+        <line x1="20" y1="154" x2="300" y2="154" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round" />
+        <polygon points="68,54 86,84 68,84" fill="var(--ill-fill)" />
+        <polygon points="68,72 94,110 68,110" fill="var(--ill-fill)" />
+        <polygon points="68,94 102,138 68,138" fill="var(--ill-fill)" />
+        <polygon points="68,54 50,84 86,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <polyline points="56,84 42,110 94,110 80,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <polyline points="49,110 34,138 102,138 87,110" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <rect x="63" y="138" width="10" height="16" stroke="var(--ill-primary)" stroke-width="1.8" />
+        <path d="M68 37v10M63 42h10M64.5 38.5l7 7M71.5 38.5l-7 7" stroke="var(--ill-accent)" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="58" cy="101" r="3" fill="var(--ill-detail)" />
+        <circle cx="79" cy="125" r="3" fill="var(--ill-detail)" />
+        <circle cx="53" cy="127" r="2.6" fill="var(--ill-accent)" />
+        <polygon points="256,72 271,98 256,98" fill="var(--ill-fill)" />
+        <polygon points="256,88 278,120 256,120" fill="var(--ill-fill)" />
+        <polygon points="256,108 284,140 256,140" fill="var(--ill-fill)" />
+        <polygon points="256,72 241,98 271,98" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <polyline points="246,98 234,120 278,120 266,98" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <polyline points="240,120 228,140 284,140 272,120" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <rect x="252" y="140" width="8" height="14" stroke="var(--ill-primary)" stroke-width="1.8" />
+        <circle cx="248" cy="129" r="2.8" fill="var(--ill-detail)" />
+        <circle cx="265" cy="111" r="2.6" fill="var(--ill-accent)" />
+        <g class="burst-stars">
+          <path d="M160 40v12M154 46h12" stroke="var(--ill-accent)" stroke-width="2" stroke-linecap="round" />
+          <path d="M122 52v10M117 57h10" stroke="var(--ill-primary)" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M198 52v10M193 57h10" stroke="var(--ill-primary)" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="137" cy="44" r="3" fill="var(--ill-detail)" />
+          <circle cx="183" cy="44" r="3" fill="var(--ill-detail)" />
+        </g>
+        <g>
+          <rect x="122" y="96" width="76" height="58" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2" />
+          <rect class="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ill-accent)" />
+          <rect x="122" y="119" width="76" height="12" fill="var(--ill-accent)" />
+          <rect x="122" y="96" width="76" height="58" rx="3" stroke="var(--ill-primary)" stroke-width="2" />
+          <g class="gift-lid">
+            <rect x="116" y="80" width="88" height="16" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2" />
+            <rect x="153" y="80" width="14" height="16" fill="var(--ill-accent)" />
+            <rect x="116" y="80" width="88" height="16" rx="3" stroke="var(--ill-primary)" stroke-width="2" />
+            <path d="M160 79 C148 58, 126 62, 134 75 C138 79, 151 79, 160 79 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M160 79 C172 58, 194 62, 186 75 C182 79, 169 79, 160 79 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="160" cy="78" r="4.2" fill="var(--ill-detail)" />
+          </g>
+        </g>
+      </svg>`;
+
+    var damenSceneSvg = `
+      <svg class="christmas-svg" viewBox="0 0 320 174" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Weihnachtsgrafik mit Weihnachtssternen, Schneekristallen und Wichtelgeschenk">
+        <path d="M104.5 28.5L123.5 39.5 M108.1 30.6L104.5 31.6 M108.1 30.6L107.1 27.0 M119.9 37.4L123.5 36.4 M119.9 37.4L120.9 41.0 M114.0 23.0L114.0 45.0 M114.0 27.2L111.4 24.5 M114.0 27.2L116.6 24.5 M114.0 40.8L116.6 43.5 M114.0 40.8L111.4 43.5 M123.5 28.5L104.5 39.5 M119.9 30.6L120.9 27.0 M119.9 30.6L123.5 31.6 M108.1 37.4L107.1 41.0 M108.1 37.4L104.5 36.4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M198.7 31.5L221.3 44.5 M203.0 34.0L198.8 35.1 M203.0 34.0L201.9 29.7 M217.0 42.0L221.2 40.9 M217.0 42.0L218.1 46.3 M210.0 25.0L210.0 51.0 M210.0 29.9L206.9 26.8 M210.0 29.9L213.1 26.8 M210.0 46.1L213.1 49.2 M210.0 46.1L206.9 49.2 M221.3 31.5L198.7 44.5 M217.0 34.0L218.1 29.7 M217.0 34.0L221.2 35.1 M203.0 42.0L201.9 46.3 M203.0 42.0L198.8 40.9" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M160 18v12M154 24h12M32 42v10M27 47h10M288 44v10M283 49h10" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+        <line x1="20" y1="154" x2="300" y2="154" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="64" cy="108" r="28" stroke="var(--ill-star)" stroke-width="1.6" stroke-dasharray="4 3.5" />
+        <polygon points="64,84 70,101 88,108 70,115 64,132 58,115 40,108 58,101" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M49 93l30 30M79 93l-30 30" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="64" cy="108" r="4" fill="var(--ill-detail)" />
+        <circle cx="64" cy="77" r="2.6" fill="var(--ill-detail)" />
+        <circle cx="64" cy="139" r="2.6" fill="var(--ill-detail)" />
+        <circle cx="33" cy="108" r="2.4" fill="var(--ill-accent)" />
+        <circle cx="95" cy="108" r="2.4" fill="var(--ill-accent)" />
+        <circle cx="256" cy="114" r="22" stroke="var(--ill-star)" stroke-width="1.6" stroke-dasharray="3.5 3" />
+        <polygon points="256,95 261,108 275,114 261,120 256,133 251,120 237,114 251,108" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round" />
+        <circle cx="256" cy="114" r="3.4" fill="var(--ill-detail)" />
+        <circle cx="256" cy="89" r="2.2" fill="var(--ill-accent)" />
+        <circle cx="256" cy="139" r="2.2" fill="var(--ill-accent)" />
+        <g class="burst-stars">
+          <path d="M160 40v12M154 46h12" stroke="var(--ill-accent)" stroke-width="2" stroke-linecap="round" />
+          <path d="M122 52v10M117 57h10" stroke="var(--ill-primary)" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M198 52v10M193 57h10" stroke="var(--ill-primary)" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="137" cy="44" r="3" fill="var(--ill-detail)" />
+          <circle cx="183" cy="44" r="3" fill="var(--ill-detail)" />
+        </g>
+        <g>
+          <rect x="122" y="96" width="76" height="58" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2" />
+          <rect class="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ill-accent)" />
+          <rect x="122" y="119" width="76" height="12" fill="var(--ill-accent)" />
+          <rect x="122" y="96" width="76" height="58" rx="3" stroke="var(--ill-primary)" stroke-width="2" />
+          <g class="gift-lid">
+            <rect x="116" y="80" width="88" height="16" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2" />
+            <rect x="153" y="80" width="14" height="16" fill="var(--ill-accent)" />
+            <rect x="116" y="80" width="88" height="16" rx="3" stroke="var(--ill-primary)" stroke-width="2" />
+            <path d="M160 79 C148 58, 126 62, 134 75 C138 79, 151 79, 160 79 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M160 79 C172 58, 194 62, 186 75 C182 79, 169 79, 160 79 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="160" cy="78" r="4.2" fill="var(--ill-detail)" />
+          </g>
+        </g>
+      </svg>`;
+
+    function buildDividerSvg(isHerren) {
+      var centerMark = isHerren
+        ? '<path d="M5.1 8.0L18.9 16.0 M7.7 9.5L5.1 10.2 M7.7 9.5L7.0 6.9 M16.3 14.5L18.9 13.8 M16.3 14.5L17.0 17.1 M12.0 4.0L12.0 20.0 M12.0 7.0L10.1 5.1 M12.0 7.0L13.9 5.1 M12.0 17.0L13.9 18.9 M12.0 17.0L10.1 18.9 M18.9 8.0L5.1 16.0 M16.3 9.5L17.0 6.9 M16.3 9.5L18.9 10.2 M7.7 14.5L7.0 17.1 M7.7 14.5L5.1 13.8" stroke="var(--ill-accent)" stroke-width="1.5" stroke-linecap="round" />'
+        : '<polygon points="12,3 14.2,9.8 21,12 14.2,14.2 12,21 9.8,14.2 3,12 9.8,9.8" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linejoin="round" /><circle cx="12" cy="12" r="2.2" fill="var(--ill-detail)" />';
+      return `
+        <svg class="ornament-divider" viewBox="0 0 220 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line class="draw-line" x1="86" y1="12" x2="10" y2="12" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round" />
+          <line class="draw-line" x1="134" y1="12" x2="210" y2="12" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round" />
+          <path class="draw-line" d="M74 12l-7-5M74 12l-7 5M60 12l-6-4M60 12l-6 4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+          <path class="draw-line" d="M146 12l7-5M146 12l7 5M160 12l6-4M160 12l6 4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round" />
+          <g transform="translate(98 0)">${centerMark}</g>
+          <circle cx="88" cy="12" r="2.4" fill="var(--ill-detail)" />
+          <circle cx="132" cy="12" r="2.4" fill="var(--ill-detail)" />
+        </svg>`;
+    }
+
+    var sparksHtml = `
+      <div class="zone-sparks" aria-hidden="true">
+        <svg class="spark" style="left:18%;top:26%;--tx:-18px;--ty:-14px;--d:0.05s" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="var(--ill-accent)" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="spark" style="right:18%;top:24%;--tx:18px;--ty:-14px;--d:0.1s" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="spark" style="left:14%;bottom:26%;--tx:-16px;--ty:12px;--d:0.15s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.2" fill="var(--ill-detail)"/></svg>
+        <svg class="spark" style="right:14%;bottom:26%;--tx:16px;--ty:12px;--d:0.18s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.2" fill="var(--ill-detail)"/></svg>
+        <svg class="spark" style="left:32%;top:16%;--tx:-10px;--ty:-16px;--d:0.12s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--ill-star)" transform="rotate(45 6 6)"/></svg>
+        <svg class="spark" style="right:32%;top:16%;--tx:10px;--ty:-16px;--d:0.08s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--ill-accent)" transform="rotate(45 6 6)"/></svg>
+      </div>`;
+
+    if (!ticket) {
+      lead.textContent = "Für diese Seite wurde kein gültiger Loscode übergeben.";
+      card.innerHTML = `
+        <div class="msg-head">Hinweis</div>
+        <p class="msg-body">Scanne dein Wichtel-Los mit der Smartphone-Kamera, um deine Losnummer zu öffnen.</p>`;
+    } else {
+      var isHerren = ticket.group === "herren";
+      document.documentElement.dataset.variant = ticket.group;
+      document.title = "Wichtel-Los (" + ticket.label + ") · Weihnachtsfeier";
+      document.getElementById("bandHighlight").textContent = "» " + ticket.label.toUpperCase() + " · WICHTELN";
+      document.getElementById("pageEyebrow").innerHTML = "<strong>2026</strong>WEIHNACHTSFEIER · " + ticket.label.toUpperCase();
+      document.getElementById("pageTitle").textContent = "Dein Wichtel-Los";
+
+      card.innerHTML = `
+        <div id="closedView">
+          <div class="scene-wrap" id="sceneWrap">
+            <button id="giftTrigger" class="gift-btn" type="button" aria-label="Geschenk öffnen">${isHerren ? herrenSceneSvg : damenSceneSvg}</button>
+          </div>
+          <button id="revealBtn" class="btn btn-primary" type="button">Geschenk öffnen</button>
+        </div>
+
+        <div id="revealedView" class="revealed">
+          ${buildDividerSvg(isHerren)}
+          <div class="number-zone" id="numberZone">
+            ${sparksHtml}
+            <div class="number-caption">Deine Losnummer · ${ticket.label}</div>
+            <div class="big-number" id="bigNumber">${ticket.num}</div>
+            <div class="gift-meta">Geschenk Nr. ${ticket.num} · ${ticket.label}</div>
+          </div>
+          <p class="result-text">Frohe Weihnachten und viel Freude beim Wichteln.</p>
+          <p class="result-sub">Suche das Geschenk mit der Nummer ${ticket.num} auf dem ${ticket.label}-Tisch.</p>
+          <hr class="rule" />
+          <button id="hideBtn" class="btn btn-secondary" type="button">Los wieder verdecken</button>
+        </div>`;
+
+      var closedView = document.getElementById("closedView");
+      var revealedView = document.getElementById("revealedView");
+      var sceneWrap = document.getElementById("sceneWrap");
+      var revealBtn = document.getElementById("revealBtn");
+      var hideBtn = document.getElementById("hideBtn");
+      var giftTrigger = document.getElementById("giftTrigger");
+      var bigNumber = document.getElementById("bigNumber");
+      var numberZone = document.getElementById("numberZone");
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var opening = false;
+
+      function openTicket() {
+        if (opening) return;
+        opening = true;
+        if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+
+        if (reducedMotion) {
+          closedView.style.display = "none";
+          revealedView.classList.add("visible");
+          bigNumber.textContent = ticket.num;
+          lead.textContent = "Dein Geschenk für die Weihnachtsfeier steht fest.";
+          live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
+          return;
+        }
+
+        sceneWrap.classList.add("is-opening");
+        revealBtn.disabled = true;
+
+        setTimeout(function () {
+          closedView.style.display = "none";
+          revealedView.classList.add("visible");
+          lead.textContent = "Dein Geschenk für die Weihnachtsfeier steht fest.";
+
+          var steps = 6;
+          var count = 0;
+          var maxRoll = Math.max(25, ticket.num + 12);
+          bigNumber.classList.remove("pop-land");
+          bigNumber.classList.add("is-rolling");
+
+          var rollTimer = setInterval(function () {
+            count++;
+            if (count < steps) {
+              var fake = ((ticket.num + count * 7) % maxRoll) + 1;
+              if (fake === ticket.num) fake = (fake % maxRoll) + 1;
+              bigNumber.textContent = fake;
+            } else {
+              clearInterval(rollTimer);
+              bigNumber.classList.remove("is-rolling");
+              bigNumber.textContent = ticket.num;
+              void bigNumber.offsetWidth;
+              bigNumber.classList.add("pop-land");
+              numberZone.classList.add("spark-go");
+              live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
+            }
+          }, 55);
+        }, 420);
+      }
+
+      function closeTicket() {
+        opening = false;
+        sceneWrap.classList.remove("is-opening");
+        revealBtn.disabled = false;
+        revealedView.classList.remove("visible");
+        numberZone.classList.remove("spark-go");
+        bigNumber.classList.remove("pop-land", "is-rolling");
+        closedView.style.display = "block";
+        lead.textContent = "Tippe auf das Geschenk, um deine Losnummer aufzudecken.";
+        live.textContent = "Los wieder verdeckt.";
+      }
+
+      revealBtn.addEventListener("click", openTicket);
+      giftTrigger.addEventListener("click", openTicket);
+      hideBtn.addEventListener("click", closeTicket);
+    }
+  </script>
+</body>
+</html>
