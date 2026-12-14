@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Weihnachtsfeier · QR-Lose Druckbogen (Lokal)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
@@ -664,6 +661,21 @@
     .dlg-url-box { display: flex; align-items: center; gap: 8px; background: var(--dlg-url-bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 8px 10px; margin-bottom: 18px; }
     .dlg-pre { font-family: Consolas, ui-monospace, monospace; font-size: 12px; color: var(--text); word-break: break-all; white-space: pre-wrap; flex: 1; }
     .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    button[hidden] { display: none; }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+    .field, .field select, .field input, .variant-card { min-width: 0; max-width: 100%; }
+    @media screen and (max-width: 520px) {
+      .controls { padding: 14px; }
+      .controls-logo { width: 96px; }
+      .controls-brand { gap: 8px; }
+      .controls-eyebrow { font-size: 10px; }
+      .variant-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .variant-inputs label:last-child { grid-column: 1 / -1; }
+      .row .field { width: 100%; }
+      .variant-head,.variant-right,.variant-title-group { gap: 6px; }
+      .variant-count { font-size: 11px; }
+      .btn-row > button { width: 100%; }
+    }
     @media print {
       @page { size: A4 portrait; margin: 0; }
       :root, [data-theme="dark"], html, body {
@@ -722,11 +734,11 @@
   <div class="page-wrap">
     <section class="controls">
       <div class="controls-head">
-        <div class="controls-eyebrow">Weihnachtsfeier · Lokaler QR-Druckbogen-Generator</div>
-        <span class="controls-meta">A4 Hochformat · Offline-QR · Keine Datenspeicherung</span>
+        <div class="controls-eyebrow">QR-Druckbogen</div>
+        <span class="controls-meta">A4 Hochformat · Lokale Einstellungen</span>
       </div>
 
-      <h1>Wichtel-Lose für GitHub Pages erzeugen</h1>
+      <h1>Wichtel-Lose erstellen</h1>
 
       <div class="banner" id="urlWarn" role="status">
         <strong>Platzhalter-URL aktiv</strong>
@@ -739,13 +751,13 @@
 
       <div class="row">
         <label class="field grow">
-          Deine GitHub-Pages-URL (zeigt auf die hochgeladene index.html)
+          Link zur Losseite (GitHub Pages)
           <input id="baseUrl" type="url" value="https://redlast.github.io/wichteln/" />
         </label>
         <label class="field">
           Format pro A4-Seite
           <select id="qrLayout">
-            <option value="herma97x42" selected>HERMA 97 × 42,3 mm (12 Etiketten · 2 × 6)</option>
+            <option value="herma97x42" selected>HERMA 97 × 42,3 mm · 12 Lose</option>
             <option value="3x3">9 Lose (3 × 3 · QR 37 mm)</option>
             <option value="2x3">6 Karten (2 × 3 · QR 44 mm)</option>
           </select>
@@ -842,27 +854,28 @@
       <div class="row">
         <label class="inline">
           <input id="qrShuffle" type="checkbox" checked />
-          Nummern je Variante mischen (Blind-Ziehung)
+          Lose je Gruppe mischen
         </label>
         <label class="inline">
           <input id="qrShowRef" type="checkbox" />
-          Lösungsnummer klein unten rechts drucken (für Orga)
+          Losnummer aufdrucken (nur für die Orga)
         </label>
         <label class="inline">
           <input id="qrSplitGender" type="checkbox" />
-          Herren auf neuer A4-Seite beginnen
+          Herren auf neuer Seite beginnen
         </label>
         <label class="inline">
           <input id="qrGiftTags" type="checkbox" />
-          Passende Geschenk-Etiketten (Nr. 1–N) für Geschenke mitdrucken
+          Passende Geschenk-Etiketten mitdrucken
         </label>
       </div>
 
       <div class="btn-row">
-        <button class="btn-primary" id="qrGenBtn" type="button">Neu mischen / Aktualisieren</button>
+        <button class="btn-primary" id="qrGenBtn" type="button">QR-Codes erstellen</button>
+        <button class="btn-secondary" id="discard" type="button" hidden>Änderungen verwerfen</button>
         <button class="btn-secondary" id="qrPrintBtn" type="button">Drucken / Als PDF speichern</button>
         <button class="btn-secondary" id="qrCsvBtn" type="button">Orga-Kontrollliste (.csv)</button>
-        <span class="print-note">Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.</span>
+        <span class="print-note" role="status" id="printNote">Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.</span>
       </div>
     </section>
 
@@ -1085,6 +1098,7 @@
       document.getElementById("qrPrintBtn").disabled = hasErr;
       document.getElementById("qrCsvBtn").disabled = hasErr;
       if (hasErr) {
+        printNote.textContent = "Bitte prüfe deine Eingaben.";
         lastPages = [];
         document.getElementById("summaryBar").style.display = "none";
         document.getElementById("sheets").innerHTML = "";
@@ -1096,17 +1110,17 @@
       var fOn = document.getElementById("fEnabled").checked;
       document.getElementById("damenCard").classList.toggle("is-off", !fOn);
       ["fStart", "fEnd", "fLabel"].forEach(function (id) { document.getElementById(id).disabled = !fOn; });
-      var fStart = parseInt(document.getElementById("fStart").value, 10);
-      var fEnd = parseInt(document.getElementById("fEnd").value, 10);
-      var fBadge = !fOn ? "Aus" : (!isNaN(fStart) && !isNaN(fEnd) && fStart >= 1 && fEnd >= fStart && fEnd <= 4999) ? ((fEnd - fStart + 1) + (fEnd - fStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
+      var fStart = document.getElementById("fStart").valueAsNumber;
+      var fEnd = document.getElementById("fEnd").valueAsNumber;
+      var fBadge = !fOn ? "Aus" : (Number.isInteger(fStart) && Number.isInteger(fEnd) && fStart >= 1 && fEnd >= fStart && fEnd <= 4999) ? ((fEnd - fStart + 1) + (fEnd - fStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
       document.getElementById("fCount").textContent = fBadge;
 
       var mOn = document.getElementById("mEnabled").checked;
       document.getElementById("herrenCard").classList.toggle("is-off", !mOn);
       ["mStart", "mEnd", "mLabel"].forEach(function (id) { document.getElementById(id).disabled = !mOn; });
-      var mStart = parseInt(document.getElementById("mStart").value, 10);
-      var mEnd = parseInt(document.getElementById("mEnd").value, 10);
-      var mBadge = !mOn ? "Aus" : (!isNaN(mStart) && !isNaN(mEnd) && mStart >= 1 && mEnd >= mStart && mEnd <= 4999) ? ((mEnd - mStart + 1) + (mEnd - mStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
+      var mStart = document.getElementById("mStart").valueAsNumber;
+      var mEnd = document.getElementById("mEnd").valueAsNumber;
+      var mBadge = !mOn ? "Aus" : (Number.isInteger(mStart) && Number.isInteger(mEnd) && mStart >= 1 && mEnd >= mStart && mEnd <= 4999) ? ((mEnd - mStart + 1) + (mEnd - mStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
       document.getElementById("mCount").textContent = mBadge;
     }
     document.getElementById("themeToggle").addEventListener("click", function () {
@@ -1114,9 +1128,14 @@
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem("schaeffler-wichteln.theme", next); } catch (e) {}
     });
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    var approved = null;
+    var genButton = document.getElementById("qrGenBtn");
+    var discard = document.getElementById("discard");
+    var printNote = document.getElementById("printNote");
+    function saveState(key, seed) {
+      approved = {
+          key: key,
+          seed: seed,
           baseUrl: document.getElementById("baseUrl").value,
           qrLayout: document.getElementById("qrLayout").value,
           fEnabled: document.getElementById("fEnabled").checked,
@@ -1133,8 +1152,20 @@
           qrShowRef: document.getElementById("qrShowRef").checked,
           qrSplitGender: document.getElementById("qrSplitGender").checked,
           qrGiftTags: document.getElementById("qrGiftTags").checked
-        }));
-      } catch (e) {}
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(approved)); } catch (e) {}
+    }
+    function restoreFields(st, fromLegacy) {
+        ["baseUrl","qrLayout","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
+          if (id === "qrLayout" && fromLegacy) {
+            document.getElementById(id).value = "herma97x42";
+            return;
+          }
+          if (typeof st[id] === "string") document.getElementById(id).value = st[id];
+        });
+        ["fEnabled","mEnabled","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags"].forEach(function (id) {
+          if (typeof st[id] === "boolean") document.getElementById(id).checked = st[id];
+        });
     }
     function loadState() {
       try {
@@ -1146,16 +1177,8 @@
         }
         if (!raw) return;
         var st = JSON.parse(raw);
-        ["baseUrl","qrLayout","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
-          if (id === "qrLayout" && fromLegacy) {
-            document.getElementById(id).value = "herma97x42";
-            return;
-          }
-          if (typeof st[id] === "string") document.getElementById(id).value = st[id];
-        });
-        ["fEnabled","mEnabled","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags"].forEach(function (id) {
-          if (typeof st[id] === "boolean") document.getElementById(id).checked = st[id];
-        });
+        restoreFields(st, fromLegacy);
+        if (!fromLegacy && Number.isInteger(st.seed) && typeof st.key === "string") approved = st;
       } catch (e) {}
     }
 
@@ -1175,12 +1198,18 @@
     document.getElementById("qrDlgClose").addEventListener("click", function () { qrPreviewDialog.close(); });
     qrPreviewDialog.addEventListener("click", function (ev) { if (ev.target === qrPreviewDialog) qrPreviewDialog.close(); });
     document.getElementById("qrDlgCopy").addEventListener("click", function () {
-      if (!activePreview || !navigator.clipboard) return;
+      if (!activePreview) return;
+      function selectLink() {
+        var selection = window.getSelection();
+        selection.selectAllChildren(document.getElementById("qrDlgUrl"));
+        document.getElementById("qrDlgCopy").textContent = "Link markiert";
+      }
+      if (!navigator.clipboard) return selectLink();
       navigator.clipboard.writeText(activePreview.url).then(function () {
         var btn = document.getElementById("qrDlgCopy");
         btn.textContent = "Kopiert";
         setTimeout(function () { btn.textContent = "Kopieren"; }, 1800);
-      }).catch(function () {});
+      }).catch(selectLink);
     });
     document.getElementById("qrDlgDownload").addEventListener("click", function () {
       if (activePreview) {
@@ -1202,9 +1231,9 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
 
-    function shuffleArray(arr) {
+    function shuffleArray(arr, random) {
       for (var k = arr.length - 1; k > 0; k--) {
-        var r = Math.floor(Math.random() * (k + 1));
+        var r = Math.floor(random() * (k + 1));
         var tmp = arr[k]; arr[k] = arr[r]; arr[r] = tmp;
       }
     }
@@ -1214,9 +1243,14 @@
       return pages;
     }
 
-    function generateSheets() {
+    function restoreApproved() {
+      if (approved) restoreFields(approved, false);
+      generateSheets(false);
+    }
+    function generateSheets(requested) {
       syncDisabledInputs();
-      saveState();
+      genButton.disabled = true;
+      discard.hidden = !approved;
       showError("");
 
       var baseUrlRaw = document.getElementById("baseUrl").value.trim();
@@ -1233,11 +1267,11 @@
 
       var fEnabled = document.getElementById("fEnabled").checked;
       var mEnabled = document.getElementById("mEnabled").checked;
-      var fStart = parseInt(document.getElementById("fStart").value, 10);
-      var fEnd = parseInt(document.getElementById("fEnd").value, 10);
+      var fStart = document.getElementById("fStart").valueAsNumber;
+      var fEnd = document.getElementById("fEnd").valueAsNumber;
       var fLabel = document.getElementById("fLabel").value.trim() || "Damen";
-      var mStart = parseInt(document.getElementById("mStart").value, 10);
-      var mEnd = parseInt(document.getElementById("mEnd").value, 10);
+      var mStart = document.getElementById("mStart").valueAsNumber;
+      var mEnd = document.getElementById("mEnd").valueAsNumber;
       var mLabel = document.getElementById("mLabel").value.trim() || "Herren";
       var layout = document.getElementById("qrLayout").value;
       var cardTitle = document.getElementById("qrCardTitle").value.trim() || "Wichtel-Los";
@@ -1255,7 +1289,7 @@
       var damenItems = [];
       var damenTags = [];
       if (fEnabled) {
-        if (isNaN(fStart) || isNaN(fEnd) || fStart < 1 || fEnd < fStart || fEnd > 4999) {
+        if (!Number.isInteger(fStart) || !Number.isInteger(fEnd) || fStart < 1 || fEnd < fStart || fEnd > 4999) {
           showError("Bitte gültigen Zahlenbereich für Damen (1 bis 4999) eingeben.");
           return;
         }
@@ -1263,13 +1297,13 @@
           damenItems.push({ group: "damen", groupIdx: 0, label: fLabel, num: i });
           damenTags.push({ group: "damen", label: fLabel, num: i });
         }
-        if (shouldShuffle) shuffleArray(damenItems);
+
       }
 
       var herrenItems = [];
       var herrenTags = [];
       if (mEnabled) {
-        if (isNaN(mStart) || isNaN(mEnd) || mStart < 1 || mEnd < mStart || mEnd > 4999) {
+        if (!Number.isInteger(mStart) || !Number.isInteger(mEnd) || mStart < 1 || mEnd < mStart || mEnd > 4999) {
           showError("Bitte gültigen Zahlenbereich für Herren (1 bis 4999) eingeben.");
           return;
         }
@@ -1277,7 +1311,7 @@
           herrenItems.push({ group: "herren", groupIdx: 1, label: mLabel, num: j });
           herrenTags.push({ group: "herren", label: mLabel, num: j });
         }
-        if (shouldShuffle) shuffleArray(herrenItems);
+
       }
 
       var allItems = damenItems.concat(herrenItems);
@@ -1287,6 +1321,43 @@
       }
 
       try {
+        baseUrlObj.search = ""; baseUrlObj.hash = "";
+        QR.minVersion(baseUrlObj.toString() + "?l=0000");
+        var key = JSON.stringify([baseUrlRaw, fEnabled ? [fStart,fEnd] : null, mEnabled ? [mStart,mEnd] : null, shouldShuffle]);
+        var pending = !approved || approved.key !== key;
+        genButton.textContent = pending ? "QR-Codes erstellen" : shouldShuffle ? "Neu mischen" : "QR-Codes erstellt";
+        genButton.disabled = !pending && !shouldShuffle;
+        discard.hidden = !pending || !approved;
+        if (pending && !requested) {
+          document.getElementById("qrPrintBtn").disabled = true;
+          document.getElementById("qrCsvBtn").disabled = true;
+          document.getElementById("summaryBar").style.display = "none";
+          document.getElementById("sheets").replaceChildren();
+          printNote.textContent = approved ? "Änderungen bestätigen oder verwerfen, um wieder zu drucken." : "Erstelle die QR-Codes für die Druckvorschau.";
+          return;
+        }
+        if (requested) {
+          var count = allItems.length;
+          var question = pending ? count + (count === 1 ? " QR-Los erstellen?" : " QR-Lose erstellen?") : count + " Lose neu mischen?";
+          var detail = !approved ? "Die Druckbögen und die Kontrollliste werden erstellt."
+            : pending ? "Die bisherigen Druckbögen und die Kontrollliste werden ersetzt. Bereits gedruckte Codes bleiben gültig."
+            : "Nur die Reihenfolge auf den Druckbögen und in der Kontrollliste ändert sich. Die Losnummern bleiben gleich.";
+          if (!window.confirm(question + "\n\n" + detail)) {
+            restoreApproved();
+            return;
+          }
+        }
+        var seed = requested ? Math.floor(Math.random() * 4294967296) : approved.seed;
+        var state = seed;
+        function random() {
+          state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+          return state / 4294967296;
+        }
+        if (shouldShuffle) {
+          shuffleArray(damenItems, random);
+          shuffleArray(herrenItems, random);
+          allItems = damenItems.concat(herrenItems);
+        }
         var syncVer = 1;
         allItems.forEach(function (item) {
           item.token = encodeTicket(item.groupIdx, item.num);
@@ -1326,7 +1397,7 @@
         var giftSummary = includeGiftTags ? (' + <strong>' + allItems.length + ' Geschenk-Etiketten</strong>') : '';
         document.getElementById("summaryBar").innerHTML =
           '<span><strong>' + allItems.length + ' Lose</strong>' + giftSummary + ' (' + escapeHtml(partsTxt.join(" · ")) + ') auf <strong>' + totalPages + ' A4-' + (totalPages === 1 ? 'Seite' : 'Seiten') + '</strong></span>' +
-          '<span>Alle QR-Codes identisch: <strong>' + qrMm + '</strong> · Raster ' + modules + ' × ' + modules + ' Module (Version ' + syncVer + ')</span>';
+          '<span>Einheitliche QR-Größe <strong>' + qrMm + '</strong> · Raster ' + modules + ' × ' + modules + ' Module (Version ' + syncVer + ')</span>';
 
         var sheetsEl = document.getElementById("sheets");
         sheetsEl.innerHTML = "";
@@ -1558,21 +1629,22 @@
 
           sheetsEl.appendChild(sheet);
         });
+        saveState(key, seed);
+        discard.hidden = true;
+        genButton.disabled = !shouldShuffle;
+        genButton.textContent = shouldShuffle ? "Neu mischen" : "QR-Codes erstellt";
+        printNote.textContent = "Drucke die Bögen in Originalgröße (100 %) ohne Seitenränder.";
       } catch (err) {
         showError(err.message);
       }
     }
 
-    document.getElementById("qrGenBtn").addEventListener("click", generateSheets);
+    discard.addEventListener("click", restoreApproved);
+    genButton.addEventListener("click", function () { generateSheets(true); });
     document.getElementById("qrPrintBtn").addEventListener("click", function () { window.print(); });
-    ["qrLayout","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags","fEnabled","mEnabled","baseUrl","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
-      document.getElementById(id).addEventListener("change", generateSheets);
-    });
-    ["fStart","fEnd","mStart","mEnd"].forEach(function (id) {
-      document.getElementById(id).addEventListener("input", syncDisabledInputs);
-    });
+    document.querySelector(".controls").addEventListener("input", function () { generateSheets(false); });
     loadState();
-    generateSheets();
+    generateSheets(false);
   </script>
 </body>
 </html>

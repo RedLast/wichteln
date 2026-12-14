@@ -15,19 +15,22 @@ export function TicketPreviewModal({
   onTestLocally,
 }: TicketPreviewModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copyLabel, setCopyLabel] = useState('Kopieren');
+  const urlRef = useRef<HTMLPreElement>(null);
+  const resetCopy = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const dlg = dialogRef.current;
     if (!dlg) return;
     if (ticket) {
-      setCopied(false);
+      setCopyLabel('Kopieren');
       if (!dlg.open) {
         dlg.showModal();
       }
     } else if (dlg.open) {
       dlg.close();
     }
+    return () => window.clearTimeout(resetCopy.current);
   }, [ticket]);
 
   const handleDownloadPng = () => {
@@ -43,11 +46,13 @@ export function TicketPreviewModal({
     if (!ticket) return;
     try {
       await navigator.clipboard.writeText(ticket.url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setCopyLabel('Kopiert');
     } catch {
-      // Clipboard may be unavailable in restricted contexts
+      if (urlRef.current) window.getSelection()?.selectAllChildren(urlRef.current);
+      setCopyLabel('Link markiert');
     }
+    window.clearTimeout(resetCopy.current);
+    resetCopy.current = window.setTimeout(() => setCopyLabel('Kopieren'), 1800);
   };
 
   return (
@@ -94,7 +99,7 @@ export function TicketPreviewModal({
             </div>
 
           <div className="flex items-center gap-2 bg-[var(--input-bg)] border border-[var(--hairline)] rounded-[4px] px-3 py-2 mb-5">
-            <pre className="font-code text-[12px] text-[var(--text)] break-all whitespace-pre-wrap flex-1">
+            <pre ref={urlRef} className="min-w-0 font-code text-[12px] text-[var(--text)] break-all whitespace-pre-wrap flex-1">
               {ticket.url}
             </pre>
             <button
@@ -102,7 +107,7 @@ export function TicketPreviewModal({
               onClick={handleCopyUrl}
               className="shrink-0 min-h-[32px] px-2.5 text-[12px] font-bold rounded-[4px] bg-[var(--surface)] text-[var(--text)] border border-[var(--card-line)] cursor-pointer hover:border-[var(--green)] whitespace-nowrap"
             >
-              {copied ? 'Kopiert' : 'Kopieren'}
+              {copyLabel}
             </button>
           </div>
 

@@ -1,15 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { renderGuestPage } from '../../scripts/renderGuestPage';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeTicket, encodeTicket } from './ticketCodec';
 import { qrEncode, qrMinVersion, qrToSvgPath } from './qrEncoder';
-import { buildSheets, DEFAULT_GENERATOR_CONFIG } from './sheetBuilder';
+import { buildSheets, DEFAULT_GENERATOR_CONFIG, validateSheets, shuffleRng, ticketSetKey } from './sheetBuilder';
 import {
   buildOrgaCsv,
   buildStandaloneGeneratorHtml,
-  buildStandaloneIndexHtml,
 } from './standaloneExport';
 import {
-  clampProgress,
+  clampProgress, dragProgress, getTapProgress, getTapHapticPulse, TAP_UNLOCK_COUNT,
   computeUnboxMotion,
   getSliderHapticDetent,
   getUnboxStage,
@@ -21,9 +22,10 @@ import { buildSheetsPdf } from './pdfExporter';
 test('ticketCodec encodes and decodes Damen and Herren bijectively in 4 Base36 chars', () => {
   const seen = new Set<string>();
 
-  for (const num of [1, 2, 7, 42, 250, 1234, 4999]) {
+  for (let num = 1; num <= 4999; num++) {
     const damenCode = encodeTicket(0, num);
     assert.equal(damenCode.length, 4);
+    if (damenCode.startsWith('0')) assert.equal(decodeTicket(damenCode.slice(1)), null);
     assert.match(damenCode, /^[0-9a-z]{4}$/);
     assert.equal(seen.has(damenCode), false);
     seen.add(damenCode);
@@ -267,7 +269,6 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
 
   for (const state of [m0, m1, m2, m3, mDone]) {
     assert.equal(state.label, 'Schieben zum Öffnen');
-    assert.equal(state.hint, 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.');
   }
 
   // Haptic detents escalate smoothly from 18ms to 46ms across 12 tactile steps
@@ -283,25 +284,55 @@ test('unboxSlider stages and motion curves escalate smoothly from rest to finish
   assert.equal(hNearEnd.pulseMs, 46);
 });
 
-test('standaloneExport embeds Schaeffler logo, dark-only mode, release-to-open slider, and valid scripts', () => {
-  const html = buildStandaloneIndexHtml();
+test('taps accumulate without decay, partial drags cannot undo them', () => {
+  assert.equal(TAP_UNLOCK_COUNT, 10);
+  assert.equal(getTapProgress(-1), 0);
+  assert.equal(getTapProgress(10), 1);
+  assert.equal(getTapProgress(11), 1);
+  for (let i = 1; i < TAP_UNLOCK_COUNT; i++) {
+    const baseline = getTapProgress(i);
+    assert.equal(baseline, i / 10);
+    assert.ok(baseline < UNBOX_FINISH_THRESHOLD);
+    assert.equal(dragProgress(baseline, -180, 240, baseline), baseline);
+    assert.equal(dragProgress(baseline, 240, 240, baseline), 1);
+    if (i > 1) assert.ok(getTapHapticPulse(i) > getTapHapticPulse(i - 1));
+  }
+  assert.equal(dragProgress(0, 0, 240, 0), 0);
+  assert.equal(dragProgress(0, 230, 250, 0), UNBOX_FINISH_THRESHOLD);
+});
+
+test('same approved order survives styling, new layout, labels and gift tags', () => {
+  const cfg = DEFAULT_GENERATOR_CONFIG;
+  const modified = { ...cfg, cardTitle: 'Advent', layout: '2x3' as const, showRef: true, includeGiftTags: true };
+  const urls = (config: typeof cfg) => {
+    const result = buildSheets(config, shuffleRng(7213));
+    assert.ok(result.ok);
+    return result.pages.flat().map(item => item.url);
+  };
+  assert.deepEqual(urls(cfg), urls(modified));
+  assert.equal(ticketSetKey(cfg), ticketSetKey(modified));
+  for (const patch of [{ shuffle: false }, { baseUrl: 'https://example.com' },
+    { damen: { ...cfg.damen, end: 9 } }, { herren: { ...cfg.herren, enabled: false } }]) {
+    assert.notEqual(ticketSetKey(cfg), ticketSetKey({ ...cfg, ...patch }));
+  }
+  assert.equal(validateSheets({ ...cfg, damen: { ...cfg.damen, end: 1.2 } }).ok, false);
+  assert.equal(validateSheets({ ...cfg, baseUrl: 'https://example.com/' + 'a'.repeat(240) }).ok, false);
+});
+
+test('published guest page matches the shared controller, markup, artwork and offline font', () => {
+  const html = renderGuestPage();
+  assert.equal(readFileSync('docs/index.html', 'utf8'), html, 'Run npm run pages');
   assert.ok(html.includes('data:image/png;base64,'));
   assert.ok(html.includes('function decodeTicket'));
   assert.ok(html.includes('<html lang="de" data-theme="dark">'));
   assert.equal(html.includes('id="themeToggle"'), false);
   assert.ok(html.includes('[85, 90, 95, 105, 115, 130, 150, 175, 210, 260]'));
   assert.ok(html.includes('id="unboxTrack"'));
-  assert.ok(html.includes('--slider-fill: #A83B70'));
-  assert.ok(html.includes('--slider-fill: #2A648C'));
-  assert.ok(html.includes('function tickShake'));
-  assert.ok(html.includes('function fireDetentHaptic'));
-  assert.ok(html.includes('wichtel-ios-haptic-switch'));
-  assert.ok(html.includes('inp.setAttribute("switch", "")'));
-  assert.ok(html.includes('track.addEventListener("pointerup"'));
-  assert.ok(html.includes('gift-rays'));
-  assert.ok(html.includes('gift-tag-swing'));
-  assert.ok(html.includes('number-tick'));
-  assert.ok(html.includes('zone-corner-tl'));
+  for (const marker of ['navigator.vibrate', 'setAttribute("switch", "")', 'pointerup', 'pointercancel',
+    'lostpointercapture', 'tap-burst', 'tapHop', 'gift-rays', 'gift-tag-swing', 'number-tick', 'prefers-reduced-motion']) {
+    assert.ok(html.includes(marker), marker);
+  }
+  assert.doesNotMatch(html, /scene-flake|Schneekristall|fonts\.googleapis|fonts\.gstatic|10× antippen|\.click\(\)/);
   assert.equal(html.includes('roll-progress'), false);
   assert.equal(html.includes('unbox-tick'), false);
   assert.equal(html.includes('unbox-bars'), false);
@@ -322,6 +353,9 @@ test('standaloneExport embeds Schaeffler logo, dark-only mode, release-to-open s
 
 test('standaloneGeneratorHtml embeds valid script, dark default, gift tags, offline QR, CSV export, and zero removed labels', () => {
   const html = buildStandaloneGeneratorHtml(DEFAULT_GENERATOR_CONFIG);
+  assert.equal(readFileSync('public/generator.html', 'utf8'), html, 'Run npm run pages');
+  assert.ok(html.includes('window.confirm('));
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   assert.ok(html.includes('data:image/png;base64,'));
   assert.ok(html.includes('https://redlast.github.io/wichteln/'));
   assert.ok(html.includes('Wichtel-Kontrollliste.csv'));

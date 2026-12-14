@@ -30,11 +30,11 @@ export function encodeTicket(groupIdx: 0 | 1, num: number): string {
 }
 
 /**
- * Decodes and validates a tamper-proof 4-character ticket code.
+ * Decodes and validates a checksummed 4-character ticket code.
  * Returns null if the code is missing, malformed, out of range, or fails checksum verification.
  */
 export function decodeTicket(code: string | null | undefined): DecodedTicket | null {
-  if (!code || !/^[0-9a-z]{1,4}$/i.test(code.trim())) {
+  if (!code || !/^[0-9a-z]{4}$/i.test(code.trim())) {
     return null;
   }
   const mixed = parseInt(code.trim().toLowerCase(), 36);

@@ -106,10 +106,21 @@ export function chunkItems<T>(arr: T[], size: number): T[][] {
   return pages;
 }
 
-export function buildSheets(
-  config: GeneratorConfig,
-  rng: () => number = Math.random
-): SheetBuildResult {
+// Replay the approved permutation when a title, layout or print option changes.
+export function shuffleRng(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+export function ticketSetKey(config: GeneratorConfig) {
+  const range = (v: VariantConfig) => v.enabled ? [v.start, v.end] : null;
+  return JSON.stringify([config.baseUrl.trim(), range(config.damen), range(config.herren), config.shuffle]);
+}
+
+export function validateSheets(config: GeneratorConfig):
+  SheetBuildError | { ok: true; baseUrlObj: URL; isPlaceholderUrl: boolean; totalCount: number } {
   const trimmedUrl = config.baseUrl.trim();
   const isPlaceholderUrl = /DEIN-NAME/i.test(trimmedUrl);
 
@@ -139,66 +150,53 @@ export function buildSheets(
     };
   }
 
+  let totalCount = 0;
+  for (const [label, variant] of [['Damen', config.damen], ['Herren', config.herren]] as const) {
+    if (!variant.enabled) continue;
+    const { start, end } = variant;
+    if (!Number.isInteger(start) || !Number.isInteger(end) ||
+        start < MIN_TICKET_NUM || end < start || end > MAX_TICKET_NUM) {
+      return {
+        ok: false,
+        error: `Bitte gültigen Zahlenbereich für ${label} (${MIN_TICKET_NUM} bis ${MAX_TICKET_NUM}) eingeben.`,
+        isPlaceholderUrl,
+      };
+    }
+    totalCount += end - start + 1;
+  }
+  if (totalCount > MAX_TOTAL_TICKETS) {
+    return { ok: false, error: `Bitte maximal ${MAX_TOTAL_TICKETS} Lose gleichzeitig erzeugen.`, isPlaceholderUrl };
+  }
+  baseUrlObj.search = '';
+  baseUrlObj.hash = '';
+  // Every token is four ASCII characters. Validate capacity before asking to replace a set.
+  try {
+    qrMinVersion(baseUrlObj.toString() + '?l=0000');
+  } catch (error) {
+    return { ok: false, error: (error as Error).message, isPlaceholderUrl };
+  }
+  return { ok: true, baseUrlObj, isPlaceholderUrl, totalCount };
+}
+
+export function buildSheets(
+  config: GeneratorConfig,
+  rng: () => number = Math.random
+): SheetBuildResult {
+  const plan = validateSheets(config);
+  if (!plan.ok) return plan;
+  const { baseUrlObj, isPlaceholderUrl } = plan;
   const damenLabel = config.damen.label.trim() || 'Damen';
   const herrenLabel = config.herren.label.trim() || 'Herren';
 
-  type RawItem = { group: TicketGroup; groupIdx: 0 | 1; label: string; num: number };
-  let damenRaw: RawItem[] = [];
-  if (config.damen.enabled) {
-    const { start, end } = config.damen;
-    if (
-      !Number.isInteger(start) ||
-      !Number.isInteger(end) ||
-      start < MIN_TICKET_NUM ||
-      end < start ||
-      end > MAX_TICKET_NUM
-    ) {
-      return {
-        ok: false,
-        error: `Bitte gültigen Zahlenbereich für Damen (${MIN_TICKET_NUM} bis ${MAX_TICKET_NUM}) eingeben.`,
-        isPlaceholderUrl,
-      };
-    }
-    for (let i = start; i <= end; i++) {
-      damenRaw.push({ group: 'damen', groupIdx: 0, label: damenLabel, num: i });
-    }
-    if (config.shuffle) {
-      damenRaw = shuffleItems(damenRaw, rng);
-    }
+  function groupItems(group: TicketGroup, groupIdx: 0 | 1, label: string) {
+    const { enabled, start, end } = config[group];
+    const items = Array.from({ length: enabled ? end - start + 1 : 0 }, (_, index) =>
+      ({ group, groupIdx, label, num: start + index }));
+    return config.shuffle ? shuffleItems(items, rng) : items;
   }
-
-  let herrenRaw: RawItem[] = [];
-  if (config.herren.enabled) {
-    const { start, end } = config.herren;
-    if (
-      !Number.isInteger(start) ||
-      !Number.isInteger(end) ||
-      start < MIN_TICKET_NUM ||
-      end < start ||
-      end > MAX_TICKET_NUM
-    ) {
-      return {
-        ok: false,
-        error: `Bitte gültigen Zahlenbereich für Herren (${MIN_TICKET_NUM} bis ${MAX_TICKET_NUM}) eingeben.`,
-        isPlaceholderUrl,
-      };
-    }
-    for (let j = start; j <= end; j++) {
-      herrenRaw.push({ group: 'herren', groupIdx: 1, label: herrenLabel, num: j });
-    }
-    if (config.shuffle) {
-      herrenRaw = shuffleItems(herrenRaw, rng);
-    }
-  }
-
+  const damenRaw = groupItems('damen', 0, damenLabel);
+  const herrenRaw = groupItems('herren', 1, herrenLabel);
   const combinedRaw = [...damenRaw, ...herrenRaw];
-  if (combinedRaw.length > MAX_TOTAL_TICKETS) {
-    return {
-      ok: false,
-      error: `Bitte maximal ${MAX_TOTAL_TICKETS} Lose gleichzeitig erzeugen.`,
-      isPlaceholderUrl,
-    };
-  }
 
   try {
     let syncVersion = 1;

@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileCode, FileDown, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import { SCHAEFFLER_LOGO_DATA_URI } from '../utils/schaefflerLogo';
-import { downloadSheetsPdf } from '../utils/pdfExporter';
 import {
-  buildSheets,
+  buildSheets, shuffleRng, ticketSetKey, validateSheets,
   DEFAULT_GENERATOR_CONFIG,
   type GeneratedTicket,
   type GeneratorConfig,
@@ -12,7 +11,6 @@ import {
 import {
   buildOrgaCsv,
   buildStandaloneGeneratorHtml,
-  buildStandaloneIndexHtml,
   triggerTextDownload,
 } from '../utils/standaloneExport';
 import {
@@ -100,7 +98,7 @@ function computeRangeCount(enabled: boolean, start: number, end: number): number
 const STORAGE_KEY = 'schaeffler-wichteln.generator.v2';
 const LEGACY_STORAGE_KEY = 'schaeffler-wichteln.generator.v1';
 
-function loadSavedConfig(): GeneratorConfig {
+function loadSavedConfig(): GeneratorConfig & { shuffleSeed?: number } {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -142,8 +140,20 @@ function loadSavedConfig(): GeneratorConfig {
 }
 
 export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
-  const [config, setConfig] = useState<GeneratorConfig>(() => loadSavedConfig());
-  const [shuffleSeed, setShuffleSeed] = useState(0);
+  const [saved] = useState(loadSavedConfig);
+  const [config, setDraft] = useState<GeneratorConfig>(saved);
+  const [approved, setApproved] = useState(() => Number.isInteger(saved.shuffleSeed)
+    ? { config: saved as GeneratorConfig, seed: saved.shuffleSeed! }
+    : null);
+  const setConfig = (change: (current: GeneratorConfig) => GeneratorConfig) => {
+    const next = change(config);
+    setDraft(next);
+    if (approved && ticketSetKey(next) === ticketSetKey(approved.config)) {
+      setApproved({ ...approved, config: next });
+    }
+  };
+  const pending = !approved || ticketSetKey(config) !== ticketSetKey(approved.config);
+  const plan = useMemo(() => validateSheets(config), [config]);
   const [previewTicket, setPreviewTicket] = useState<GeneratedTicket | null>(null);
   const [printNote, setPrintNote] = useState<string | null>(null);
   const printNoteTimerRef = useRef<number | null>(null);
@@ -155,17 +165,38 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
   }, []);
 
   useEffect(() => {
+    if (pending || !plan.ok) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...config, shuffleSeed: approved.seed }));
     } catch {
-      // Ignore storage quota / private mode failures
+      // The current set remains usable without local storage.
     }
-  }, [config]);
+  }, [config, pending, plan, approved]);
 
   const buildResult = useMemo(() => {
-    void shuffleSeed;
-    return buildSheets(config);
-  }, [config, shuffleSeed]);
+    if (!plan.ok) return plan;
+    if (pending) return { ok: false as const, error: '', isPlaceholderUrl: plan.isPlaceholderUrl };
+    return buildSheets(config, shuffleRng(approved.seed));
+  }, [config, pending, plan, approved]);
+
+  const generate = () => {
+    if (!plan.ok) return;
+    const count = plan.totalCount;
+    const question = pending
+      ? `${count} QR-${count === 1 ? 'Los' : 'Lose'} erstellen?`
+      : `${count} Lose neu mischen?`;
+    const detail = !approved
+      ? 'Die Druckbögen und die Kontrollliste werden erstellt.'
+      : pending
+        ? 'Die bisherigen Druckbögen und die Kontrollliste werden ersetzt. Bereits gedruckte Codes bleiben gültig.'
+        : 'Nur die Reihenfolge auf den Druckbögen und in der Kontrollliste ändert sich. Die Losnummern bleiben gleich.';
+    if (!window.confirm(question + '\n\n' + detail)) {
+      if (approved && pending) setDraft(approved.config);
+      return;
+    }
+    setApproved({ config, seed: Math.floor(Math.random() * 4294967296) });
+    setPrintNote(null);
+  };
 
   const updateVariant = (
     variant: 'damen' | 'herren',
@@ -182,7 +213,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
     field: 'start' | 'end',
     rawValue: string
   ) => {
-    const parsed = rawValue === '' ? Number.NaN : Number.parseInt(rawValue, 10);
+    const parsed = rawValue === '' ? Number.NaN : Number(rawValue);
     updateVariant(variant, { [field]: parsed });
   };
 
@@ -194,8 +225,9 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
     }, 5500);
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     if (!buildResult.ok) return;
+    const { downloadSheetsPdf } = await import('../utils/pdfExporter');
     downloadSheetsPdf(buildResult, config);
     flashPrintNote('Farbige A4-PDF heruntergeladen – einfach öffnen und mit 100 % Skalierung drucken.');
   };
@@ -213,8 +245,9 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
     );
   };
 
-  const handleDownloadStandaloneIndex = () => {
-    triggerTextDownload(buildStandaloneIndexHtml(), 'index.html');
+  const handleDownloadStandaloneIndex = async () => {
+    const { default: html } = await import('../../docs/index.html?raw');
+    triggerTextDownload(html, 'index.html');
   };
 
   const summaryParts: string[] = [];
@@ -230,19 +263,19 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
   return (
     <div className="print-workspace flex-1 flex flex-col bg-[var(--workspace-bg)]">
       {/* Control Panel (hidden during print) */}
-      <div className="no-print w-full max-w-[1120px] mx-auto px-5 pt-7 pb-5">
-        <section className="bg-[var(--surface)] border border-[var(--card-line)] rounded-[8px] p-6">
+      <div className="no-print w-full max-w-[1120px] mx-auto px-3 sm:px-5 pt-5 pb-5">
+        <section className="bg-[var(--surface)] border border-[var(--card-line)] rounded-[8px] p-4 sm:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
             <div className="text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--accent-text)]">
-              Weihnachtsfeier · Lokaler QR-Druckbogen-Generator
+              QR-Druckbogen
             </div>
             <span className="text-[12px] text-[var(--text-muted)]">
-              A4 Hochformat · Offline-QR · Keine Datenspeicherung
+              A4 Hochformat · Lokale Einstellungen
             </span>
           </div>
 
           <h1 className="text-[24px] font-normal text-[var(--text)] leading-[1.25] mb-5">
-            Wichtel-Lose für GitHub Pages erzeugen
+            Wichtel-Lose erstellen
           </h1>
 
           {/* Placeholder URL Hinweis */}
@@ -259,7 +292,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
           )}
 
           {/* Inline validation error (never window.alert) */}
-          {!buildResult.ok && (
+          {!buildResult.ok && buildResult.error && (
             <div
               role="alert"
               className="border border-[var(--error-text)] bg-[var(--surface)] rounded-[6px] px-4 py-3 mb-4 text-[13px] text-[var(--text)]"
@@ -272,15 +305,15 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
           )}
 
           {/* Row 1: GitHub Pages URL & A4 Format */}
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_270px] gap-4 mb-5">
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_320px] gap-4 mb-5">
             <label className="flex flex-col gap-1.5 text-[12px] font-bold text-[var(--text)]">
-              <span>Deine GitHub-Pages-URL (zeigt auf die hochgeladene index.html)</span>
+              <span>Link zur Losseite (GitHub Pages)</span>
               <input
                 type="url"
                 value={config.baseUrl}
                 onChange={(e) => setConfig((prev) => ({ ...prev, baseUrl: e.target.value }))}
                 placeholder="https://name.github.io/wichteln/"
-                className="h-[38px] px-3 text-[14px] font-normal bg-[var(--input-bg)] text-[var(--text)] border border-[var(--input-border)] rounded-[4px]"
+                className="min-w-0 w-full h-[38px] px-3 text-[14px] font-normal bg-[var(--input-bg)] text-[var(--text)] border border-[var(--input-border)] rounded-[4px]"
               />
             </label>
 
@@ -291,9 +324,9 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, layout: e.target.value as SheetLayout }))
                 }
-                className="h-[38px] px-3 text-[14px] font-normal bg-[var(--input-bg)] text-[var(--text)] border border-[var(--input-border)] rounded-[4px]"
+                className="min-w-0 w-full h-[38px] px-3 text-[14px] font-normal bg-[var(--input-bg)] text-[var(--text)] border border-[var(--input-border)] rounded-[4px]"
               >
-                <option value="herma97x42">HERMA 97 × 42,3 mm (12 Etiketten · 2 × 6)</option>
+                <option value="herma97x42">HERMA 97 × 42,3 mm · 12 Lose</option>
                 <option value="3x3">9 Lose (3 × 3 · QR 37 mm)</option>
                 <option value="2x3">6 Karten (2 × 3 · QR 44 mm)</option>
               </select>
@@ -301,7 +334,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
           </div>
 
           {/* Two Variants: Damen & Herren */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-5 mb-5 border-y border-[var(--hairline)]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 py-5 mb-5 border-y border-[var(--hairline)]">
             {/* Damen Panel */}
             {(() => {
               const damenCount = computeRangeCount(
@@ -351,7 +384,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                     </div>
                   </div>
                   <div
-                    className={`px-4 pb-4 grid grid-cols-[76px_76px_1fr] gap-2.5 items-end transition-opacity ${
+                    className={`px-4 pb-4 grid grid-cols-2 sm:grid-cols-[76px_76px_minmax(0,1fr)] gap-2.5 items-end transition-opacity ${
                       config.damen.enabled ? '' : 'opacity-45'
                     }`}
                   >
@@ -379,7 +412,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                         className="w-full h-[36px] px-2.5 text-[14px] font-normal tabular-nums bg-[var(--input-bg)] text-[var(--text)] border border-[var(--input-border)] rounded-[4px]"
                       />
                     </label>
-                    <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-muted)] min-w-0">
+                    <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-muted)] min-w-0 col-span-2 sm:col-span-1">
                       <span>Beschriftung auf Los</span>
                       <input
                         type="text"
@@ -443,7 +476,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                     </div>
                   </div>
                   <div
-                    className={`px-4 pb-4 grid grid-cols-[76px_76px_1fr] gap-2.5 items-end transition-opacity ${
+                    className={`px-4 pb-4 grid grid-cols-2 sm:grid-cols-[76px_76px_minmax(0,1fr)] gap-2.5 items-end transition-opacity ${
                       config.herren.enabled ? '' : 'opacity-45'
                     }`}
                   >
@@ -471,7 +504,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                         className="w-full h-[36px] px-2.5 text-[14px] font-normal tabular-nums bg-[var(--input-bg)] text-[var(--text)] border border-[var(--input-border)] rounded-[4px]"
                       />
                     </label>
-                    <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-muted)] min-w-0">
+                    <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-muted)] min-w-0 col-span-2 sm:col-span-1">
                       <span>Beschriftung auf Los</span>
                       <input
                         type="text"
@@ -488,7 +521,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
           </div>
 
           {/* Row 2: Card Title & Event Line */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
             <label className="flex flex-col gap-1.5 text-[12px] font-bold text-[var(--text)]">
               <span>Titel auf jedem Los</span>
               <input
@@ -510,15 +543,15 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
           </div>
 
           {/* Options */}
-          <div className="flex flex-wrap gap-x-6 gap-y-2.5 mb-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 mb-5">
             <label className="inline-flex items-center gap-2 text-[13px] text-[var(--text)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={config.shuffle}
                 onChange={(e) => setConfig((prev) => ({ ...prev, shuffle: e.target.checked }))}
-                className="w-4 h-4 accent-[#00893D]"
+                className="shrink-0 w-4 h-4 accent-[#00893D]"
               />
-              <span>Nummern je Variante mischen (Blind-Ziehung)</span>
+              <span>Lose je Gruppe mischen</span>
             </label>
 
             <label className="inline-flex items-center gap-2 text-[13px] text-[var(--text)] cursor-pointer">
@@ -526,9 +559,9 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                 type="checkbox"
                 checked={config.showRef}
                 onChange={(e) => setConfig((prev) => ({ ...prev, showRef: e.target.checked }))}
-                className="w-4 h-4 accent-[#00893D]"
+                className="shrink-0 w-4 h-4 accent-[#00893D]"
               />
-              <span>Lösungsnummer klein unten rechts drucken (für Orga)</span>
+              <span>Losnummer aufdrucken (nur für die Orga)</span>
             </label>
 
             <label className="inline-flex items-center gap-2 text-[13px] text-[var(--text)] cursor-pointer">
@@ -536,9 +569,9 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                 type="checkbox"
                 checked={config.splitGender}
                 onChange={(e) => setConfig((prev) => ({ ...prev, splitGender: e.target.checked }))}
-                className="w-4 h-4 accent-[#00893D]"
+                className="shrink-0 w-4 h-4 accent-[#00893D]"
               />
-              <span>Herren auf neuer A4-Seite beginnen</span>
+              <span>Herren auf neuer Seite beginnen</span>
             </label>
 
             <label className="inline-flex items-center gap-2 text-[13px] text-[var(--text)] cursor-pointer">
@@ -548,21 +581,27 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, includeGiftTags: e.target.checked }))
                 }
-                className="w-4 h-4 accent-[#00893D]"
+                className="shrink-0 w-4 h-4 accent-[#00893D]"
               />
-              <span>Passende Geschenk-Etiketten (Nr. 1–N) für Geschenke mitdrucken</span>
+              <span>Passende Geschenk-Etiketten mitdrucken</span>
             </label>
           </div>
 
+          {pending && approved && (
+            <button type="button" className="mb-3 text-sm underline cursor-pointer" onClick={() => setDraft(approved.config)}>
+              Änderungen verwerfen
+            </button>
+          )}
           {/* Primary Action Row */}
           <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-[var(--hairline)]">
             <button
               type="button"
-              onClick={() => setShuffleSeed((n) => n + 1)}
-              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 text-sm font-bold rounded-[4px] bg-[var(--green)] text-white border border-[var(--green)] cursor-pointer hover:opacity-92 whitespace-nowrap"
+              onClick={generate}
+              disabled={!plan.ok || (!pending && !config.shuffle)}
+              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 text-sm font-bold rounded-[4px] bg-[var(--green)] text-white border border-[var(--green)] cursor-pointer hover:opacity-92 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
             >
               <RefreshCw size={15} strokeWidth={2} />
-              <span>Neu mischen / Aktualisieren</span>
+              <span>{pending ? 'QR-Codes erstellen' : config.shuffle ? 'Neu mischen' : 'QR-Codes erstellt'}</span>
             </button>
 
             <button
@@ -582,8 +621,9 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
               role="status"
               aria-live="polite"
             >
-              {printNote ??
-                'Erzeugt eine farbige A4-Druck-PDF – zum Drucken 100 % Skalierung wählen.'}
+              {pending
+                ? approved ? 'Änderungen bestätigen oder verwerfen, um wieder zu drucken.' : 'Erstelle die QR-Codes für die Druckvorschau.'
+                : printNote ?? 'Drucke die PDF in Originalgröße (100 %).'}
             </span>
           </div>
 
@@ -646,7 +686,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                 </strong>
               </span>
               <span>
-                Alle QR-Codes identisch:{' '}
+                Einheitliche QR-Größe{' '}
                 <strong className="text-[var(--text)] font-bold">{buildResult.qrSizeMm}</strong> · Raster{' '}
                 {buildResult.modules} × {buildResult.modules} Module (Version {buildResult.syncVersion})
               </span>

@@ -65,26 +65,6 @@ function SceneBackdrop({ isHerren }: { isHerren: boolean }) {
         )}
       </g>
 
-      {/* Two geometric 6-point snowflakes */}
-      <g className="scene-flake-left">
-        <path
-          d="M104.5 28.5L123.5 39.5 M108.1 30.6L104.5 31.6 M108.1 30.6L107.1 27.0 M119.9 37.4L123.5 36.4 M119.9 37.4L120.9 41.0 M114.0 23.0L114.0 45.0 M114.0 27.2L111.4 24.5 M114.0 27.2L116.6 24.5 M114.0 40.8L116.6 43.5 M114.0 40.8L111.4 43.5 M123.5 28.5L104.5 39.5 M119.9 30.6L120.9 27.0 M119.9 30.6L123.5 31.6 M108.1 37.4L107.1 41.0 M108.1 37.4L104.5 36.4"
-          stroke="var(--ill-star)"
-          strokeWidth="1.45"
-          strokeLinecap="round"
-        />
-        <circle cx="114" cy="34" r="1.6" fill="var(--gold)" />
-      </g>
-      <g className="scene-flake-right">
-        <path
-          d="M198.7 31.5L221.3 44.5 M203.0 34.0L198.8 35.1 M203.0 34.0L201.9 29.7 M217.0 42.0L221.2 40.9 M217.0 42.0L218.1 46.3 M210.0 25.0L210.0 51.0 M210.0 29.9L206.9 26.8 M210.0 29.9L213.1 26.8 M210.0 46.1L213.1 49.2 M210.0 46.1L206.9 49.2 M221.3 31.5L198.7 44.5 M217.0 34.0L218.1 29.7 M217.0 34.0L221.2 35.1 M203.0 42.0L201.9 46.3 M203.0 42.0L198.8 40.9"
-          stroke="var(--ill-star)"
-          strokeWidth="1.45"
-          strokeLinecap="round"
-        />
-        <circle cx="210" cy="38" r="1.8" fill="var(--gold)" />
-      </g>
-
       {/* Four-point faceted gold & star sparkles */}
       <g className="scene-stars-top">
         <polygon points="160,12 162.2,18.2 168.5,20.5 162.2,22.8 160,29 157.8,22.8 151.5,20.5 157.8,18.2" fill="var(--gold)" />
@@ -100,12 +80,12 @@ function SceneBackdrop({ isHerren }: { isHerren: boolean }) {
 export function HerrenSceneSvg() {
   return (
     <svg
-      className="w-full max-w-[320px] h-auto block overflow-visible"
+      className="christmas-svg"
       viewBox="0 0 320 176"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Weihnachtsgrafik mit Wintertannen, Schneekristallen und Wichtelgeschenk"
+      aria-label="Weihnachtsgrafik mit Wintertannen und Wichtelgeschenk"
     >
       <SceneBackdrop isHerren={true} />
 
@@ -154,12 +134,12 @@ export function HerrenSceneSvg() {
 export function DamenSceneSvg() {
   return (
     <svg
-      className="w-full max-w-[320px] h-auto block overflow-visible"
+      className="christmas-svg"
       viewBox="0 0 320 176"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Weihnachtsgrafik mit Weihnachtssternen, Schneekristallen und Wichtelgeschenk"
+      aria-label="Weihnachtsgrafik mit Weihnachtssternen und Wichtelgeschenk"
     >
       <SceneBackdrop isHerren={false} />
 
@@ -247,60 +227,60 @@ function GiftBoxParts() {
       {/* Hero Wrapped Gift Box with flat two-tone architectural shading, 4-loop bow & swinging gift tag */}
       <g className="scene-gift">
         {/* Base Box Body */}
-        <rect x="120" y="96" width="80" height="58" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" strokeWidth="2" />
+        <rect x="120" y="96" width="80" height="58" rx="3" fill="var(--paper)" stroke="var(--paper-edge)" strokeWidth="2" />
         {/* Flat architectural right-half depth panel (zero gradient) */}
-        <rect x="160" y="97" width="39" height="56" rx="2" fill="var(--ill-fill)" />
+        <rect x="160" y="97" width="39" height="56" rx="2" fill="var(--paper-shade)" />
         {/* Crisp subtle wrapping stripes on lower box */}
-        <line x1="132" y1="98" x2="132" y2="152" stroke="var(--hairline)" strokeWidth="1" />
-        <line x1="143" y1="98" x2="143" y2="152" stroke="var(--hairline)" strokeWidth="1" />
-        <line x1="177" y1="98" x2="177" y2="152" stroke="var(--hairline)" strokeWidth="1" />
-        <line x1="188" y1="98" x2="188" y2="152" stroke="var(--hairline)" strokeWidth="1" />
+        <line x1="132" y1="98" x2="132" y2="152" stroke="var(--paper-stripe)" strokeWidth="1" />
+        <line x1="143" y1="98" x2="143" y2="152" stroke="var(--paper-stripe)" strokeWidth="1" />
+        <line x1="177" y1="98" x2="177" y2="152" stroke="var(--paper-stripe)" strokeWidth="1" />
+        <line x1="188" y1="98" x2="188" y2="152" stroke="var(--paper-stripe)" strokeWidth="1" />
 
         {/* Cross Ribbons */}
-        <rect className="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ill-accent)" />
-        <rect x="120" y="119" width="80" height="12" fill="var(--ill-accent)" />
+        <rect className="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ribbon)" />
+        <rect x="120" y="119" width="80" height="12" fill="var(--ribbon)" />
         {/* Crisp gold edge trim along ribbon center */}
-        <line x1="160" y1="97" x2="160" y2="153" stroke="var(--gold)" strokeWidth="1" strokeDasharray="2 3" opacity="0.7" />
+        <line x1="160" y1="97" x2="160" y2="153" stroke="var(--ribbon-fold)" strokeWidth="1" strokeDasharray="2 3" opacity="0.7" />
         {/* Re-stroke clean box perimeter */}
-        <rect x="120" y="96" width="80" height="58" rx="3" stroke="var(--ill-primary)" strokeWidth="2" />
+        <rect x="120" y="96" width="80" height="58" rx="3" stroke="var(--paper-edge)" strokeWidth="2" />
 
         {/* Lid + Layered Satin Bow + Swinging Gift Tag */}
         <g className="gift-lid">
-          <rect x="114" y="79" width="92" height="17" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" strokeWidth="2" />
-          <rect x="160" y="80" width="45" height="15" rx="2" fill="var(--ill-fill)" />
-          <rect x="153" y="79" width="14" height="17" fill="var(--ill-accent)" />
-          <rect x="114" y="79" width="92" height="17" rx="3" stroke="var(--ill-primary)" strokeWidth="2" />
+          <rect x="114" y="79" width="92" height="17" rx="3" fill="var(--paper)" stroke="var(--paper-edge)" strokeWidth="2" />
+          <rect x="160" y="80" width="45" height="15" rx="2" fill="var(--paper-shade)" />
+          <rect x="153" y="79" width="14" height="17" fill="var(--ribbon)" />
+          <rect x="114" y="79" width="92" height="17" rx="3" stroke="var(--paper-edge)" strokeWidth="2" />
 
           {/* Flowing cut ribbon tails */}
-          <path d="M 156 79 L 142 93 L 147 93 L 158 81 Z" fill="var(--ill-accent)" />
-          <path d="M 164 79 L 178 93 L 173 93 L 162 81 Z" fill="var(--ill-accent)" />
+          <path d="M 156 79 L 142 93 L 147 93 L 158 81 Z" fill="var(--ribbon)" />
+          <path d="M 164 79 L 178 93 L 173 93 L 162 81 Z" fill="var(--ribbon)" />
 
           {/* Outer bow loops */}
           <path
             d="M 160 78 C 146 53, 121 58, 130 73 C 135 79, 150 78, 160 78 Z"
-            fill="var(--ill-fill)"
-            stroke="var(--ill-accent)"
+            fill="var(--ribbon)"
+            stroke="var(--ribbon-edge)"
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
           <path
             d="M 160 78 C 174 53, 199 58, 190 73 C 185 79, 170 78, 160 78 Z"
-            fill="var(--ill-fill)"
-            stroke="var(--ill-accent)"
+            fill="var(--ribbon)"
+            stroke="var(--ribbon-edge)"
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
           {/* Inner pleated bow loops */}
           <path
             d="M 158 77 C 149 64, 136 66, 141 74 C 144 77, 152 77, 158 77 Z"
-            fill="var(--surface)"
-            stroke="var(--gold)"
+            fill="var(--ribbon-fold)"
+            stroke="var(--ribbon-fold)"
             strokeWidth="1.25"
           />
           <path
             d="M 162 77 C 171 64, 184 66, 179 74 C 176 77, 168 77, 162 77 Z"
-            fill="var(--surface)"
-            stroke="var(--gold)"
+            fill="var(--ribbon-fold)"
+            stroke="var(--ribbon-fold)"
             strokeWidth="1.25"
           />
 
@@ -329,7 +309,7 @@ function GiftBoxParts() {
 export function OrnamentDividerSvg({ isHerren }: { isHerren: boolean }) {
   return (
     <svg
-      className="w-[220px] h-6 mx-auto mb-4 block"
+      className="ornament-divider"
       viewBox="0 0 220 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -341,12 +321,11 @@ export function OrnamentDividerSvg({ isHerren }: { isHerren: boolean }) {
       <path className="draw-line" d="M146 12l7-5M146 12l7 5M160 12l6-4M160 12l6 4" stroke="var(--ill-star)" strokeWidth="1.5" strokeLinecap="round" />
       <g transform="translate(98 0)">
         {isHerren ? (
-          <path
-            d="M5.1 8.0L18.9 16.0 M7.7 9.5L5.1 10.2 M7.7 9.5L7.0 6.9 M16.3 14.5L18.9 13.8 M16.3 14.5L17.0 17.1 M12.0 4.0L12.0 20.0 M12.0 7.0L10.1 5.1 M12.0 7.0L13.9 5.1 M12.0 17.0L13.9 18.9 M12.0 17.0L10.1 18.9 M18.9 8.0L5.1 16.0 M16.3 9.5L17.0 6.9 M16.3 9.5L18.9 10.2 M7.7 14.5L7.0 17.1 M7.7 14.5L5.1 13.8"
-            stroke="var(--ill-primary)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
+          <g stroke="var(--ill-primary)" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M12 5 6 13h3l-5 6h16l-5-6h3z" fill="var(--ill-fill)" />
+            <path d="M12 19v3" />
+            <circle cx="12" cy="3" r="1.65" fill="var(--gold)" stroke="none" />
+          </g>
         ) : (
           <>
             <polygon
@@ -369,7 +348,7 @@ export function OrnamentDividerSvg({ isHerren }: { isHerren: boolean }) {
 export function ZoneSparks() {
   const s = (vars: Record<string, string>): CSSProperties => vars as CSSProperties;
   return (
-    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+    <div className="zone-sparks" aria-hidden="true">
       <svg className="spark" style={{ left: '16%', top: '22%', ...s({ '--tx': '-22px', '--ty': '-18px', '--d': '0.03s' }) }} viewBox="0 0 14 14">
         <polygon points="7,1 8.8,5.2 13,7 8.8,8.8 7,13 5.2,8.8 1,7 5.2,5.2" fill="var(--gold)" />
       </svg>

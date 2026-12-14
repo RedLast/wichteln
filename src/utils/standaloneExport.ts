@@ -11,7 +11,7 @@ function escapeHtmlAttr(value: string): string {
 
 /**
  * Generates an Excel-friendly (UTF-8 BOM, semicolon-delimited) organizer checklist CSV
- * mapping every generated ticket to its tamper-proof 4-character code and URL.
+ * mapping every generated ticket to its checksummed 4-character code and URL.
  */
 export function buildOrgaCsv(result: SheetBuildSuccess): string {
   const rows: string[] = ['Seite;Variante;Losnummer;Code;URL'];
@@ -24,615 +24,31 @@ export function buildOrgaCsv(result: SheetBuildSuccess): string {
   return '\uFEFF' + rows.join('\r\n') + '\r\n';
 }
 
-/**
- * Generates the completely self-contained static index.html for GitHub Pages
- * (embedded #00893D Schaeffler logo, Damen/Herren themes, dark-only mode, release-to-open slider, haptics).
- */
-export function buildStandaloneIndexHtml(): string {
+/** Wrap the same ticket markup, styles and controller used in the organiser preview. */
+export function buildStandaloneIndexHtml(assets: {
+  shell: string;
+  templates: string;
+  css: string;
+  script: string;
+  license: string;
+}): string {
   return `<!DOCTYPE html>
 <html lang="de" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1815" />
   <title>Weihnachtsfeier · Wichtel-Los</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --green: #00893D;
-      --forest-100: #00603B;
-      --emerald-dark: #3FC28A;
-      --berry-100: #8E245C;
-      --berry-60: #C98AA9;
-      --berry-20: #F5E6EE;
-      --berry-dark: #E08CB5;
-      --navy-100: #1C3F5E;
-      --pigeon-60: #8AAEC6;
-      --pigeon-20: #E4EDF5;
-      --frost-dark: #7EB6D9;
-      --gold: #B8862D;
-      --chili-100: #B4232C;
-      --chili-50: #E58F93;
-      --ink: #222926;
-      --ink-muted: #5B6661;
-      --carbon-80: #7A8680;
-      --carbon-60: #9AA9A2;
-      --carbon-40: #C4CEC9;
-      --carbon-20: #DFE6E2;
-      --page-bg: #FFFFFF;
-      --surface: #FFFFFF;
-      --topbar-bg: #FFFFFF;
-      --zone-bg: #E6F2EC;
-      --zone-border: rgba(0, 96, 59, 0.16);
-      --band-bg: #E6F2EC;
-      --band-stroke: #82B99D;
-      --band-highlight: var(--forest-100);
-      --text: var(--ink);
-      --text-muted: var(--ink-muted);
-      --accent-text: var(--forest-100);
-      --hairline: var(--carbon-20);
-      --card-line: var(--carbon-40);
-      --error-text: var(--chili-100);
-      --ill-primary: var(--forest-100);
-      --ill-accent: var(--green);
-      --ill-fill: #E6F2EC;
-      --ill-star: #66A089;
-      --ill-detail: var(--gold);
-      --slider-fill: var(--forest-100);
-      --slider-thumb: var(--green);
-      --slider-thumb-border: rgba(255, 255, 255, 0.35);
-      --slider-fg: #FFFFFF;
-    }
-    [data-variant="damen"] {
-      --zone-bg: var(--berry-20);
-      --zone-border: rgba(142, 36, 92, 0.2);
-      --band-bg: var(--berry-20);
-      --band-stroke: var(--berry-60);
-      --band-highlight: var(--berry-100);
-      --accent-text: var(--berry-100);
-      --ill-primary: var(--berry-100);
-      --ill-fill: var(--berry-20);
-      --ill-star: var(--berry-60);
-      --ill-detail: var(--gold);
-      --slider-fill: #8E245C;
-      --slider-thumb: #AB3372;
-      --slider-thumb-border: rgba(255, 255, 255, 0.42);
-      --slider-fg: #FFFFFF;
-    }
-    [data-variant="herren"] {
-      --zone-bg: var(--pigeon-20);
-      --zone-border: rgba(28, 63, 94, 0.2);
-      --band-bg: var(--pigeon-20);
-      --band-stroke: var(--pigeon-60);
-      --band-highlight: var(--navy-100);
-      --accent-text: var(--navy-100);
-      --ill-primary: var(--navy-100);
-      --ill-fill: var(--pigeon-20);
-      --ill-star: var(--pigeon-60);
-      --ill-detail: var(--chili-100);
-      --slider-fill: #1C3F5E;
-      --slider-thumb: #2C5C85;
-      --slider-thumb-border: rgba(255, 255, 255, 0.42);
-      --slider-fg: #FFFFFF;
-    }
-    [data-theme="dark"] {
-      --page-bg: #0E1311;
-      --surface: #161E1B;
-      --topbar-bg: #000000;
-      --zone-bg: #152921;
-      --zone-border: rgba(63, 194, 138, 0.26);
-      --band-bg: #152921;
-      --band-stroke: rgba(63, 194, 138, 0.34);
-      --band-highlight: var(--emerald-dark);
-      --text: #F2EFE9;
-      --text-muted: #9AA9A2;
-      --accent-text: var(--emerald-dark);
-      --hairline: #26332E;
-      --card-line: #32433C;
-      --error-text: var(--chili-50);
-      --gold: #DFB15B;
-      --ill-primary: var(--emerald-dark);
-      --ill-fill: #1A3127;
-      --ill-star: #6DA88E;
-      --ill-detail: var(--gold);
-      --slider-fill: #1E6B4C;
-      --slider-thumb: #2A8A62;
-      --slider-thumb-border: #82D9B3;
-      --slider-fg: #FFFFFF;
-    }
-    [data-theme="dark"][data-variant="damen"] {
-      --zone-bg: #261820;
-      --zone-border: rgba(224, 140, 181, 0.28);
-      --band-bg: #261820;
-      --band-stroke: rgba(224, 140, 181, 0.34);
-      --band-highlight: var(--berry-dark);
-      --accent-text: var(--berry-dark);
-      --ill-primary: var(--berry-dark);
-      --ill-fill: #341F2B;
-      --ill-star: #B8799A;
-      --ill-detail: var(--gold);
-      --slider-fill: #A83B70;
-      --slider-thumb: #C9528C;
-      --slider-thumb-border: #F0B6D2;
-      --slider-fg: #FFFFFF;
-    }
-    [data-theme="dark"][data-variant="herren"] {
-      --zone-bg: #15222E;
-      --zone-border: rgba(126, 182, 217, 0.28);
-      --band-bg: #15222E;
-      --band-stroke: rgba(126, 182, 217, 0.34);
-      --band-highlight: var(--frost-dark);
-      --accent-text: var(--frost-dark);
-      --ill-primary: var(--frost-dark);
-      --ill-fill: #1C2E3E;
-      --ill-star: #7FA5BE;
-      --ill-detail: var(--chili-50);
-      --slider-fill: #2A648C;
-      --slider-thumb: #3D80AE;
-      --slider-thumb-border: #A8D4EE;
-      --slider-fg: #FFFFFF;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { min-height: 100dvh; font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page-bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
-    body { display: flex; flex-direction: column; }
-    .skip-link { position: absolute; left: -9999px; top: 0; background: var(--green); color: #FFFFFF; padding: 8px 16px; font-weight: 700; text-decoration: none; z-index: 100; }
-    .skip-link:focus { left: 16px; top: 12px; border-radius: 4px; }
-    .topbar { background: var(--topbar-bg); border-bottom: 1px solid var(--hairline); }
-    .topbar-inner { max-width: 640px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand-group { display: flex; align-items: center; min-width: 0; }
-    .logo-slot { display: flex; align-items: center; padding: 16px 16px 16px 0; flex-shrink: 0; }
-    .brand-logo { display: block; width: 126px; height: auto; }
-    .brand-divider { width: 1px; height: 28px; background: var(--hairline); flex-shrink: 0; }
-    .app-identity { padding-left: 16px; line-height: 1.2; }
-    .app-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); }
-    .app-name { font-size: 15px; font-weight: 400; color: var(--text); }
-    .btn:focus-visible, .gift-btn:focus-visible, .unbox-track:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-    .pattern-wrap { position: relative; background: var(--band-bg); }
-    .pattern-band { overflow: hidden; padding: 14px 0 18px; user-select: none; display: flex; flex-direction: column; gap: 2px; }
-    .pattern-row { display: flex; justify-content: center; white-space: nowrap; font-weight: 900; font-size: clamp(23px, 6.2vw, 36px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.35px var(--band-stroke); paint-order: stroke fill; }
-    .pattern-row.offset-1 { transform: translateX(-3%); }
-    .pattern-row.offset-3 { transform: translateX(3%); }
-    .pattern-highlight { color: var(--band-highlight); -webkit-text-stroke: 0; }
-    .marker-container { max-width: 640px; margin: 0 auto; padding: 0 20px; position: relative; height: 0; }
-    .cd-marker { position: absolute; left: 20px; top: -7px; width: 126px; height: 14px; background: var(--slider-fill); }
-    .main { flex: 1; width: 100%; max-width: 500px; margin: 0 auto; padding: 32px 20px 44px; }
-    .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
-    .eyebrow strong { color: var(--accent-text); font-weight: 700; margin-right: 6px; }
-    h1 { font-size: clamp(28px, 6.8vw, 34px); font-weight: 400; line-height: 1.2; margin-bottom: 20px; }
-    .card { background: var(--surface); border: 1px solid var(--card-line); border-radius: 8px; position: relative; overflow: hidden; }
-    .card-accent-bar { height: 3px; width: 100%; background: var(--accent-text); }
-    .card-body { padding: 24px 20px; }
-    .scene-wrap { display: flex; justify-content: center; margin-bottom: 20px; }
-    .gift-btn { background: transparent; border: none; padding: 0; cursor: pointer; width: 100%; max-width: 320px; display: block; border-radius: 4px; transition: transform 0.16s ease; }
-    .gift-btn:active:not(:disabled) { transform: scale(0.985); }
-    .christmas-svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .scene-gift, .deco-tree { transform-box: fill-box; transform-origin: center bottom; }
-    .deco-ornament, .scene-flake-left, .scene-flake-right, .scene-stars-top { transform-box: fill-box; transform-origin: center center; }
-    .scene-bauble-left, .scene-bauble-right { transform-box: fill-box; transform-origin: center top; }
-    .gift-tag-swing { transform-box: fill-box; transform-origin: left top; }
-    .gift-rays { opacity: 0; transform-box: fill-box; transform-origin: center bottom; }
-    .gift-lid { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-    @media (hover: hover) { .gift-btn:hover:not(:disabled) .gift-lid { transform: translateY(-4px) rotate(-1.5deg); } }
-    .is-shaking .gift-lid { transition: none; }
-    .gift-ribbon-v { transform-box: fill-box; transform-origin: center center; }
-    .burst-stars { opacity: 0; transform-box: fill-box; transform-origin: center center; }
-    .is-opening .scene-gift { animation: giftLaunch 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .is-opening .gift-lid { animation: lidSpring 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .is-opening .gift-ribbon-v { animation: ribbonRelease 0.36s ease-out forwards; }
-    .is-opening .gift-rays { animation: rayBurst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .is-opening .burst-stars { animation: starBurst 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .is-opening .scene-deco-left, .is-opening .scene-deco-right { animation: decoBounce 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    @keyframes giftLaunch { 0% { transform: scale(1.06, 0.91); } 26% { transform: translateY(-7px) scale(0.96, 1.05); } 60% { transform: translateY(0) scale(1.02, 0.98); } 100% { transform: translateY(0) scale(1, 1); } }
-    @keyframes lidSpring { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 30% { transform: translateY(-28px) rotate(-8deg); opacity: 1; } 100% { transform: translateY(-56px) rotate(-18deg); opacity: 0; } }
-    @keyframes ribbonRelease { 0% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1.42); opacity: 0; } }
-    @keyframes rayBurst { 0% { opacity: 0.4; transform: scale(0.65); } 35% { opacity: 1; transform: scale(1.18); } 100% { opacity: 0; transform: scale(1.38) translateY(-10px); } }
-    @keyframes starBurst { 0% { opacity: 0; transform: scale(0.45); } 28% { opacity: 1; } 100% { opacity: 0; transform: scale(1.48) translateY(-18px); } }
-    @keyframes decoBounce { 0% { transform: translateY(0); } 40% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
-    .unbox-track { position: relative; height: 54px; border-radius: 6px; background: var(--zone-bg); border: 1px solid var(--zone-border); overflow: hidden; touch-action: none; user-select: none; cursor: pointer; transition: border-color 0.18s ease; }
-    .unbox-track[data-stage="3"] { border-color: var(--gold); }
-    .unbox-fill { position: absolute; top: 0; left: 0; bottom: 0; background: var(--slider-fill); pointer-events: none; width: 0; }
-    .unbox-thumb { position: absolute; top: 3px; left: 3px; width: 46px; height: 46px; border-radius: 4px; background: var(--slider-thumb); border: 1.5px solid var(--slider-thumb-border); color: var(--slider-fg); display: flex; align-items: center; justify-content: center; cursor: grab; z-index: 3; }
-    .unbox-thumb:active { cursor: grabbing; }
-    .unbox-track[data-stage="3"] .unbox-thumb { border-color: var(--gold); }
-    .unbox-fill.is-spring, .unbox-thumb.is-spring, .unbox-label-invert.is-spring { transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    .unbox-label-base, .unbox-label-invert { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 56px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; pointer-events: none; white-space: nowrap; }
-    .unbox-label-base { color: var(--accent-text); z-index: 1; }
-    .unbox-label-invert { color: var(--slider-fg); z-index: 2; clip-path: inset(0 100% 0 0); }
-    .unbox-finish { position: absolute; top: 8px; bottom: 8px; right: 14px; display: flex; align-items: center; gap: 5px; pointer-events: none; z-index: 1; }
-    .unbox-finish-bar { width: 2px; height: 100%; background: var(--gold); opacity: 0.72; }
-    .revealed { display: none; text-align: center; position: relative; }
-    .revealed.visible { display: block; animation: focusIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes focusIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .ornament-divider { width: 220px; height: 24px; margin: 0 auto 16px; display: block; }
-    .draw-line { stroke-dasharray: 90; stroke-dashoffset: 90; }
-    .revealed.visible .draw-line { animation: strokeDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards; }
-    @keyframes strokeDraw { to { stroke-dashoffset: 0; } }
-    .number-zone { position: relative; background: var(--zone-bg); border: 1px solid var(--zone-border); border-radius: 8px; padding: 24px 16px 26px; margin-bottom: 20px; overflow: hidden; }
-    .zone-corner { position: absolute; width: 10px; height: 10px; opacity: 0.65; pointer-events: none; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease; }
-    .zone-corner-tl { top: 8px; left: 8px; border-top: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
-    .zone-corner-tr { top: 8px; right: 8px; border-top: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
-    .zone-corner-bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
-    .zone-corner-br { bottom: 8px; right: 8px; border-bottom: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
-    .number-zone.spark-go .zone-corner { opacity: 1; animation: cornerLock 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
-    @keyframes cornerLock { 0% { transform: scale(1); } 45% { transform: scale(1.32); } 100% { transform: scale(1); } }
-    .number-caption { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 10px; }
-    .number-slot { overflow: hidden; padding: 4px 0; }
-    .big-number { font-size: clamp(84px, 24vw, 120px); font-weight: 900; line-height: 1; color: var(--accent-text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: inline-block; }
-    .big-number.is-rolling { color: var(--text); }
-    .big-number.number-tick { animation: numberTick 0.085s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    @keyframes numberTick { 0% { transform: translateY(11px) scale(0.95); opacity: 0.82; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
-    .big-number.pop-land { animation: springPop 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
-    @keyframes springPop { 0% { transform: scale(0.78); opacity: 0.75; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-    .zone-sparks { position: absolute; inset: 0; pointer-events: none; }
-    .spark { position: absolute; width: 11px; height: 11px; opacity: 0; }
-    .number-zone.spark-go .spark { animation: sparkPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards; }
-    @keyframes sparkPop { 0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); } 35% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1) rotate(45deg); } 100% { opacity: 0; transform: translate(calc(var(--tx) * 1.45), calc(var(--ty) * 1.45)) scale(0.6) rotate(90deg); } }
-    .gift-meta { margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--text); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 20px; font-family: inherit; font-size: 15px; font-weight: 700; border-radius: 4px; cursor: pointer; }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--card-line); font-weight: 400; transition: border-color 0.16s ease; }
-    .btn-secondary:hover { border-color: var(--accent-text); }
-    .msg-head { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--error-text); margin-bottom: 8px; }
-    .msg-body { font-size: 15px; color: var(--text); }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-    @media (prefers-reduced-motion: reduce) {
-      .gift-btn, .gift-lid { transition: none !important; }
-      .is-opening .scene-gift, .is-opening .gift-lid, .is-opening .gift-ribbon-v, .is-opening .gift-rays, .is-opening .burst-stars, .is-opening .scene-deco-left, .is-opening .scene-deco-right, .revealed.visible, .revealed.visible .draw-line, .big-number.number-tick, .big-number.pop-land, .number-zone.spark-go .spark, .number-zone.spark-go .zone-corner { animation: none !important; }
-      .draw-line { stroke-dashoffset: 0 !important; }
-    }
-  </style>
+  <!-- Generated with npm run pages. Noto Sans font license:
+${assets.license.replaceAll('--', '—')} -->
+  <style>${assets.css}</style>
 </head>
-<body>
+<body class="guest-document">
   <a class="skip-link" href="#inhalt">Zum Inhalt</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-group">
-        <div class="logo-slot"><img src="${SCHAEFFLER_LOGO_DATA_URI}" alt="Schaeffler" class="brand-logo" width="560" height="64" /></div>
-        <div class="brand-divider" aria-hidden="true"></div>
-        <div class="app-identity"><div class="app-eyebrow">Weihnachtsfeier</div><div class="app-name">Wichteln</div></div>
-      </div>
-    </div>
-  </header>
-  <div class="pattern-wrap" aria-hidden="true">
-    <div class="pattern-band">
-      <div class="pattern-row offset-1"><span>WEIHNACHTEN » WICHTELN » ADVENTSZEIT » WEIHNACHTEN » WICHTELN »</span></div>
-      <div class="pattern-row"><span>WICHTELN » <span class="pattern-highlight" id="bandHighlight">» WEIHNACHTSFEIER</span> » WICHTELN »</span></div>
-      <div class="pattern-row offset-3"><span>ADVENTSZEIT » WEIHNACHTEN » WICHTELN » ADVENTSZEIT » WEIHNACHTEN »</span></div>
-    </div>
-    <div class="marker-container"><div class="cd-marker"></div></div>
-  </div>
-  <main id="inhalt" class="main">
-    <div class="eyebrow" id="pageEyebrow"><strong>2026</strong>WEIHNACHTSFEIER · WICHTELN</div>
-    <h1 id="pageTitle">Dein Wichtel-Los</h1>
-    <div id="liveRegion" class="sr-only" aria-live="polite"></div>
-    <section class="card" id="ticketCard"></section>
-  </main>
-  <script>
-    var IOS_HAPTIC_ID = "wichtel-ios-haptic-switch";
-    var iosHapticLabel = null;
-    var iosPatternTimers = [];
-    function ensureIosHapticLabel() {
-      if (!document.body) return null;
-      if (iosHapticLabel && document.body.contains(iosHapticLabel)) return iosHapticLabel;
-      var inp = document.getElementById(IOS_HAPTIC_ID);
-      if (!inp) {
-        inp = document.createElement("input");
-        inp.id = IOS_HAPTIC_ID;
-        inp.type = "checkbox";
-        inp.setAttribute("switch", "");
-        inp.tabIndex = -1;
-        inp.setAttribute("aria-hidden", "true");
-        inp.style.cssText = "position:fixed;top:0;left:0;margin:0;opacity:0.0001;pointer-events:none;z-index:-1;";
-        document.body.appendChild(inp);
-      }
-      var lb = document.createElement("label");
-      lb.htmlFor = IOS_HAPTIC_ID;
-      lb.setAttribute("aria-hidden", "true");
-      lb.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.0001;pointer-events:none;z-index:-1;";
-      document.body.appendChild(lb);
-      iosHapticLabel = lb;
-      return lb;
-    }
-    function vibrate(p) {
-      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-        try {
-          return Boolean(navigator.vibrate(p));
-        } catch (e) {
-          return false;
-        }
-      }
-      var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-      if (!isTouch) return false;
-      var lb = ensureIosHapticLabel();
-      if (!lb) return false;
-      iosPatternTimers.forEach(function (id) { clearTimeout(id); });
-      iosPatternTimers = [];
-      try {
-        lb.click();
-        if (Array.isArray(p) && p.length >= 3) {
-          var elapsed = 0;
-          for (var i = 0; i + 2 < p.length; i += 2) {
-            elapsed += Math.max(45, (p[i] || 20) + (p[i + 1] || 25));
-            iosPatternTimers.push(setTimeout(function () { try { lb.click(); } catch (e) {} }, elapsed));
-          }
-        }
-      } catch (e) {}
-      return false;
-    }
-    var MOD = 1048576, INV_MULT = 600785, XOR_KEY = 0x5A3C7;
-    function decodeTicket(code) {
-      if (!code || !/^[0-9a-z]{1,4}$/i.test(code)) return null;
-      var mixed = parseInt(code.toLowerCase(), 36);
-      if (isNaN(mixed) || mixed < 0 || mixed >= MOD) return null;
-      var packed = ((mixed ^ XOR_KEY) * INV_MULT) % MOD;
-      var val = Math.floor(packed / 100), checksum = packed % 100;
-      if (val < 1 || val > 9999 || (val * 37 + 13) % 97 !== checksum) return null;
-      if (val <= 4999) return { group: "damen", label: "Damen", num: val };
-      if (val >= 5001) return { group: "herren", label: "Herren", num: val - 5000 };
-      return null;
-    }
-    var ticket = decodeTicket(new URLSearchParams(window.location.search).get("l"));
-    var card = document.getElementById("ticketCard"), live = document.getElementById("liveRegion");
-    var giftBox = '<g class="gift-rays"><line x1="160" y1="82" x2="160" y2="42" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/><line x1="148" y1="84" x2="128" y2="50" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/><line x1="172" y1="84" x2="192" y2="50" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/><line x1="138" y1="88" x2="112" y2="68" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linecap="round"/><line x1="182" y1="88" x2="208" y2="68" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linecap="round"/></g>' +
-      '<g class="burst-stars"><polygon points="160,34 162.8,41.2 170,44 162.8,46.8 160,54 157.2,46.8 150,44 157.2,41.2" fill="var(--gold)"/><polygon points="122,48 124,53 129,55 124,57 122,62 120,57 115,55 120,53" fill="var(--ill-primary)"/><polygon points="198,48 200,53 205,55 200,57 198,62 196,57 191,55 196,53" fill="var(--ill-primary)"/><rect x="135" y="42" width="5.5" height="5.5" fill="var(--gold)" transform="rotate(45 137.75 44.75)"/><rect x="180" y="42" width="5.5" height="5.5" fill="var(--ill-accent)" transform="rotate(45 182.75 44.75)"/><circle cx="108" cy="68" r="2.6" fill="var(--gold)"/><circle cx="212" cy="68" r="2.6" fill="var(--ill-accent)"/></g>' +
-      '<g class="scene-gift"><rect x="120" y="96" width="80" height="58" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2"/><rect x="160" y="97" width="39" height="56" rx="2" fill="var(--ill-fill)"/><line x1="132" y1="98" x2="132" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="143" y1="98" x2="143" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="177" y1="98" x2="177" y2="152" stroke="var(--hairline)" stroke-width="1"/><line x1="188" y1="98" x2="188" y2="152" stroke="var(--hairline)" stroke-width="1"/><rect class="gift-ribbon-v" x="153" y="96" width="14" height="58" fill="var(--ill-accent)"/><rect x="120" y="119" width="80" height="12" fill="var(--ill-accent)"/><line x1="160" y1="97" x2="160" y2="153" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/><rect x="120" y="96" width="80" height="58" rx="3" stroke="var(--ill-primary)" stroke-width="2"/>' +
-      '<g class="gift-lid"><rect x="114" y="79" width="92" height="17" rx="3" fill="var(--surface)" stroke="var(--ill-primary)" stroke-width="2"/><rect x="160" y="80" width="45" height="15" rx="2" fill="var(--ill-fill)"/><rect x="153" y="79" width="14" height="17" fill="var(--ill-accent)"/><rect x="114" y="79" width="92" height="17" rx="3" stroke="var(--ill-primary)" stroke-width="2"/><path d="M156 79 L142 93 L147 93 L158 81 Z" fill="var(--ill-accent)"/><path d="M164 79 L178 93 L173 93 L162 81 Z" fill="var(--ill-accent)"/><path d="M160 78 C146 53, 121 58, 130 73 C135 79, 150 78, 160 78 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round"/><path d="M160 78 C174 53, 199 58, 190 73 C185 79, 170 78, 160 78 Z" fill="var(--ill-fill)" stroke="var(--ill-accent)" stroke-width="2.2" stroke-linejoin="round"/><path d="M158 77 C149 64, 136 66, 141 74 C144 77, 152 77, 158 77 Z" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.25"/><path d="M162 77 C171 64, 184 66, 179 74 C176 77, 168 77, 162 77 Z" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.25"/><g class="gift-tag-swing"><line x1="164" y1="78" x2="181" y2="91" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/><polygon points="180,89 194,95 190,111 174,104 176,92" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="180.5" cy="93.5" r="1.3" fill="var(--gold)"/><polygon points="184,99 185.2,101.6 187.8,102.5 185.2,103.5 184,106 182.8,103.5 180.2,102.5 182.8,101.6" fill="var(--ill-primary)"/></g><rect x="155.5" y="73.5" width="9" height="9" rx="2" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.4"/></g></g>';
-    function buildBackdrop(isHerren) {
-      var bL = isHerren ? '<polygon points="34,34 40,42 34,51 28,42" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="34" cy="42" r="2" fill="var(--gold)"/>' : '<rect x="31.5" y="32" width="5" height="3" rx="1" fill="var(--gold)"/><circle cx="34" cy="43" r="8" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5"/><path d="M27 43 L34 39 L41 43 L34 47 Z" stroke="var(--gold)" stroke-width="1.1" fill="none"/>';
-      var bR = isHerren ? '<polygon points="286,38 291,45 286,53 281,45" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="286" cy="45" r="1.8" fill="var(--ill-detail)"/>' : '<rect x="283.5" y="36" width="5" height="3" rx="1" fill="var(--gold)"/><circle cx="286" cy="46" r="7" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.5"/><circle cx="286" cy="46" r="2.2" fill="var(--gold)"/>';
-      return '<path d="M44 154 A116 116 0 0 1 276 154" stroke="var(--hairline)" stroke-width="1" stroke-dasharray="3 4"/><line x1="16" y1="154" x2="304" y2="154" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round"/><path d="M28 154 Q44 148 60 154" fill="var(--ill-fill)" stroke="var(--hairline)" stroke-width="1.1"/><path d="M256 154 Q274 147 292 154" fill="var(--ill-fill)" stroke="var(--hairline)" stroke-width="1.1"/>' +
-        '<g class="scene-bauble-left"><line x1="34" y1="8" x2="34" y2="34" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/>' + bL + '</g>' +
-        '<g class="scene-bauble-right"><line x1="286" y1="8" x2="286" y2="38" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/>' + bR + '</g>' +
-        '<g class="scene-flake-left"><path d="M104.5 28.5L123.5 39.5 M108.1 30.6L104.5 31.6 M108.1 30.6L107.1 27.0 M119.9 37.4L123.5 36.4 M119.9 37.4L120.9 41.0 M114.0 23.0L114.0 45.0 M114.0 27.2L111.4 24.5 M114.0 27.2L116.6 24.5 M114.0 40.8L116.6 43.5 M114.0 40.8L111.4 43.5 M123.5 28.5L104.5 39.5 M119.9 30.6L120.9 27.0 M119.9 30.6L123.5 31.6 M108.1 37.4L107.1 41.0 M108.1 37.4L104.5 36.4" stroke="var(--ill-star)" stroke-width="1.45" stroke-linecap="round"/><circle cx="114" cy="34" r="1.6" fill="var(--gold)"/></g>' +
-        '<g class="scene-flake-right"><path d="M198.7 31.5L221.3 44.5 M203.0 34.0L198.8 35.1 M203.0 34.0L201.9 29.7 M217.0 42.0L221.2 40.9 M217.0 42.0L218.1 46.3 M210.0 25.0L210.0 51.0 M210.0 29.9L206.9 26.8 M210.0 29.9L213.1 26.8 M210.0 46.1L213.1 49.2 M210.0 46.1L206.9 49.2 M221.3 31.5L198.7 44.5 M217.0 34.0L218.1 29.7 M217.0 34.0L221.2 35.1 M203.0 42.0L201.9 46.3 M203.0 42.0L198.8 40.9" stroke="var(--ill-star)" stroke-width="1.45" stroke-linecap="round"/><circle cx="210" cy="38" r="1.8" fill="var(--gold)"/></g>' +
-        '<g class="scene-stars-top"><polygon points="160,12 162.2,18.2 168.5,20.5 162.2,22.8 160,29 157.8,22.8 151.5,20.5 157.8,18.2" fill="var(--gold)"/><polygon points="78,24 79.4,28 83.5,29.5 79.4,31 78,35 76.6,31 72.5,29.5 76.6,28" fill="var(--ill-star)"/><polygon points="244,20 245.4,24 249.5,25.5 245.4,27 244,31 242.6,27 238.5,25.5 242.6,24" fill="var(--gold)"/><circle cx="137" cy="24" r="1.5" fill="var(--ill-star)"/><circle cx="184" cy="26" r="1.5" fill="var(--gold)"/></g>';
-    }
-    var herrenSceneSvg = '<svg class="christmas-svg" viewBox="0 0 320 176" fill="none" role="img" aria-label="Weihnachtsgrafik mit Wintertannen, Schneekristallen und Wichtelgeschenk">' + buildBackdrop(true) +
-      '<g class="scene-deco-left deco-tree"><polygon points="68,54 87,84 68,84" fill="var(--ill-fill)"/><polygon points="68,72 96,110 68,110" fill="var(--ill-fill)"/><polygon points="68,94 104,138 68,138" fill="var(--ill-fill)"/><polygon points="68,54 49,84 87,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="55,84 40,110 96,110 81,84" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="48,110 32,138 104,138 88,110" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><path d="M52 94 Q68 102 84 94" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M43 122 Q68 132 93 122" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" fill="none"/><rect x="63" y="138" width="10" height="16" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8"/><polygon points="68,36 70.5,42.5 77,45 70.5,47.5 68,54 65.5,47.5 59,45 65.5,42.5" fill="var(--gold)"/><circle cx="57" cy="102" r="3.1" fill="var(--ill-detail)"/><circle cx="79" cy="126" r="3.1" fill="var(--gold)"/><circle cx="51" cy="128" r="2.7" fill="var(--ill-accent)"/><circle cx="74" cy="77" r="2.2" fill="var(--gold)"/></g>' +
-      '<g class="scene-deco-right deco-tree"><polygon points="254,70 270,96 254,96" fill="var(--ill-fill)"/><polygon points="254,86 277,118 254,118" fill="var(--ill-fill)"/><polygon points="254,106 283,140 254,140" fill="var(--ill-fill)"/><polygon points="254,70 238,96 270,96" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="244,96 231,118 277,118 264,96" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="238,118 225,140 283,140 270,118" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><path d="M241 106 Q254 113 267 106" stroke="var(--gold)" stroke-width="1.1" stroke-linecap="round" fill="none"/><rect x="250" y="140" width="8" height="14" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8"/><polygon points="254,58 255.8,62.5 260,64 255.8,65.5 254,70 252.2,65.5 248,64 252.2,62.5" fill="var(--gold)"/><circle cx="246" cy="129" r="2.9" fill="var(--gold)"/><circle cx="264" cy="111" r="2.7" fill="var(--ill-accent)"/><circle cx="261" cy="131" r="2.4" fill="var(--ill-detail)"/></g>' + giftBox + '</svg>';
-    var damenSceneSvg = '<svg class="christmas-svg" viewBox="0 0 320 176" fill="none" role="img" aria-label="Weihnachtsgrafik mit Weihnachtssternen, Schneekristallen und Wichtelgeschenk">' + buildBackdrop(false) +
-      '<g class="scene-deco-left deco-ornament"><circle cx="64" cy="108" r="30" stroke="var(--ill-star)" stroke-width="1.4" stroke-dasharray="3.5 3.5"/><circle cx="64" cy="108" r="22" stroke="var(--hairline)" stroke-width="1"/><polygon points="46,90 61,102 82,90 70,105 82,126 67,114 46,126 58,111" fill="var(--ill-fill)" stroke="var(--ill-star)" stroke-width="1.35" stroke-linejoin="round"/><polygon points="64,81 70.5,101.5 91,108 70.5,114.5 64,135 57.5,114.5 37,108 57.5,101.5" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="64" cy="108" r="5" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.6"/><circle cx="64" cy="108" r="2.2" fill="var(--gold)"/><circle cx="64" cy="75" r="2.6" fill="var(--gold)"/><circle cx="64" cy="141" r="2.6" fill="var(--gold)"/><circle cx="31" cy="108" r="2.4" fill="var(--ill-accent)"/><circle cx="97" cy="108" r="2.4" fill="var(--ill-accent)"/></g>' +
-      '<g class="scene-deco-right deco-ornament"><circle cx="256" cy="114" r="23" stroke="var(--ill-star)" stroke-width="1.4" stroke-dasharray="3 3"/><polygon points="243,101 254,109 269,101 261,112 269,127 258,119 243,127 251,116" fill="var(--ill-fill)" stroke="var(--ill-star)" stroke-width="1.2" stroke-linejoin="round"/><polygon points="256,93 261.2,108.8 277,114 261.2,119.2 256,135 250.8,119.2 235,114 250.8,108.8" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="256" cy="114" r="3.6" fill="var(--gold)"/><circle cx="256" cy="88" r="2.2" fill="var(--ill-accent)"/><circle cx="256" cy="140" r="2.2" fill="var(--ill-accent)"/><circle cx="230" cy="114" r="2" fill="var(--gold)"/><circle cx="282" cy="114" r="2" fill="var(--gold)"/></g>' + giftBox + '</svg>';
-    function buildDividerSvg(isHerren) {
-      var c = isHerren ? '<path d="M5.1 8.0L18.9 16.0 M7.7 9.5L5.1 10.2 M7.7 9.5L7.0 6.9 M16.3 14.5L18.9 13.8 M16.3 14.5L17.0 17.1 M12.0 4.0L12.0 20.0 M12.0 7.0L10.1 5.1 M12.0 7.0L13.9 5.1 M12.0 17.0L13.9 18.9 M12.0 17.0L10.1 18.9 M18.9 8.0L5.1 16.0 M16.3 9.5L17.0 6.9 M16.3 9.5L18.9 10.2 M7.7 14.5L7.0 17.1 M7.7 14.5L5.1 13.8" stroke="var(--ill-primary)" stroke-width="1.5" stroke-linecap="round"/>' : '<polygon points="12,3 14.2,9.8 21,12 14.2,14.2 12,21 9.8,14.2 3,12 9.8,9.8" fill="var(--ill-fill)" stroke="var(--ill-primary)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="var(--gold)"/>';
-      return '<svg class="ornament-divider" viewBox="0 0 220 24" fill="none" aria-hidden="true"><line class="draw-line" x1="86" y1="12" x2="10" y2="12" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round"/><line class="draw-line" x1="134" y1="12" x2="210" y2="12" stroke="var(--hairline)" stroke-width="1.5" stroke-linecap="round"/><path class="draw-line" d="M74 12l-7-5M74 12l-7 5M60 12l-6-4M60 12l-6 4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round"/><path class="draw-line" d="M146 12l7-5M146 12l7 5M160 12l6-4M160 12l6 4" stroke="var(--ill-star)" stroke-width="1.5" stroke-linecap="round"/><g transform="translate(98 0)">' + c + '</g><circle cx="88" cy="12" r="2.4" fill="var(--gold)"/><circle cx="132" cy="12" r="2.4" fill="var(--gold)"/></svg>';
-    }
-    var sparksHtml = '<div class="zone-sparks" aria-hidden="true">' +
-      '<svg class="spark" style="left:16%;top:22%;--tx:-22px;--ty:-18px;--d:0.03s" viewBox="0 0 14 14"><polygon points="7,1 8.8,5.2 13,7 8.8,8.8 7,13 5.2,8.8 1,7 5.2,5.2" fill="var(--gold)"/></svg>' +
-      '<svg class="spark" style="right:16%;top:20%;--tx:22px;--ty:-18px;--d:0.07s" viewBox="0 0 14 14"><polygon points="7,1 8.8,5.2 13,7 8.8,8.8 7,13 5.2,8.8 1,7 5.2,5.2" fill="var(--ill-primary)"/></svg>' +
-      '<svg class="spark" style="left:12%;bottom:24%;--tx:-20px;--ty:16px;--d:0.12s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.4" fill="var(--gold)"/></svg>' +
-      '<svg class="spark" style="right:12%;bottom:24%;--tx:20px;--ty:16px;--d:0.15s" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.4" fill="var(--ill-accent)"/></svg>' +
-      '<svg class="spark" style="left:30%;top:14%;--tx:-14px;--ty:-20px;--d:0.09s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--ill-star)" transform="rotate(45 6 6)"/></svg>' +
-      '<svg class="spark" style="right:30%;top:14%;--tx:14px;--ty:-20px;--d:0.05s" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="var(--gold)" transform="rotate(45 6 6)"/></svg>' +
-      '<svg class="spark" style="left:22%;top:52%;--tx:-26px;--ty:-4px;--d:0.11s" viewBox="0 0 12 12"><rect x="2" y="4.5" width="8" height="3" rx="1" fill="var(--ill-accent)" transform="rotate(-24 6 6)"/></svg>' +
-      '<svg class="spark" style="right:22%;top:52%;--tx:26px;--ty:-4px;--d:0.13s" viewBox="0 0 12 12"><rect x="2" y="4.5" width="8" height="3" rx="1" fill="var(--gold)" transform="rotate(24 6 6)"/></svg>' +
-      '<svg class="spark" style="left:42%;bottom:16%;--tx:-10px;--ty:18px;--d:0.16s" viewBox="0 0 12 12"><polygon points="6,1 7.4,4.6 11,6 7.4,7.4 6,11 4.6,7.4 1,6 4.6,4.6" fill="var(--ill-star)"/></svg>' +
-      '<svg class="spark" style="right:42%;bottom:16%;--tx:10px;--ty:18px;--d:0.14s" viewBox="0 0 12 12"><polygon points="6,1 7.4,4.6 11,6 7.4,7.4 6,11 4.6,7.4 1,6 4.6,4.6" fill="var(--gold)"/></svg></div>';
-    if (!ticket) {
-      card.innerHTML = '<div class="card-accent-bar" aria-hidden="true"></div><div class="card-body"><div class="msg-head">Hinweis</div><p class="msg-body">Scanne dein Wichtel-Los mit der Smartphone-Kamera, um deine Losnummer zu öffnen.</p></div>';
-    } else {
-      var isHerren = ticket.group === "herren";
-      document.documentElement.dataset.variant = ticket.group;
-      document.title = "Wichtel-Los (" + ticket.label + ") · Weihnachtsfeier";
-      document.getElementById("bandHighlight").textContent = "» " + ticket.label.toUpperCase() + " · WICHTELN";
-      document.getElementById("pageEyebrow").innerHTML = "<strong>2026</strong>WEIHNACHTSFEIER · " + ticket.label.toUpperCase();
-      card.innerHTML = '<div class="card-accent-bar" aria-hidden="true"></div><div class="card-body">' +
-        '<div id="closedView"><div class="scene-wrap" id="sceneWrap"><button id="giftTrigger" class="gift-btn" type="button" aria-label="Geschenk antippen">' + (isHerren ? herrenSceneSvg : damenSceneSvg) + '</button></div>' +
-        '<div id="unboxTrack" class="unbox-track" role="slider" tabindex="0" data-stage="0" aria-label="Geschenk aufziehen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Schieben zum Öffnen">' +
-        '<div class="unbox-finish" aria-hidden="true"><span class="unbox-finish-bar"></span><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polygon points="6,1 7.6,4.4 11,6 7.6,7.6 6,11 4.4,7.6 1,6 4.4,4.4" fill="var(--gold)"/></svg></div>' +
-        '<div class="unbox-fill is-spring" id="unboxFill" aria-hidden="true"></div>' +
-        '<span class="unbox-label-base" id="labelBase" aria-hidden="true">Schieben zum Öffnen</span>' +
-        '<span class="unbox-label-invert is-spring" id="labelInvert" aria-hidden="true">Schieben zum Öffnen</span>' +
-        '<div class="unbox-thumb is-spring" id="unboxThumb" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 17 11 12 6 7"/><polyline points="13 17 18 12 13 7"/></svg></div>' +
-        '</div></div>' +
-        '<div id="revealedView" class="revealed">' + buildDividerSvg(isHerren) +
-        '<div class="number-zone" id="numberZone"><span class="zone-corner zone-corner-tl" aria-hidden="true"></span><span class="zone-corner zone-corner-tr" aria-hidden="true"></span><span class="zone-corner zone-corner-bl" aria-hidden="true"></span><span class="zone-corner zone-corner-br" aria-hidden="true"></span>' + sparksHtml +
-        '<div class="number-caption">Deine Losnummer · ' + ticket.label + '</div><div class="number-slot"><div class="big-number" id="bigNumber">' + ticket.num + '</div></div><div class="gift-meta" id="giftMeta">Geschenk Nr. ' + ticket.num + ' · ' + ticket.label + '</div></div>' +
-        '<div id="resultDetails" style="transition: opacity 0.2s ease;"><button id="hideBtn" class="btn btn-secondary" type="button">Los wieder verdecken</button></div></div></div>';
-
-      var closedView = document.getElementById("closedView"), revealedView = document.getElementById("revealedView"), sceneWrap = document.getElementById("sceneWrap"), bigNumber = document.getElementById("bigNumber"), numberZone = document.getElementById("numberZone"), giftMeta = document.getElementById("giftMeta"), resultDetails = document.getElementById("resultDetails");
-      var track = document.getElementById("unboxTrack"), fill = document.getElementById("unboxFill"), thumb = document.getElementById("unboxThumb"), labelBase = document.getElementById("labelBase"), labelInvert = document.getElementById("labelInvert");
-      var opening = false, openTimer = null, rollTimer = null, nudgeTimer = null, dragging = false, activePointerId = null, progress = 0, lastDetent = 0, lastHapticAt = 0, wasInFinishZone = false, pendingUnlockHaptic = false, rafId = 0, phaseAngle = 0, lastTime = 0;
-      var THUMB = 46, INSET = 3, FINISH = 0.92, DETENTS = 12, ROLL_PULSES = [18, 22, 26, 32];
-      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      function getStage(p) { return p < 0.08 ? 0 : (p < 0.42 ? 1 : (p < 0.78 ? 2 : 3)); }
-      function getDetent(p) { return p < 0.05 ? 0 : Math.max(1, Math.min(DETENTS, Math.ceil(Math.min(1, (p - 0.05) / (FINISH - 0.05)) * DETENTS))); }
-      function fireDetentHaptic(p) {
-        var det = getDetent(p);
-        if (det !== lastDetent) {
-          var forward = det > lastDetent;
-          lastDetent = det;
-          var now = performance.now();
-          if (det > 0 && now - lastHapticAt >= 42) {
-            lastHapticAt = now;
-            var pulse = Math.round(18 + Math.pow((det - 1) / (DETENTS - 1), 1.35) * 28);
-            vibrate(forward ? pulse : Math.max(14, Math.round(pulse * 0.65)));
-          }
-        }
-      }
-      function resetTransforms() {
-        [".scene-gift",".gift-lid",".gift-tag-swing",".gift-rays",".burst-stars",".scene-deco-left",".scene-deco-right",".scene-bauble-left",".scene-bauble-right",".scene-flake-left",".scene-flake-right",".scene-stars-top"].forEach(function (sel) {
-          var el = sceneWrap.querySelector(sel); if (el) { el.style.transform = ""; el.style.opacity = ""; }
-        });
-      }
-      function stopShake() {
-        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-        sceneWrap.classList.remove("is-shaking");
-        resetTransforms();
-      }
-      function tickShake(now) {
-        if (opening || progress <= 0.05) { stopShake(); return; }
-        var dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
-        var activeP = (progress - 0.05) / 0.95;
-        var amp = Math.pow(activeP, 1.55);
-        var lidPeekY = -(activeP * 15.5), lidTilt = -(activeP * 7.2);
-        var starOp = progress < 0.52 ? 0 : Math.min(0.85, ((progress - 0.52) / 0.42) * 0.85);
-        var rayP = progress < 0.24 ? 0 : Math.min(1, (progress - 0.24) / 0.66);
-        phaseAngle += dt * (16 + progress * 40);
-        var s1 = Math.sin(phaseAngle), c1 = Math.cos(phaseAngle * 1.19), s2 = Math.sin(phaseAngle * 0.87 + 1.3), s3 = Math.sin(phaseAngle * 1.31 + 2.4);
-        var g = sceneWrap.querySelector(".scene-gift"), lid = sceneWrap.querySelector(".gift-lid"), tg = sceneWrap.querySelector(".gift-tag-swing"), ry = sceneWrap.querySelector(".gift-rays"), bs = sceneWrap.querySelector(".burst-stars"), dl = sceneWrap.querySelector(".scene-deco-left"), dr = sceneWrap.querySelector(".scene-deco-right"), bl = sceneWrap.querySelector(".scene-bauble-left"), br = sceneWrap.querySelector(".scene-bauble-right"), fl = sceneWrap.querySelector(".scene-flake-left"), fr = sceneWrap.querySelector(".scene-flake-right"), st = sceneWrap.querySelector(".scene-stars-top");
-        if (g) { var sq = 0.055 * amp + Math.max(0, -s1) * 0.024 * amp; g.style.transform = "translate(" + (s1 * 5.2 * amp).toFixed(2) + "px," + (-Math.abs(c1) * 2.6 * amp).toFixed(2) + "px) rotate(" + (c1 * 4.6 * amp).toFixed(2) + "deg) scale(" + (1 + sq).toFixed(3) + "," + (1 - sq * 0.9).toFixed(3) + ")"; }
-        if (lid) lid.style.transform = "translateY(" + (lidPeekY - Math.abs(s3) * 3.6 * amp).toFixed(2) + "px) rotate(" + (lidTilt + s3 * 4.8 * amp).toFixed(2) + "deg)";
-        if (tg) tg.style.transform = "rotate(" + (s3 * 22 * amp + progress * 6).toFixed(2) + "deg)";
-        if (ry) { ry.style.opacity = (rayP * 0.92).toFixed(3); ry.style.transform = "scale(" + (0.35 + rayP * 0.75 + Math.abs(s1) * 0.06 * amp).toFixed(3) + ")"; }
-        if (bs) { bs.style.opacity = starOp.toFixed(3); bs.style.transform = "translateY(" + (-starOp * 10).toFixed(2) + "px) scale(" + (0.72 + starOp * 0.4).toFixed(3) + ")"; }
-        if (dl) dl.style.transform = "translate(" + (s2 * 2.5 * amp).toFixed(2) + "px," + (-Math.abs(s2) * 1.5 * amp).toFixed(2) + "px) rotate(" + (s2 * 5.6 * amp).toFixed(2) + "deg)";
-        if (dr) dr.style.transform = "translate(" + (-s2 * 2.6 * amp).toFixed(2) + "px," + (-Math.abs(s3) * 1.6 * amp).toFixed(2) + "px) rotate(" + (-s3 * 6.0 * amp).toFixed(2) + "deg)";
-        if (bl) bl.style.transform = "rotate(" + (s2 * 14 * amp).toFixed(2) + "deg)";
-        if (br) br.style.transform = "rotate(" + (-s3 * 16 * amp).toFixed(2) + "deg)";
-        if (fl) fl.style.transform = "translate(" + (c1 * 2.8 * amp).toFixed(2) + "px," + (s2 * 2.2 * amp).toFixed(2) + "px) rotate(" + (s1 * 14 * amp).toFixed(2) + "deg)";
-        if (fr) fr.style.transform = "translate(" + (-s3 * 3.0 * amp).toFixed(2) + "px," + (c1 * 2.4 * amp).toFixed(2) + "px) rotate(" + (-c1 * 15 * amp).toFixed(2) + "deg)";
-        if (st) st.style.transform = "translate(" + (Math.cos(phaseAngle * 1.12) * 1.8 * amp).toFixed(2) + "px," + (Math.sin(phaseAngle * 1.45) * 2.4 * amp).toFixed(2) + "px) scale(" + (1 + amp * 0.14).toFixed(3) + ")";
-        rafId = requestAnimationFrame(tickShake);
-      }
-      function renderSlider(p, isSpring) {
-        progress = Math.max(0, Math.min(1, p));
-        var st = getStage(progress);
-        var sliderLabel = "Schieben zum Öffnen";
-        var maxTravel = Math.max(1, (track.clientWidth || 300) - THUMB - INSET * 2);
-        var tx = progress * maxTravel;
-        var fw = progress <= 0 ? 0 : (INSET + tx + THUMB / 2);
-        [fill, thumb, labelInvert].forEach(function (el) { el.classList.toggle("is-spring", !!isSpring); });
-        fill.style.width = fw + "px";
-        thumb.style.transform = "translateX(" + tx + "px)";
-        labelInvert.style.clipPath = "inset(0 calc(100% - " + fw + "px) 0 0)";
-        labelBase.textContent = sliderLabel;
-        labelInvert.textContent = sliderLabel;
-        track.dataset.stage = String(st);
-        track.dataset.ready = progress >= FINISH ? "true" : "false";
-        track.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
-        track.setAttribute("aria-valuetext", sliderLabel);
-        if (!opening && !reducedMotion && progress > 0.05) {
-          if (!rafId) { sceneWrap.classList.add("is-shaking"); lastTime = performance.now(); rafId = requestAnimationFrame(tickShake); }
-        } else {
-          stopShake();
-        }
-      }
-      function playTick(val) {
-        bigNumber.classList.remove("number-tick");
-        bigNumber.textContent = val;
-        void bigNumber.offsetWidth;
-        bigNumber.classList.add("number-tick");
-      }
-      function openTicket() {
-        if (opening) return;
-        opening = true;
-        if (nudgeTimer) clearTimeout(nudgeTimer);
-        dragging = false; activePointerId = null;
-        stopShake();
-        renderSlider(1, true);
-        pendingUnlockHaptic = !vibrate([40, 35, 65]);
-        if (reducedMotion) {
-          closedView.style.display = "none"; revealedView.classList.add("visible"); bigNumber.textContent = ticket.num; giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + "."; return;
-        }
-        sceneWrap.classList.add("is-opening");
-        openTimer = setTimeout(function () {
-          var delays = [85, 90, 95, 105, 115, 130, 150, 175, 210, 260], maxRoll = Math.max(25, ticket.num + 12), stepIdx = 0;
-          function pickFake(step) { var fake = ((ticket.num + step * 7) % maxRoll) + 1; if (fake === ticket.num) fake = (fake % maxRoll) + 1; return fake; }
-          closedView.style.display = "none"; revealedView.classList.add("visible"); giftMeta.textContent = "Losnummer wird gezogen · " + ticket.label; resultDetails.style.opacity = "0"; resultDetails.style.pointerEvents = "none";
-          bigNumber.classList.remove("pop-land"); bigNumber.classList.add("is-rolling"); playTick(pickFake(1));
-          function nextStep() {
-            stepIdx++;
-            if (stepIdx < delays.length) {
-              playTick(pickFake(stepIdx + 1));
-              if (stepIdx >= delays.length - 4) vibrate(ROLL_PULSES[stepIdx - (delays.length - 4)] || 22);
-              rollTimer = setTimeout(nextStep, delays[stepIdx]);
-            } else {
-              bigNumber.classList.remove("is-rolling", "number-tick"); bigNumber.textContent = ticket.num; void bigNumber.offsetWidth; bigNumber.classList.add("pop-land"); numberZone.classList.add("spark-go"); giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + ".";
-              vibrate([35, 35, 85]);
-            }
-          }
-          rollTimer = setTimeout(nextStep, delays[0]);
-        }, 540);
-      }
-      function closeTicket() {
-        if (openTimer) clearTimeout(openTimer);
-        if (rollTimer) clearTimeout(rollTimer);
-        if (nudgeTimer) clearTimeout(nudgeTimer);
-        opening = false; dragging = false; activePointerId = null; lastDetent = 0; wasInFinishZone = false;
-        stopShake();
-        sceneWrap.classList.remove("is-opening"); revealedView.classList.remove("visible"); numberZone.classList.remove("spark-go"); bigNumber.classList.remove("pop-land", "is-rolling", "number-tick"); closedView.style.display = "block";
-        renderSlider(0, true);
-        live.textContent = "Los wieder verdeckt.";
-      }
-      function applyInteractive(next, isSpring) {
-        var inFinish = next >= FINISH;
-        if (inFinish && !wasInFinishZone) {
-          wasInFinishZone = true;
-          lastDetent = getDetent(next);
-          lastHapticAt = performance.now();
-          vibrate([26, 26, 36]);
-        } else {
-          if (!inFinish) wasInFinishZone = false;
-          fireDetentHaptic(next);
-        }
-        renderSlider(next, isSpring);
-      }
-      function updateFromClientX(clientX) {
-        if (opening) return;
-        var rect = track.getBoundingClientRect();
-        var maxTravel = Math.max(1, rect.width - THUMB - INSET * 2);
-        var next = Math.max(0, Math.min(1, (clientX - rect.left - INSET - THUMB / 2) / maxTravel));
-        applyInteractive(next, false);
-      }
-      track.addEventListener("pointerdown", function (ev) {
-        if (opening) return;
-        if (nudgeTimer) clearTimeout(nudgeTimer);
-        dragging = true; activePointerId = ev.pointerId; wasInFinishZone = false;
-        lastHapticAt = performance.now();
-        vibrate(22);
-        try { track.setPointerCapture(ev.pointerId); } catch (e) {}
-        updateFromClientX(ev.clientX);
-      });
-      track.addEventListener("pointermove", function (ev) {
-        if (!dragging || ev.pointerId !== activePointerId || opening) return;
-        updateFromClientX(ev.clientX);
-      });
-      track.addEventListener("pointerup", function (ev) {
-        if (ev.pointerId !== activePointerId) return;
-        dragging = false; activePointerId = null;
-        if (!opening) {
-          if (progress >= FINISH) {
-            wasInFinishZone = false;
-            openTicket();
-          } else {
-            if (progress > 0.08) vibrate(18);
-            lastDetent = 0; wasInFinishZone = false;
-            renderSlider(0, true);
-          }
-        }
-      });
-      track.addEventListener("pointercancel", function (ev) {
-        if (ev.pointerId !== activePointerId) return;
-        dragging = false; activePointerId = null;
-        if (!opening) { lastDetent = 0; wasInFinishZone = false; renderSlider(0, true); }
-      });
-      track.addEventListener("touchend", function () {
-        if (pendingUnlockHaptic) {
-          pendingUnlockHaptic = false;
-          vibrate([40, 35, 65]);
-        }
-      });
-      track.addEventListener("keydown", function (ev) {
-        if (opening) return;
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openTicket(); }
-        else if (ev.key === "End") { ev.preventDefault(); applyInteractive(1, true); }
-        else if (ev.key === "ArrowRight" || ev.key === "ArrowUp") { ev.preventDefault(); applyInteractive(Math.min(1, progress + 0.16), true); }
-        else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") { ev.preventDefault(); applyInteractive(Math.max(0, progress - 0.16), true); }
-        else if (ev.key === "Home") { ev.preventDefault(); lastDetent = 0; wasInFinishZone = false; renderSlider(0, true); }
-      });
-      document.getElementById("giftTrigger").addEventListener("click", function () {
-        if (opening || dragging) return;
-        if (nudgeTimer) clearTimeout(nudgeTimer);
-        vibrate(24);
-        renderSlider(0.26, true);
-        nudgeTimer = setTimeout(function () { if (!dragging && !opening) renderSlider(0, true); }, 340);
-      });
-      document.getElementById("hideBtn").addEventListener("click", closeTicket);
-    }
-  </script>
+  ${assets.shell}
+  <noscript>Bitte aktiviere JavaScript, um dein Wichtel-Los zu öffnen.</noscript>
+  ${assets.templates}
+  <script>${assets.script}</script>
 </body>
 </html>`;
 }
@@ -665,9 +81,6 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Weihnachtsfeier · QR-Lose Druckbogen (Lokal)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
@@ -1325,6 +738,21 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .dlg-url-box { display: flex; align-items: center; gap: 8px; background: var(--dlg-url-bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 8px 10px; margin-bottom: 18px; }
     .dlg-pre { font-family: Consolas, ui-monospace, monospace; font-size: 12px; color: var(--text); word-break: break-all; white-space: pre-wrap; flex: 1; }
     .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    button[hidden] { display: none; }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+    .field, .field select, .field input, .variant-card { min-width: 0; max-width: 100%; }
+    @media screen and (max-width: 520px) {
+      .controls { padding: 14px; }
+      .controls-logo { width: 96px; }
+      .controls-brand { gap: 8px; }
+      .controls-eyebrow { font-size: 10px; }
+      .variant-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .variant-inputs label:last-child { grid-column: 1 / -1; }
+      .row .field { width: 100%; }
+      .variant-head,.variant-right,.variant-title-group { gap: 6px; }
+      .variant-count { font-size: 11px; }
+      .btn-row > button { width: 100%; }
+    }
     @media print {
       @page { size: A4 portrait; margin: 0; }
       :root, [data-theme="dark"], html, body {
@@ -1383,11 +811,11 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
   <div class="page-wrap">
     <section class="controls">
       <div class="controls-head">
-        <div class="controls-eyebrow">Weihnachtsfeier · Lokaler QR-Druckbogen-Generator</div>
-        <span class="controls-meta">A4 Hochformat · Offline-QR · Keine Datenspeicherung</span>
+        <div class="controls-eyebrow">QR-Druckbogen</div>
+        <span class="controls-meta">A4 Hochformat · Lokale Einstellungen</span>
       </div>
 
-      <h1>Wichtel-Lose für GitHub Pages erzeugen</h1>
+      <h1>Wichtel-Lose erstellen</h1>
 
       <div class="banner" id="urlWarn" role="status">
         <strong>Platzhalter-URL aktiv</strong>
@@ -1400,13 +828,13 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
 
       <div class="row">
         <label class="field grow">
-          Deine GitHub-Pages-URL (zeigt auf die hochgeladene index.html)
+          Link zur Losseite (GitHub Pages)
           <input id="baseUrl" type="url" value="${baseUrl}" />
         </label>
         <label class="field">
           Format pro A4-Seite
           <select id="qrLayout">
-            <option value="herma97x42"${config.layout === 'herma97x42' ? ' selected' : ''}>HERMA 97 × 42,3 mm (12 Etiketten · 2 × 6)</option>
+            <option value="herma97x42"${config.layout === 'herma97x42' ? ' selected' : ''}>HERMA 97 × 42,3 mm · 12 Lose</option>
             <option value="3x3"${config.layout === '3x3' ? ' selected' : ''}>9 Lose (3 × 3 · QR 37 mm)</option>
             <option value="2x3"${config.layout === '2x3' ? ' selected' : ''}>6 Karten (2 × 3 · QR 44 mm)</option>
           </select>
@@ -1503,27 +931,28 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       <div class="row">
         <label class="inline">
           <input id="qrShuffle" type="checkbox"${config.shuffle ? ' checked' : ''} />
-          Nummern je Variante mischen (Blind-Ziehung)
+          Lose je Gruppe mischen
         </label>
         <label class="inline">
           <input id="qrShowRef" type="checkbox"${config.showRef ? ' checked' : ''} />
-          Lösungsnummer klein unten rechts drucken (für Orga)
+          Losnummer aufdrucken (nur für die Orga)
         </label>
         <label class="inline">
           <input id="qrSplitGender" type="checkbox"${config.splitGender ? ' checked' : ''} />
-          Herren auf neuer A4-Seite beginnen
+          Herren auf neuer Seite beginnen
         </label>
         <label class="inline">
           <input id="qrGiftTags" type="checkbox"${config.includeGiftTags ? ' checked' : ''} />
-          Passende Geschenk-Etiketten (Nr. 1–N) für Geschenke mitdrucken
+          Passende Geschenk-Etiketten mitdrucken
         </label>
       </div>
 
       <div class="btn-row">
-        <button class="btn-primary" id="qrGenBtn" type="button">Neu mischen / Aktualisieren</button>
+        <button class="btn-primary" id="qrGenBtn" type="button">QR-Codes erstellen</button>
+        <button class="btn-secondary" id="discard" type="button" hidden>Änderungen verwerfen</button>
         <button class="btn-secondary" id="qrPrintBtn" type="button">Drucken / Als PDF speichern</button>
         <button class="btn-secondary" id="qrCsvBtn" type="button">Orga-Kontrollliste (.csv)</button>
-        <span class="print-note">Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.</span>
+        <span class="print-note" role="status" id="printNote">Im Druckdialog „Skalierung: 100 %“ und „Ränder: Keine“ wählen — Farben werden automatisch mitgedruckt.</span>
       </div>
     </section>
 
@@ -1746,6 +1175,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       document.getElementById("qrPrintBtn").disabled = hasErr;
       document.getElementById("qrCsvBtn").disabled = hasErr;
       if (hasErr) {
+        printNote.textContent = "Bitte prüfe deine Eingaben.";
         lastPages = [];
         document.getElementById("summaryBar").style.display = "none";
         document.getElementById("sheets").innerHTML = "";
@@ -1757,17 +1187,17 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       var fOn = document.getElementById("fEnabled").checked;
       document.getElementById("damenCard").classList.toggle("is-off", !fOn);
       ["fStart", "fEnd", "fLabel"].forEach(function (id) { document.getElementById(id).disabled = !fOn; });
-      var fStart = parseInt(document.getElementById("fStart").value, 10);
-      var fEnd = parseInt(document.getElementById("fEnd").value, 10);
-      var fBadge = !fOn ? "Aus" : (!isNaN(fStart) && !isNaN(fEnd) && fStart >= 1 && fEnd >= fStart && fEnd <= 4999) ? ((fEnd - fStart + 1) + (fEnd - fStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
+      var fStart = document.getElementById("fStart").valueAsNumber;
+      var fEnd = document.getElementById("fEnd").valueAsNumber;
+      var fBadge = !fOn ? "Aus" : (Number.isInteger(fStart) && Number.isInteger(fEnd) && fStart >= 1 && fEnd >= fStart && fEnd <= 4999) ? ((fEnd - fStart + 1) + (fEnd - fStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
       document.getElementById("fCount").textContent = fBadge;
 
       var mOn = document.getElementById("mEnabled").checked;
       document.getElementById("herrenCard").classList.toggle("is-off", !mOn);
       ["mStart", "mEnd", "mLabel"].forEach(function (id) { document.getElementById(id).disabled = !mOn; });
-      var mStart = parseInt(document.getElementById("mStart").value, 10);
-      var mEnd = parseInt(document.getElementById("mEnd").value, 10);
-      var mBadge = !mOn ? "Aus" : (!isNaN(mStart) && !isNaN(mEnd) && mStart >= 1 && mEnd >= mStart && mEnd <= 4999) ? ((mEnd - mStart + 1) + (mEnd - mStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
+      var mStart = document.getElementById("mStart").valueAsNumber;
+      var mEnd = document.getElementById("mEnd").valueAsNumber;
+      var mBadge = !mOn ? "Aus" : (Number.isInteger(mStart) && Number.isInteger(mEnd) && mStart >= 1 && mEnd >= mStart && mEnd <= 4999) ? ((mEnd - mStart + 1) + (mEnd - mStart === 0 ? " Los" : " Lose")) : "Bereich prüfen";
       document.getElementById("mCount").textContent = mBadge;
     }
     document.getElementById("themeToggle").addEventListener("click", function () {
@@ -1775,9 +1205,14 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem("schaeffler-wichteln.theme", next); } catch (e) {}
     });
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    var approved = null;
+    var genButton = document.getElementById("qrGenBtn");
+    var discard = document.getElementById("discard");
+    var printNote = document.getElementById("printNote");
+    function saveState(key, seed) {
+      approved = {
+          key: key,
+          seed: seed,
           baseUrl: document.getElementById("baseUrl").value,
           qrLayout: document.getElementById("qrLayout").value,
           fEnabled: document.getElementById("fEnabled").checked,
@@ -1794,8 +1229,20 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
           qrShowRef: document.getElementById("qrShowRef").checked,
           qrSplitGender: document.getElementById("qrSplitGender").checked,
           qrGiftTags: document.getElementById("qrGiftTags").checked
-        }));
-      } catch (e) {}
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(approved)); } catch (e) {}
+    }
+    function restoreFields(st, fromLegacy) {
+        ["baseUrl","qrLayout","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
+          if (id === "qrLayout" && fromLegacy) {
+            document.getElementById(id).value = "herma97x42";
+            return;
+          }
+          if (typeof st[id] === "string") document.getElementById(id).value = st[id];
+        });
+        ["fEnabled","mEnabled","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags"].forEach(function (id) {
+          if (typeof st[id] === "boolean") document.getElementById(id).checked = st[id];
+        });
     }
     function loadState() {
       try {
@@ -1807,16 +1254,8 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
         }
         if (!raw) return;
         var st = JSON.parse(raw);
-        ["baseUrl","qrLayout","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
-          if (id === "qrLayout" && fromLegacy) {
-            document.getElementById(id).value = "herma97x42";
-            return;
-          }
-          if (typeof st[id] === "string") document.getElementById(id).value = st[id];
-        });
-        ["fEnabled","mEnabled","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags"].forEach(function (id) {
-          if (typeof st[id] === "boolean") document.getElementById(id).checked = st[id];
-        });
+        restoreFields(st, fromLegacy);
+        if (!fromLegacy && Number.isInteger(st.seed) && typeof st.key === "string") approved = st;
       } catch (e) {}
     }
 
@@ -1836,12 +1275,18 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     document.getElementById("qrDlgClose").addEventListener("click", function () { qrPreviewDialog.close(); });
     qrPreviewDialog.addEventListener("click", function (ev) { if (ev.target === qrPreviewDialog) qrPreviewDialog.close(); });
     document.getElementById("qrDlgCopy").addEventListener("click", function () {
-      if (!activePreview || !navigator.clipboard) return;
+      if (!activePreview) return;
+      function selectLink() {
+        var selection = window.getSelection();
+        selection.selectAllChildren(document.getElementById("qrDlgUrl"));
+        document.getElementById("qrDlgCopy").textContent = "Link markiert";
+      }
+      if (!navigator.clipboard) return selectLink();
       navigator.clipboard.writeText(activePreview.url).then(function () {
         var btn = document.getElementById("qrDlgCopy");
         btn.textContent = "Kopiert";
         setTimeout(function () { btn.textContent = "Kopieren"; }, 1800);
-      }).catch(function () {});
+      }).catch(selectLink);
     });
     document.getElementById("qrDlgDownload").addEventListener("click", function () {
       if (activePreview) {
@@ -1863,9 +1308,9 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
 
-    function shuffleArray(arr) {
+    function shuffleArray(arr, random) {
       for (var k = arr.length - 1; k > 0; k--) {
-        var r = Math.floor(Math.random() * (k + 1));
+        var r = Math.floor(random() * (k + 1));
         var tmp = arr[k]; arr[k] = arr[r]; arr[r] = tmp;
       }
     }
@@ -1875,9 +1320,14 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       return pages;
     }
 
-    function generateSheets() {
+    function restoreApproved() {
+      if (approved) restoreFields(approved, false);
+      generateSheets(false);
+    }
+    function generateSheets(requested) {
       syncDisabledInputs();
-      saveState();
+      genButton.disabled = true;
+      discard.hidden = !approved;
       showError("");
 
       var baseUrlRaw = document.getElementById("baseUrl").value.trim();
@@ -1894,11 +1344,11 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
 
       var fEnabled = document.getElementById("fEnabled").checked;
       var mEnabled = document.getElementById("mEnabled").checked;
-      var fStart = parseInt(document.getElementById("fStart").value, 10);
-      var fEnd = parseInt(document.getElementById("fEnd").value, 10);
+      var fStart = document.getElementById("fStart").valueAsNumber;
+      var fEnd = document.getElementById("fEnd").valueAsNumber;
       var fLabel = document.getElementById("fLabel").value.trim() || "Damen";
-      var mStart = parseInt(document.getElementById("mStart").value, 10);
-      var mEnd = parseInt(document.getElementById("mEnd").value, 10);
+      var mStart = document.getElementById("mStart").valueAsNumber;
+      var mEnd = document.getElementById("mEnd").valueAsNumber;
       var mLabel = document.getElementById("mLabel").value.trim() || "Herren";
       var layout = document.getElementById("qrLayout").value;
       var cardTitle = document.getElementById("qrCardTitle").value.trim() || "Wichtel-Los";
@@ -1916,7 +1366,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       var damenItems = [];
       var damenTags = [];
       if (fEnabled) {
-        if (isNaN(fStart) || isNaN(fEnd) || fStart < 1 || fEnd < fStart || fEnd > 4999) {
+        if (!Number.isInteger(fStart) || !Number.isInteger(fEnd) || fStart < 1 || fEnd < fStart || fEnd > 4999) {
           showError("Bitte gültigen Zahlenbereich für Damen (1 bis 4999) eingeben.");
           return;
         }
@@ -1924,13 +1374,13 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
           damenItems.push({ group: "damen", groupIdx: 0, label: fLabel, num: i });
           damenTags.push({ group: "damen", label: fLabel, num: i });
         }
-        if (shouldShuffle) shuffleArray(damenItems);
+
       }
 
       var herrenItems = [];
       var herrenTags = [];
       if (mEnabled) {
-        if (isNaN(mStart) || isNaN(mEnd) || mStart < 1 || mEnd < mStart || mEnd > 4999) {
+        if (!Number.isInteger(mStart) || !Number.isInteger(mEnd) || mStart < 1 || mEnd < mStart || mEnd > 4999) {
           showError("Bitte gültigen Zahlenbereich für Herren (1 bis 4999) eingeben.");
           return;
         }
@@ -1938,7 +1388,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
           herrenItems.push({ group: "herren", groupIdx: 1, label: mLabel, num: j });
           herrenTags.push({ group: "herren", label: mLabel, num: j });
         }
-        if (shouldShuffle) shuffleArray(herrenItems);
+
       }
 
       var allItems = damenItems.concat(herrenItems);
@@ -1948,6 +1398,43 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       }
 
       try {
+        baseUrlObj.search = ""; baseUrlObj.hash = "";
+        QR.minVersion(baseUrlObj.toString() + "?l=0000");
+        var key = JSON.stringify([baseUrlRaw, fEnabled ? [fStart,fEnd] : null, mEnabled ? [mStart,mEnd] : null, shouldShuffle]);
+        var pending = !approved || approved.key !== key;
+        genButton.textContent = pending ? "QR-Codes erstellen" : shouldShuffle ? "Neu mischen" : "QR-Codes erstellt";
+        genButton.disabled = !pending && !shouldShuffle;
+        discard.hidden = !pending || !approved;
+        if (pending && !requested) {
+          document.getElementById("qrPrintBtn").disabled = true;
+          document.getElementById("qrCsvBtn").disabled = true;
+          document.getElementById("summaryBar").style.display = "none";
+          document.getElementById("sheets").replaceChildren();
+          printNote.textContent = approved ? "Änderungen bestätigen oder verwerfen, um wieder zu drucken." : "Erstelle die QR-Codes für die Druckvorschau.";
+          return;
+        }
+        if (requested) {
+          var count = allItems.length;
+          var question = pending ? count + (count === 1 ? " QR-Los erstellen?" : " QR-Lose erstellen?") : count + " Lose neu mischen?";
+          var detail = !approved ? "Die Druckbögen und die Kontrollliste werden erstellt."
+            : pending ? "Die bisherigen Druckbögen und die Kontrollliste werden ersetzt. Bereits gedruckte Codes bleiben gültig."
+            : "Nur die Reihenfolge auf den Druckbögen und in der Kontrollliste ändert sich. Die Losnummern bleiben gleich.";
+          if (!window.confirm(question + "\\n\\n" + detail)) {
+            restoreApproved();
+            return;
+          }
+        }
+        var seed = requested ? Math.floor(Math.random() * 4294967296) : approved.seed;
+        var state = seed;
+        function random() {
+          state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+          return state / 4294967296;
+        }
+        if (shouldShuffle) {
+          shuffleArray(damenItems, random);
+          shuffleArray(herrenItems, random);
+          allItems = damenItems.concat(herrenItems);
+        }
         var syncVer = 1;
         allItems.forEach(function (item) {
           item.token = encodeTicket(item.groupIdx, item.num);
@@ -1987,7 +1474,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
         var giftSummary = includeGiftTags ? (' + <strong>' + allItems.length + ' Geschenk-Etiketten</strong>') : '';
         document.getElementById("summaryBar").innerHTML =
           '<span><strong>' + allItems.length + ' Lose</strong>' + giftSummary + ' (' + escapeHtml(partsTxt.join(" · ")) + ') auf <strong>' + totalPages + ' A4-' + (totalPages === 1 ? 'Seite' : 'Seiten') + '</strong></span>' +
-          '<span>Alle QR-Codes identisch: <strong>' + qrMm + '</strong> · Raster ' + modules + ' × ' + modules + ' Module (Version ' + syncVer + ')</span>';
+          '<span>Einheitliche QR-Größe <strong>' + qrMm + '</strong> · Raster ' + modules + ' × ' + modules + ' Module (Version ' + syncVer + ')</span>';
 
         var sheetsEl = document.getElementById("sheets");
         sheetsEl.innerHTML = "";
@@ -2219,21 +1706,22 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
 
           sheetsEl.appendChild(sheet);
         });
+        saveState(key, seed);
+        discard.hidden = true;
+        genButton.disabled = !shouldShuffle;
+        genButton.textContent = shouldShuffle ? "Neu mischen" : "QR-Codes erstellt";
+        printNote.textContent = "Drucke die Bögen in Originalgröße (100 %) ohne Seitenränder.";
       } catch (err) {
         showError(err.message);
       }
     }
 
-    document.getElementById("qrGenBtn").addEventListener("click", generateSheets);
+    discard.addEventListener("click", restoreApproved);
+    genButton.addEventListener("click", function () { generateSheets(true); });
     document.getElementById("qrPrintBtn").addEventListener("click", function () { window.print(); });
-    ["qrLayout","qrShuffle","qrShowRef","qrSplitGender","qrGiftTags","fEnabled","mEnabled","baseUrl","fStart","fEnd","fLabel","mStart","mEnd","mLabel","qrCardTitle","qrEventLine"].forEach(function (id) {
-      document.getElementById(id).addEventListener("change", generateSheets);
-    });
-    ["fStart","fEnd","mStart","mEnd"].forEach(function (id) {
-      document.getElementById(id).addEventListener("input", syncDisabledInputs);
-    });
+    document.querySelector(".controls").addEventListener("input", function () { generateSheets(false); });
     loadState();
-    generateSheets();
+    generateSheets(false);
   </script>
 </body>
 </html>`;

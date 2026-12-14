@@ -4,7 +4,6 @@ export interface UnboxMotionState {
   progress: number;
   stage: UnboxStage;
   label: string;
-  hint: string;
   /** Peak horizontal/rotational shake factor (0..1) */
   shakeIntensity: number;
   /** Vertical lid peek in SVG units (0..-16) */
@@ -66,17 +65,31 @@ export function computeUnboxMotion(progress: number): UnboxMotionState {
   const starPeekOpacity = p < 0.52 ? 0 : Math.min(0.85, ((p - 0.52) / 0.42) * 0.85);
 
   const label = 'Schieben zum Öffnen';
-  const hint = 'Ziehe den Regler nach rechts, um dein Geschenk aufzupacken.';
 
   return {
     progress: p,
     stage,
     label,
-    hint,
     shakeIntensity,
     lidPeekY,
     lidTiltDeg,
     starPeekOpacity,
     isFinishReached: p >= UNBOX_FINISH_THRESHOLD,
   };
+}
+
+export const TAP_UNLOCK_COUNT = 10;
+
+export function getTapProgress(taps: number): number {
+  return clampProgress(Math.trunc(taps) / TAP_UNLOCK_COUNT);
+}
+
+export function getTapHapticPulse(taps: number): number {
+  return Math.round(18 + 30 * clampProgress((taps - 1) / (TAP_UNLOCK_COUNT - 2)));
+}
+
+// Relative travel prevents a press on the destination from revealing the ticket.
+// Tap progress is a lower bound, even after changing direction.
+export function dragProgress(start: number, distance: number, travel: number, baseline: number) {
+  return Math.max(baseline, clampProgress(start + distance / Math.max(1, travel)));
 }

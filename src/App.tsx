@@ -76,13 +76,14 @@ export default function App() {
         Zum Inhalt
       </a>
 
-      <TopBar
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        isGuestMode={isGuestMode}
-        activeMode={mode}
-        onSelectMode={setMode}
-      />
+      {!isGuestMode && (
+        <TopBar
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          activeMode={mode}
+          onSelectMode={setMode}
+        />
+      )}
 
       {isGuestMode ? (
         <TicketRevealView token={urlState.token} isGuestMode={true} />
