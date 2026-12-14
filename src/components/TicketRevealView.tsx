@@ -3,7 +3,8 @@ import { decodeTicket, encodeTicket, type TicketGroup } from '../utils/ticketCod
 import { mountTicket } from '../guest/mountTicket';
 import { SCHAEFFLER_LOGO_DATA_URI } from '../utils/schaefflerLogo';
 import { WinterSceneSvg } from './WinterScene';
-import { OrnamentDividerSvg, TicketMark, ZoneSparks } from './ChristmasArt';
+import { OrnamentDividerSvg } from './ChristmasArt';
+import { GlassOrnament } from './GlassOrnament';
 
 interface TicketRevealViewProps {
   token: string | null;
@@ -87,7 +88,11 @@ export function TicketPanel({ view }: { view: TicketView }) {
   const herren = view === 'herren';
   return (
     <section className="ticket-panel" data-variant={view} data-testid="ticket-card" data-state="closed">
-      <div className="sky-glow" aria-hidden="true" />
+      <div className="sky-glow" aria-hidden="true">
+        <canvas className="aurora" width="1040" height="700" />
+        <canvas className="aurora" width="840" height="560" />
+        <i className="comet" />
+      </div>
       <div className="ticket-sr" role="status" aria-atomic="true" id="liveRegion" />
       <div className="ticket-heading">
         <div className="ticket-group"><OrnamentDividerSvg isHerren={herren} /></div>
@@ -99,25 +104,7 @@ export function TicketPanel({ view }: { view: TicketView }) {
           <button type="button" className="gift-btn" id="giftTrigger" aria-label="Geschenk antippen" />
         </div>
         <canvas aria-hidden="true" className="stardust" />
-        <div className="ticket-result" id="revealedView" hidden>
-          <div className="ticket-turn">
-            <div className="slip-back" aria-hidden="true">
-              <svg viewBox="0 0 100 100" fill="none">
-                <circle cx="50" cy="50" r="44" stroke="currentColor" strokeDasharray="2 4"/>
-                <circle cx="50" cy="50" r="39" stroke="currentColor"/>
-                <g transform="translate(50 50) scale(2.9)"><TicketMark fir={herren} /></g>
-              </svg>
-            </div>
-            <div className="slip-front">
-              <div className="number-caption">Deine Losnummer</div>
-              <div className="number-window" aria-hidden="true">
-                <div className="number-tick" id="numberReel" />
-                <div className="big-number" id="bigNumber" data-testid="big-ticket-number" />
-              </div>
-            </div>
-          </div>
-          <ZoneSparks />
-        </div>
+        <GlassOrnament fir={herren} />
         <span className="tap-burst" aria-hidden="true" />
       </div>
       <div className="ticket-stub">
@@ -163,11 +150,19 @@ export function TicketRevealView({ token, isGuestMode, onSelectPreviewToken, onB
   return (
     <>
       {!isGuestMode && (
-        <div className="preview-tools">
-          {[[encodeTicket(0, 7), 'Damen-Los testen'], [encodeTicket(1, 14), 'Herren-Los testen'], ['zzzz', 'Ungültiger Code']].map(([code, label]) => (
-            <button type="button" key={code} aria-pressed={token === code} onClick={() => onSelectPreviewToken?.(code)}>{label}</button>
+        <div className="preview-tools" role="group" aria-label="Vorschau">
+          {[
+            [encodeTicket(0, 7), 'Damen-Los testen', 'Damen'],
+            [encodeTicket(1, 14), 'Herren-Los testen', 'Herren'],
+            ['zzzz', 'Ungültiger Code', 'Ungültig'],
+          ].map(([code, label, short]) => (
+            <button type="button" key={code} aria-pressed={token === code} onClick={() => onSelectPreviewToken?.(code)}>
+              <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span>
+            </button>
           ))}
-          <button type="button" onClick={onBackToGenerator}>Zum Druckbogen</button>
+          <button type="button" onClick={onBackToGenerator}>
+            <span className="hidden sm:inline">Zum Druckbogen</span><span className="sm:hidden">Zurück</span>
+          </button>
         </div>
       )}
       <GuestShell preview={!isGuestMode}>

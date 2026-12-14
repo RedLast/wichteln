@@ -662,3 +662,11 @@ dialog.cd-dialog::backdrop {
     border-color: #B4CBE0 !important;
   }
 }
+
+@media (max-width: 639px) {
+  .preview-tools { padding: 6px; gap: 5px; }
+  .preview-tools button { min-height: 40px; padding: 5px 8px; font-size: 12px; }
+}
+@media (max-height: 490px) {
+  .preview-tools + .guest-page .guest-main { min-height: 278px; }
+}

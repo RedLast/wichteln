@@ -1,4 +1,4 @@
-import { eventInk, faceLines, faces, inks, scanHint, ticketArt } from './printTicket';
+import { cutLine, eventInk, faceLines, faces, inks, logoHeight, scanHint, ticketArt, titleInk } from './printTicket';
 import { jsPDF } from 'jspdf';
 import type {
   GeneratedTicket,
@@ -353,24 +353,26 @@ function drawTicketCard(
       op, c: c.map((coordinate, i) => coordinate + (i % 2 ? y : x)),
     }))).fill();
   }
-  doc.setDrawColor(palette.edge);
+  doc.setDrawColor(cutLine);
   doc.setLineWidth(.3);
   doc.setLineDashPattern(isHerma ? [] : [1.2, 1], 0);
   doc.rect(x, y, w, h, 'S');
   doc.setLineDashPattern([], 0);
 
+  const [lx, ly, lw] = faces[layout].logo;
+  doc.addImage(SCHAEFFLER_LOGO_DATA_URI, 'PNG', x + lx, y + ly, lw, logoHeight(lw), 'wordmark');
   const [left, top, size] = faces[layout].qr;
   drawQrVector(doc, item.grid, x + left, y + top, size);
   const copy = { title: cardTitle, event: eventLine, hint: scanHint };
   const lines = faceLines(layout);
   for (const key of Object.keys(lines) as Array<keyof typeof lines>) {
     const line = lines[key];
-    doc.setFont(key === 'title' ? 'times' : 'helvetica', key === 'event' ? 'normal' : 'bold');
+    doc.setFont('helvetica', key === 'event' ? 'normal' : 'bold');
     doc.setFontSize(line.pt);
-    doc.setTextColor(key === 'event' ? eventInk : palette.accent);
+    doc.setTextColor(key === 'title' ? titleInk : key === 'event' ? eventInk : palette.accent);
     const text = fitTextSingleLine(doc, copy[key], line.w);
-    doc.text(text, x + line.x + line.w / 2, y + line.y + line.pt * .12, {
-      align: 'center',
+    doc.text(text, x + line.x + (line.center ? line.w / 2 : 0), y + line.y + line.pt * .12, {
+      align: line.center ? 'center' : 'left',
     });
   }
 

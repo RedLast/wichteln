@@ -1480,7 +1480,11 @@ ${ticketFaceCss}
             var qrDiv = document.createElement("div");
             qrDiv.className = "print-qr";
             qrDiv.innerHTML = QR.toSvg(qrGrid, 4);
-            face.append(art, qrDiv);
+            var brand = document.createElement("img");
+            brand.className = "print-brand";
+            brand.src = LOGO_DATA_URI;
+            brand.alt = "Schaeffler";
+            face.append(art, brand, qrDiv);
             var lines = { title: cardTitle, event: eventLine, hint: "${scanHint}" };
             Object.keys(lines).forEach(function (key) {
               var line = document.createElement("span");

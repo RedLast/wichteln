@@ -1,3 +1,4 @@
+import { projectParcel } from '../guest/parcelProjection';
 import { TicketMark } from './ChristmasArt';
 
 /** The central 480 units frame the parcel. The mountain range continues past both
@@ -20,6 +21,10 @@ function VillageDefs() {
         <stop stopColor="var(--snow)"/><stop offset=".23" stopColor="var(--ice)"/>
         <stop offset=".52" stopColor="#354974"/><stop offset=".9" stopColor="#0d1932"/><stop offset="1" stopColor="#0b152d"/>
       </linearGradient>
+      <radialGradient id="ground-shadow">
+        <stop stopColor="#1b163b" stopOpacity=".91"/><stop offset=".57" stopColor="#1c2a57" stopOpacity=".64"/>
+        <stop offset="1" stopColor="#112956" stopOpacity="0"/>
+      </radialGradient>
       <radialGradient id="snow-light">
         <stop stopColor="#fff0cf" stopOpacity=".9"/><stop offset="1" stopColor="var(--snow)" stopOpacity="0"/>
       </radialGradient>
@@ -145,7 +150,7 @@ function Valley() {
         )}
       </g>
       <ellipse cx="240" cy="282" rx="156" ry="28" fill="url(#snow-light)"/>
-      <ellipse className="parcel-shadow" cx="240" cy="284" rx="104" ry="10" fill="#152744" opacity=".56"/>
+      <ellipse className="parcel-shadow" cx="240" cy="284" rx="138" ry="21" fill="url(#ground-shadow)"/>
     </>
   );
 }
@@ -153,75 +158,133 @@ function Valley() {
 function WrapDefs() {
   return (
     <defs>
-      <linearGradient id="wrap" x2="1" y2=".16">
-        <stop stopColor="var(--paper-shade)"/><stop offset=".13" stopColor="var(--paper)"/>
-        <stop offset=".47" stopColor="var(--paper-stripe)"/><stop offset=".88" stopColor="var(--paper)"/>
+      <linearGradient id="wrap" x2=".95" y2=".33">
+        <stop stopColor="var(--paper-shade)"/><stop offset=".055" stopColor="var(--paper)"/>
+        <stop offset=".34" stopColor="var(--paper-stripe)"/><stop offset=".79" stopColor="var(--paper)"/>
         <stop offset="1" stopColor="var(--paper-shade)"/>
       </linearGradient>
+      <linearGradient id="side-wrap" x2=".9" y2=".8">
+        <stop stopColor="var(--paper-shade)"/><stop offset=".76" stopColor="var(--paper)"/>
+        <stop offset="1" stopColor="var(--paper-shade)"/>
+      </linearGradient>
+      <linearGradient id="fold-shadow" x2="0" y2="1">
+        <stop stopColor="#120e30" stopOpacity=".5"/><stop offset="1" stopColor="#130723" stopOpacity="0"/>
+      </linearGradient>
       <linearGradient id="silk">
-        <stop stopColor="#af5e2e"/><stop offset=".09" stopColor="#ffc970"/><stop offset=".38" stopColor="#fff3ba"/>
-        <stop offset=".71" stopColor="#ffc96b"/><stop offset="1" stopColor="#c47b3c"/>
+        <stop stopColor="#955024"/><stop offset=".07" stopColor="#faba5e"/><stop offset=".38" stopColor="#fff5c3"/>
+        <stop offset=".76" stopColor="#ffd477"/><stop offset=".96" stopColor="#ea9747"/><stop offset="1" stopColor="#a15f2d"/>
       </linearGradient>
       <linearGradient id="satin" x2=".14" y2="1">
-        <stop stopColor="#fff5c7"/><stop offset=".38" stopColor="#ffda82"/><stop offset=".78" stopColor="#ec9a48"/><stop offset="1" stopColor="#ab5724"/>
+        <stop stopColor="#fff8d5"/><stop offset=".34" stopColor="#ffdc8a"/><stop offset=".75" stopColor="#ef9b42"/><stop offset="1" stopColor="#a75222"/>
+      </linearGradient>
+      <linearGradient id="curl" x2="1" y2=".34">
+        <stop stopColor="#9b421e"/><stop offset=".28" stopColor="#ffbe63"/><stop offset=".51" stopColor="#fff2b0"/>
+        <stop offset=".8" stopColor="#ffcb64"/><stop offset="1" stopColor="#ae511f"/>
+      </linearGradient>
+      <linearGradient id="fold" x2=".83" y2=".21">
+        <stop stopColor="#ffd473"/><stop offset=".42" stopColor="#b45524"/><stop offset=".72" stopColor="#733014"/><stop offset="1" stopColor="#c86327"/>
       </linearGradient>
       <radialGradient id="light-well">
         <stop stopColor="#fffce1"/><stop offset=".24" stopColor="#ffdb7a" stopOpacity=".84"/>
         <stop offset=".61" stopColor="#ffb951" stopOpacity=".28"/><stop offset="1" stopColor="#ffac41" stopOpacity="0"/>
       </radialGradient>
+      <radialGradient id="inside">
+        <stop stopColor="#fffcda"/><stop offset=".74" stopColor="#ffd980"/><stop offset="1" stopColor="#ed9232"/>
+      </radialGradient>
       <pattern id="star-paper" width="32" height="32" patternUnits="userSpaceOnUse">
-        <use href="#glint" transform="translate(9 9) scale(.6)" fill="#fff6de"/>
-        <circle cx="25" cy="25" r="1.6" fill="#fff6de"/>
-        <circle cx="25" cy="9" r="1" fill="#fff6de"/>
+        <use href="#glint" transform="translate(9 9) scale(.57)" fill="#fff6de"/>
+        <circle cx="25" cy="25" r="1.45" fill="#fff6de"/>
+        <circle cx="25" cy="9" r=".84" fill="#fff6de"/>
       </pattern>
     </defs>
   );
 }
 
+function SilkBow({ fir }: { fir: boolean }) {
+  return (
+    <>
+      <g className="bow">
+        <path d="M233 134Q186 133 170 165L185 162L190 175Q206 147 234 141" fill="#431735" opacity=".27"/>
+        <path d="M238 134Q179 126 163 163L181 158L188 173Q199 145 241 140" fill="url(#satin)" stroke="#ffcd75"/>
+        <path d="M240 132Q291 115 320 145L304 144L302 156Q280 133 238 140" fill="url(#curl)"/>
+        <g transform="translate(239 133)">
+          <path d="M-1 0C-30-10-92-4-86-34C-78-79-40-58-27-39Z" fill="url(#curl)" stroke="#ffe096" strokeWidth="1.8"/>
+          <path d="M-8-4C-32-12-85-7-84-30C-78-51-40-21-8-4Z" fill="url(#fold)"/>
+          <path d="M-80-32Q-75-45-49-32M-56-50Q-36-44-13-15" stroke="#fff4be" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M-7 0C10-33 53-75 72-40C95-2 39-1-7 0Z" fill="url(#satin)" stroke="#ffe196" strokeWidth="1.7"/>
+          <path d="M5-3C36-17 68-45 74-25C78-7 38-1 5-3Z" fill="url(#fold)"/>
+          <path d="M15-8C45-27 68-39 73-25M20-26C40-49 57-47 62-42" stroke="#fff2b3" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M-16-9Q-14-19 10-15Q18-14 16 6Q14 13-13 9Q-18 7-16-9Z" fill="url(#silk)" stroke="#ffda87" strokeWidth="1.5"/>
+          <path d="M-10-11Q-2-14 8-11" stroke="#fffbc9" strokeWidth="2" strokeLinecap="round"/>
+        </g>
+      </g>
+      <g className="gift-tag-swing">
+        <path d="M250 138Q274 144 288 168" stroke="#6b3724" strokeWidth="3.3"/>
+        <path d="M250 137Q274 143 288 167" stroke="#ffe995" strokeWidth="2"/>
+        <g transform="translate(289 163) rotate(16)">
+          <path d="M-14 9 -6 0H6L14 9V41H-14Z" fill="#18203a" stroke="#ffdc87" strokeWidth="2" strokeLinejoin="round"/>
+          <circle cy="6" r="2" fill="#ffdc90"/>
+          <g transform="translate(0 24)" color="var(--gold)"><TicketMark fir={fir} inset="#18203a" /></g>
+        </g>
+      </g>
+    </>
+  );
+}
+
 function Parcel({ fir }: { fir: boolean }) {
+  const { box, lid } = projectParcel(0, 0);
   return (
     <g className="parcel-sway">
       <g className="scene-gift">
-        <ellipse className="box-light" cx="240" cy="171" rx="145" ry="100" fill="url(#light-well)"/>
+        <g className="box-side" transform={box.right}>
+          <rect width="124" height="109" fill="url(#side-wrap)"/>
+          <rect width="124" height="109" fill="url(#star-paper)" opacity=".32"/>
+          <path d="M0 43H124V66H0Z" fill="url(#satin)"/>
+          <rect x="46" width="32" height="109" fill="url(#silk)"/>
+          <rect width="124" height="109" fill="#171133" opacity=".29"/>
+          <rect width="124" height="26" fill="url(#fold-shadow)"/>
+          <path d="M124 0V109H0" stroke="var(--paper-edge)" strokeWidth="1.7"/>
+        </g>
+        <g className="box-front" transform={box.front}>
+          <rect width="174" height="109" fill="url(#wrap)"/>
+          <rect width="174" height="109" fill="url(#star-paper)" opacity=".38"/>
+          <path d="M0 43H174V66H0Z" fill="url(#satin)"/>
+          <path d="M2 46H172" stroke="#fff3c4" strokeWidth="1.1"/>
+          <rect x="70" width="34" height="109" fill="url(#silk)"/>
+          <path d="M75 0V109M99 0V109" stroke="#a64d19" strokeWidth="1.1" strokeDasharray="2 3" opacity=".56"/>
+          <rect width="174" height="25" fill="url(#fold-shadow)"/>
+          <path d="M0 0V109H174V0" stroke="var(--paper-edge)" strokeWidth="1.45"/>
+        </g>
+        <g className="box-top" transform={box.top}>
+          <rect width="174" height="124" fill="url(#inside)" stroke="#fff4c2" strokeWidth="3"/>
+        </g>
+        <ellipse className="box-light" cx="240" cy="161" rx="146" ry="99" fill="url(#light-well)"/>
         <g className="gift-rays" fill="url(#satin)">
-          <path d="M212 180 147 104 225 180 197 61 239 179 246 39 253 177 308 77 268 180 345 112 281 180Z" opacity=".4"/>
+          <path d="M212 167 144 83 225 166 188 52 239 168 246 39 253 167 308 77 268 169 345 112 281 169Z" opacity=".54"/>
         </g>
         <g className="burst-stars" fill="#fff0b7">
-          <use href="#glint" x="178" y="104"/><use href="#glint" x="291" y="71"/><use href="#glint" x="318" y="123"/>
-        </g>
-        <g className="parcel-base">
-          <path d="M145 169H335V276L330 283H151L145 276Z" className="parcel-depth" fill="var(--paper-shade)"/>
-          <rect x="144" y="164" width="192" height="121" rx="7" fill="url(#wrap)" stroke="var(--paper-edge)" strokeWidth="2"/>
-          <rect x="146" y="172" width="188" height="111" rx="6" fill="url(#star-paper)" opacity=".38"/>
-          <path d="M145 218H335V242H145Z" fill="url(#satin)"/>
-          <path className="gift-ribbon-v" d="M222 167H258V285H222Z" fill="url(#silk)"/>
-          <path d="M227 174V283M253 174V283" stroke="#af6125" strokeWidth="1.1" strokeDasharray="2 3" opacity=".6"/>
-          <rect x="145" y="168" width="190" height="16" fill="#2b142f" opacity=".22" rx="4"/>
-          <rect x="146" y="163" width="188" height="10" fill="#fff1b7" rx="5" className="box-light"/>
+          <use href="#glint" x="170" y="106"/><use href="#glint" x="287" y="64"/><use href="#glint" x="316" y="119"/>
         </g>
         <g className="gift-lid">
-          <rect x="133" y="137" width="214" height="36" rx="6" fill="url(#wrap)" stroke="var(--paper-edge)" strokeWidth="2.5"/>
-          <path d="M222 137H258V173H222Z" fill="url(#silk)"/>
-          <path d="M137 142H343" stroke="#fff9ed" strokeOpacity=".36" strokeWidth="2"/>
-          <g className="bow">
-            {[-1, 1].map(side => (
-              <g key={side} transform={`translate(240 136) scale(${side} 1)`}>
-                <path d="M-1-2C26-23 32-49 61-46Q80-45 78-22C77-4 48 4 0 1Z" fill="url(#satin)" stroke="#ffdf91" strokeWidth="2"/>
-                <path d="M11-1Q56-33 70-22Q82-7 49-3Z" fill="#a75121"/>
-                <path d="M9 0Q42 2 57 19L46 18 44 31Q27 11 -1 6Z" fill="url(#satin)"/>
-                <path d="M13-7Q52-43 72-29" stroke="#fff7c0" strokeOpacity=".82" strokeWidth="2.3" strokeLinecap="round"/>
-              </g>
-            ))}
-            <rect x="223" y="121" width="34" height="25" rx="9" fill="url(#silk)" stroke="#ffc46b" strokeWidth="1.6"/>
+          <g className="lid-side" transform={lid.right}>
+            <rect width="138" height="37" fill="url(#side-wrap)"/>
+            <rect x="53" width="32" height="37" fill="url(#silk)"/>
+            <rect width="138" height="37" fill="#171133" opacity=".23"/>
+            <path d="M0 37H138V0" stroke="var(--paper-edge)" strokeWidth="1.9"/>
           </g>
-          <g className="gift-tag-swing">
-            <path d="M251 139Q270 147 299 166" stroke="#ffdb8d" strokeWidth="2.5" />
-            <g transform="translate(299 166) rotate(18)">
-              <path d="M-15 9 -7 0H7L15 9V43H-15Z" fill="#18203a" stroke="#ffdb8d" strokeWidth="2.4" strokeLinejoin="round"/>
-              <circle cy="6" r="2" fill="#ffdc90"/>
-              <g transform="translate(0 25)" color="var(--gold)"><TicketMark fir={fir} inset="#18203a" /></g>
-            </g>
+          <g className="lid-front" transform={lid.front}>
+            <rect width="188" height="37" fill="url(#wrap)"/>
+            <rect x="77" width="34" height="37" fill="url(#silk)"/>
+            <path d="M0 0V37H188V0" stroke="var(--paper-edge)" strokeWidth="1.7"/>
+            <path d="M4 5H184" stroke="#fff8d9" strokeWidth="1.3" opacity=".54"/>
           </g>
+          <g className="lid-top" transform={lid.top}>
+            <rect width="188" height="138" fill="var(--paper-stripe)" stroke="var(--paper-edge)" strokeWidth="3"/>
+            <rect x="77" width="34" height="138" fill="#ffe38d"/>
+            <rect y="53" width="188" height="32" fill="#ffda7c"/>
+            <path d="M0 0H188V138" stroke="#fff3c5" strokeWidth="3"/>
+          </g>
+          <SilkBow fir={fir}/>
         </g>
       </g>
     </g>

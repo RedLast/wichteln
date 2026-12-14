@@ -86,28 +86,16 @@ export function TopBar({
         )}
       </div>
 
-      {/* Compact mobile view switch only in Orga mode on small screens */}
-      {onSelectMode && (
+      {/* The mobile preview has its own return button and ticket picker. */}
+      {onSelectMode && activeMode === 'generator' && (
         <div className="md:hidden border-t border-[var(--hairline)] px-3 sm:px-5 flex items-center justify-between sm:justify-start gap-2 sm:gap-6">
-          <button
-            type="button"
-            onClick={() => onSelectMode('generator')}
-            className={`py-2.5 text-[13px] sm:text-sm whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-              activeMode === 'generator'
-                ? 'border-[var(--green)] text-[var(--text)] font-bold'
-                : 'border-transparent text-[var(--text-muted)] font-normal'
-            }`}
-          >
+          <span className="py-2.5 text-[13px] sm:text-sm border-b-2 border-[var(--green)] text-[var(--text)] font-bold">
             QR-Druckbogen
-          </button>
+          </span>
           <button
             type="button"
             onClick={() => onSelectMode('preview')}
-            className={`py-2.5 text-[13px] sm:text-sm whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-              activeMode === 'preview'
-                ? 'border-[var(--green)] text-[var(--text)] font-bold'
-                : 'border-transparent text-[var(--text-muted)] font-normal'
-            }`}
+            className="py-2.5 text-[13px] sm:text-sm cursor-pointer text-[var(--text-muted)]"
           >
             Mobile Los-Ansicht
           </button>

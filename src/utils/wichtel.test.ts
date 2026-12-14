@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { projectParcel } from '../guest/parcelProjection';
 import { renderGuestPage } from '../../scripts/renderGuestPage';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ import {
   getUnboxStage,
   UNBOX_FINISH_THRESHOLD,
 } from './unboxSlider';
-import { faces, faceLines, ticketArt, ticketArtwork, scanHint } from './printTicket';
+import { faces, faceLines, logoHeight, ticketArt, ticketArtwork, scanHint } from './printTicket';
 import { buildSheetsPdf } from './pdfExporter';
 
 test('ticketCodec encodes and decodes Damen and Herren bijectively in 4 Base36 chars', () => {
@@ -309,6 +310,27 @@ test('same approved order survives styling, new layout, labels and gift tags', (
   assert.equal(validateSheets({ ...cfg, baseUrl: 'https://example.com/' + 'a'.repeat(240) }).ok, false);
 });
 
+test('turning the gift keeps the printed faces attached at all four corners of each seam', () => {
+  function project(matrix: string, x: number, y: number) {
+    const [a, b, c, d, tx, ty] = matrix.slice(7, -1).split(' ').map(Number);
+    return [a*x + c*y + tx, b*x + d*y + ty];
+  }
+  function same(a: number[], b: number[]) {
+    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < .002);
+  }
+  for (const pan of [-1, -.6, 0, .6, 1]) {
+    for (const pitch of [-1, 0, 1]) {
+      const { box, lid } = projectParcel(pan, pitch);
+      for (const [part, w, depth, h] of [[box,174,124,109], [lid,188,138,37]] as const) {
+        same(project(part.front, w, 0), project(part.right, 0, 0));
+        same(project(part.front, w, h), project(part.right, 0, h));
+        same(project(part.top, w, depth), project(part.right, depth, 0));
+        same(project(part.top, 0, 0), project(part.front, 0, 0));
+      }
+    }
+  }
+});
+
 test('published guest page matches the shared controller, markup, artwork and offline font', () => {
   const html = renderGuestPage();
   assert.equal(readFileSync('docs/index.html', 'utf8'), html, 'Run npm run pages');
@@ -325,7 +347,7 @@ test('published guest page matches the shared controller, markup, artwork and of
   for (const marker of ['pointerup', 'pointercancel',
     'lostpointercapture', 'tap-burst', 'requestAnimationFrame', 'cancelAnimationFrame',
     'thumb-trail', 'village-left', 'village-right', 'festive-lights', 'parcel-sway', 'tapHop', 'gift-rays', 'gift-tag-swing', 'number-tick', 'prefers-reduced-motion',
-    'stardust', 'window-lights', 'reelRun', 'id="numberReel"', 'slip-back', 'Fraunces']) {
+    'stardust', 'window-lights', 'reelRun', 'id="numberReel"', 'bauble', 'aurora', 'liftGlass', 'Fraunces']) {
     assert.ok(html.includes(marker), marker);
   }
   assert.doesNotMatch(html, /scene-flake|Schneekristall|fonts\.googleapis|fonts\.gstatic|10× antippen|\.click\(\)/);
@@ -400,10 +422,14 @@ test('buildOrgaCsv outputs UTF-8 BOM semicolon checklist matching all tickets', 
 
 test('all printed faces keep the QR including its quiet zone free of text and artwork', () => {
   for (const layout of ['herma97x42', '3x3', '2x3'] as const) {
-    const { width, height, qr: [left, top, size], seam } = faces[layout];
+    const { width, height, qr: [left, top, size], logo: [lx,ly,lw] } = faces[layout];
     assert.equal(size, { herma97x42: 27, '3x3': 37, '2x3': 44 }[layout]);
     assert.ok(left > 0 && top > 0 && left + size < width && top + size < height);
-    assert.ok(layout === '3x3' ? top > seam + 1 : left + size < seam - 1);
+    assert.ok(lx + lw <= left || ly + logoHeight(lw) <= top);
+    assert.ok(lx >= 2 && ly >= 2 && lx + lw <= width - 2);
+    for (const { y, pt } of Object.values(faceLines(layout))) {
+      assert.ok(y - pt * .6 * 25.4 / 72 > ly + logoHeight(lw));
+    }
     // A Bézier lies inside its control points' convex hull. Check the bounds
     // of each shape, including its control points, against the entire QR area.
     for (const blue of [false, true]) {

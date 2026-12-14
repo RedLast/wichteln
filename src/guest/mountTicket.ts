@@ -3,6 +3,7 @@ import {
   computeUnboxMotion, dragProgress,
   getTapProgress, TAP_UNLOCK_COUNT, UNBOX_FINISH_THRESHOLD,
 } from '../utils/unboxSlider';
+import { paintNightSky } from './nightSky';
 import { createSceneMotion } from './sceneMotion';
 
 const LIFT_MS = 610;
@@ -13,6 +14,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const panel = find('.ticket-panel');
   const track = find('#unboxTrack');
   const sky = find('.sky-glow');
+  paintNightSky(sky, ticket.group === 'herren');
   const windows = find('.window-lights');
   const mountains = find('.mountains');
   const parcel = find('.gift-plane');
@@ -99,7 +101,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   function prepareReel() {
     // Animate one continuous strip, with a final row matching the static result.
     // The accessible announcement is updated just once, when the reel stops.
-    const max = Math.min(4999, Math.max(25, ticket.num + 12));
+    const max = Math.min(4999, 10 ** Math.max(2, String(ticket.num).length) - 1);
     const rows = Array.from({ length: 13 }, (_, index) => {
       const row = document.createElement('span');
       const candidate = (ticket.num + index * 7) % max + 1;
@@ -115,20 +117,21 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   }, options);
 
   function open(fromKeyboard = false) {
-    keyboard = fromKeyboard;
     if (opening) return;
+    keyboard = fromKeyboard;
     opening = true;
     gesture = null;
     layer.removeAttribute('data-tap');
     track.classList.remove('dragging');
     track.setAttribute('aria-disabled', 'true');
     gift.disabled = true;
+    result.dataset.digits = String(String(ticket.num).length);
     result.hidden = false;
     panel.dataset.state = 'opening';
     setProgress(1);
     if (reduced.matches) return showResult();
     prepareReel();
-    effects.celebrate('open');
+    effects.celebrate('open', LIFT_MS + ROLL_MS);
     timer = window.setTimeout(startRoll, LIFT_MS);
   }
 
@@ -143,6 +146,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.hidden = gift.disabled = false;
     track.removeAttribute('aria-disabled');
     result.hidden = hide.hidden = true;
+    delete result.dataset.digits;
     reel.replaceChildren();
     number.textContent = '';
     updateTapLabel();
@@ -194,6 +198,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     const offset = Math.max(0, x - handle);
     gesture = { id: event.pointerId, x, start: progress, travel: Math.max(1, travel - offset) };
     layer.removeAttribute('data-tap');
+    effects.grip(progress);
     track.classList.add('dragging');
     try { track.setPointerCapture(event.pointerId); } catch { /* capture unavailable */ }
   }, options);

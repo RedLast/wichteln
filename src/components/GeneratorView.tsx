@@ -762,6 +762,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                         >
                           <div className="print-face" data-layout={config.layout}>
                             <div className="print-art" dangerouslySetInnerHTML={{ __html: ticketArtwork[config.layout][ticket.group] }} />
+                            <img className="print-brand" src={SCHAEFFLER_LOGO_DATA_URI} alt="Schaeffler" />
                             <div className="print-qr">
                               <QrSvg grid={ticket.grid} quiet={4} label={`QR-Code ${ticket.label} Nr. ${ticket.num}`} />
                             </div>

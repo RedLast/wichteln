@@ -1,3 +1,4 @@
+import { bindParcel } from './parcelProjection';
 import { createStardust } from './stardust';
 import { scatter } from './tapBurst';
 
@@ -7,12 +8,14 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
   const burst = scene.closest('.ticket-stage')!.querySelector<HTMLElement>('.tap-burst')!;
   const trail = track.querySelector<HTMLElement>('.thumb-trail')!;
   const stage = scene.closest<HTMLElement>('.ticket-stage')!;
-  const canvas = stage.querySelector('canvas')!;
+  const canvas = stage.querySelector<HTMLCanvasElement>('.stardust')!;
+  const turn = bindParcel(scene);
   // Restrict inherited frame variables to the elements that actually move.
   // Updating the stage invalidates every SVG instance including distant windows.
   const moving = (selector: string) => Array.from(scene.querySelectorAll<SVGElement>(selector));
   const shaking = moving('.gift-plane,.village-left,.village-right,.scene-stars-top,.parcel-shadow');
   const panning = [...shaking, ...moving('.mountains,.village-far')];
+  const blue = stage.closest('.ticket-panel')?.getAttribute('data-variant') === 'herren';
   let dust: ReturnType<typeof createStardust>;
   let frame = 0;
   let previousTime = 0;
@@ -68,9 +71,10 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
   function move(value: number, intensity: number) {
     if (reduced.matches) return;
     lights?.style.setProperty('--glow', value.toFixed(3));
-    if (value && !dust) dust = createStardust(canvas, stage.closest('.ticket-panel')?.getAttribute('data-variant') === 'herren');
-    dust?.move(value);
-    if (intensity) look((value - .5) * 1.5, -.28 * value);
+    if (value && !dust) dust = createStardust(canvas, blue);
+    dust?.move(value, track.classList.contains('dragging'));
+    // Ease into the initial turn instead of snapping left on first contact.
+    if (intensity) look((value - .5) * 1.5 * Math.min(1, value * 5), -.28 * value);
     else look(0, 0);
     distance = intensity ? distance + Math.abs(value - progress) : 0;
     progress = value;
@@ -93,6 +97,7 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
     y += (aimY - y) * step;
     const settled = Math.abs(x-aimX) + Math.abs(y-aimY) < .003;
     if (settled) { x = aimX; y = aimY; }
+    turn(x, y);
     for (const { style } of panning) {
       style.setProperty('--pan', x.toFixed(4));
       style.setProperty('--pitch', y.toFixed(4));
@@ -114,6 +119,7 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
     dust?.clear();
     cancelAnimationFrame(panFrame);
     panFrame = aimX = aimY = x = y = 0;
+    turn(x, y);
     for (const { style } of panning) {
       style.removeProperty('--pan');
       style.removeProperty('--pitch');
@@ -128,9 +134,14 @@ export function createSceneMotion(scene: HTMLElement, track: HTMLElement, reduce
 
   return {
     move, clear, look,
-    celebrate(source: 'tap' | 'open') {
+    grip(value: number) {
       if (reduced.matches) return;
-      if (source === 'open') dust?.open();
+      dust ??= createStardust(canvas, blue);
+      dust?.grip(track, value);
+    },
+    celebrate(source: 'tap' | 'open', duration = 0) {
+      if (reduced.matches) return;
+      if (source === 'open') dust?.open(duration);
       scatter(burst, source, progress);
     },
   };
