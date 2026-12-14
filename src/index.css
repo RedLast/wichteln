@@ -720,8 +720,8 @@
   height: 100%;
   padding: 0;
   background: #FFFFFF;
-  border: 0.35mm dashed #C98AA9;
-  border-radius: 2mm;
+  border: 0.3mm dashed #C98AA9;
+  border-radius: 1.2mm;
   overflow: hidden;
   position: relative;
   cursor: pointer;
@@ -734,7 +734,10 @@
   border-color: #8AAEC6;
 }
 .a4-ticket:hover {
-  border-color: #00893D;
+  border-color: #8E245C;
+}
+.a4-ticket.is-herren:hover {
+  border-color: #1C3F5E;
 }
 .a4-ticket.is-gift-tag {
   cursor: default;
@@ -749,56 +752,86 @@
 .a4-band {
   position: relative;
   background: #F5E6EE;
-  height: 11mm;
+  border-bottom: 0.3mm solid #DFB7CB;
+  height: 10.2mm;
   width: 100%;
   flex-shrink: 0;
 }
 .a4-ticket.is-herren .a4-band {
   background: #E4EDF5;
+  border-bottom-color: #B4CBE0;
 }
 .cols-2 .a4-band {
-  height: 12.5mm;
+  height: 11.4mm;
 }
 .a4-band-inner {
   height: 100%;
-  overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 0 2mm;
+  justify-content: space-between;
+  gap: 2mm;
+  padding: 0 3.2mm;
 }
-.a4-pattern {
-  white-space: nowrap;
-  font-size: 8.2pt;
+.cols-2 .a4-band-inner {
+  padding: 0 4.5mm;
+}
+.a4-band-group {
+  font-size: 7.4pt;
   font-weight: 900;
   line-height: 1;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: transparent;
-  -webkit-text-stroke: 0.24mm #C98AA9;
-  paint-order: stroke fill;
-}
-.a4-ticket.is-herren .a4-pattern {
-  -webkit-text-stroke: 0.24mm #8AAEC6;
-}
-.a4-pattern .hl {
   color: #8E245C;
-  -webkit-text-stroke: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.a4-ticket.is-herren .a4-pattern .hl {
+.cols-2 .a4-band-group {
+  font-size: 8.2pt;
+}
+.a4-ticket.is-herren .a4-band-group {
   color: #1C3F5E;
+}
+.a4-band-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2mm;
+  font-size: 5.8pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #7A4B63;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cols-2 .a4-band-tag {
+  font-size: 6.4pt;
+}
+.a4-ticket.is-herren .a4-band-tag {
+  color: #48647D;
+}
+.a4-band-star {
+  width: 2.3mm;
+  height: 2.3mm;
+  display: block;
+  flex-shrink: 0;
 }
 .a4-marker {
   position: absolute;
-  left: 3.5mm;
-  bottom: -1.1mm;
-  width: 14mm;
-  height: 2.2mm;
-  background: #00893D;
+  left: 3.2mm;
+  bottom: 0;
+  width: 12mm;
+  height: 1.2mm;
+  background: #8E245C;
+}
+.a4-ticket.is-herren .a4-marker {
+  background: #1C3F5E;
 }
 .cols-2 .a4-marker {
-  width: 18mm;
-  height: 2.4mm;
-  bottom: -1.2mm;
+  width: 16mm;
+  height: 1.3mm;
   left: 4.5mm;
 }
 
@@ -857,14 +890,14 @@
 .a4-eyebrow-ticket {
   font-size: 6.1pt;
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #8E245C;
   line-height: 1.25;
 }
 .cols-3 .a4-eyebrow-ticket {
-  font-size: 5.1pt;
-  letter-spacing: 0.04em;
+  font-size: 5.8pt;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

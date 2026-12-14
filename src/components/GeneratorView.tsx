@@ -657,9 +657,21 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                         >
                           <div className="a4-band">
                             <div className="a4-band-inner">
-                              <div className="a4-pattern">
-                                WEIHNACHTEN » <span className="hl">» {ticket.label.toUpperCase()}</span> » WICHTELN »
-                              </div>
+                              <span className="a4-band-group">» {ticket.label.toUpperCase()}</span>
+                              <span className="a4-band-tag">
+                                <svg
+                                  className="a4-band-star"
+                                  viewBox="0 0 12 12"
+                                  fill="none"
+                                  aria-hidden="true"
+                                >
+                                  <polygon
+                                    points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5"
+                                    fill="#B8862D"
+                                  />
+                                </svg>
+                                <span>WICHTELN</span>
+                              </span>
                             </div>
                             <div className="a4-marker" />
                           </div>
@@ -672,9 +684,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                                 </div>
                                 <div className="flex flex-col justify-center gap-[1.8mm] min-w-0">
                                   {isHerren ? <HerrenArtLargeSvg /> : <DamenArtLargeSvg />}
-                                  <div className="a4-eyebrow-ticket">
-                                    {ticket.label} · {eventLine}
-                                  </div>
+                                  <div className="a4-eyebrow-ticket">{eventLine}</div>
                                   <div className="a4-title">{cardTitle}</div>
                                 </div>
                               </>
@@ -682,9 +692,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                               <>
                                 <div className="a4-head-row">
                                   <div className="a4-head-text">
-                                    <div className="a4-eyebrow-ticket">
-                                      {ticket.label} · {eventLine}
-                                    </div>
+                                    <div className="a4-eyebrow-ticket">{eventLine}</div>
                                     <div className="a4-title">{cardTitle}</div>
                                   </div>
                                   {isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />}
@@ -755,9 +763,21 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                           >
                             <div className="a4-band">
                               <div className="a4-band-inner">
-                                <div className="a4-pattern">
-                                  GESCHENK » <span className="hl">» {tag.label.toUpperCase()}</span> » WICHTELN »
-                                </div>
+                                <span className="a4-band-group">» {tag.label.toUpperCase()}</span>
+                                <span className="a4-band-tag">
+                                  <svg
+                                    className="a4-band-star"
+                                    viewBox="0 0 12 12"
+                                    fill="none"
+                                    aria-hidden="true"
+                                  >
+                                    <polygon
+                                      points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5"
+                                      fill="#B8862D"
+                                    />
+                                  </svg>
+                                  <span>GESCHENK</span>
+                                </span>
                               </div>
                               <div className="a4-marker" />
                             </div>
@@ -765,9 +785,7 @@ export function GeneratorView({ onTestTicketLocally }: GeneratorViewProps) {
                             <div className="a4-gift-body">
                               <div className="a4-gift-head">
                                 <div className="a4-head-text">
-                                  <div className="a4-eyebrow-ticket">
-                                    {tag.label} · {eventLine}
-                                  </div>
+                                  <div className="a4-eyebrow-ticket">{eventLine}</div>
                                   <div className="a4-title">Geschenk-Etikett</div>
                                 </div>
                                 {isHerren ? <HerrenIconMiniSvg /> : <DamenIconMiniSvg />}

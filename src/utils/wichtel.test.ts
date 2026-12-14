@@ -283,6 +283,9 @@ test('standaloneGeneratorHtml embeds valid script, dark default, gift tags, offl
   assert.ok(html.includes('saved ? saved === "dark" : true'));
   assert.ok(html.includes('id="qrGiftTags"'));
   assert.ok(html.includes('t-gift-plate'));
+  assert.ok(html.includes('t-band-group'));
+  assert.ok(html.includes('t-band-tag'));
+  assert.equal(html.includes('t-pattern'), false);
   assert.equal(html.includes('QR-Code mit der Kamera scannen'), false);
   assert.equal(html.includes('Jade · Weihnachtsstern'), false);
   assert.equal(html.includes('Eisblau · Winter-Tanne'), false);

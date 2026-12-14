@@ -964,8 +964,8 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       height: 100%;
       padding: 0;
       background: #FFFFFF;
-      border: 0.35mm dashed #C98AA9;
-      border-radius: 2mm;
+      border: 0.3mm dashed #C98AA9;
+      border-radius: 1.2mm;
       overflow: hidden;
       position: relative;
       cursor: pointer;
@@ -975,25 +975,44 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
       page-break-inside: avoid;
     }
     .ticket.is-herren { border-color: #8AAEC6; }
-    .ticket:hover { border-color: #00893D; }
-    .t-band { position: relative; background: #F5E6EE; height: 11mm; width: 100%; flex-shrink: 0; }
-    .ticket.is-herren .t-band { background: #E4EDF5; }
-    .t-band-inner { height: 100%; overflow: hidden; display: flex; align-items: center; padding: 0 2mm; }
-    .t-pattern {
-      white-space: nowrap;
-      font-size: 8.2pt;
+    .ticket:hover { border-color: #8E245C; }
+    .ticket.is-herren:hover { border-color: #1C3F5E; }
+    .t-band { position: relative; background: #F5E6EE; border-bottom: 0.3mm solid #DFB7CB; height: 10.2mm; width: 100%; flex-shrink: 0; }
+    .ticket.is-herren .t-band { background: #E4EDF5; border-bottom-color: #B4CBE0; }
+    .t-band-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 3.2mm; }
+    .cols-2 .t-band-inner { padding: 0 4.5mm; }
+    .t-band-group {
+      font-size: 7.4pt;
       font-weight: 900;
       line-height: 1;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: transparent;
-      -webkit-text-stroke: 0.24mm #C98AA9;
-      paint-order: stroke fill;
+      color: #8E245C;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .ticket.is-herren .t-pattern { -webkit-text-stroke: 0.24mm #8AAEC6; }
-    .t-pattern .hl { color: #8E245C; -webkit-text-stroke: 0; }
-    .ticket.is-herren .t-pattern .hl { color: #1C3F5E; }
-    .t-marker { position: absolute; left: 3.5mm; bottom: -1.1mm; width: 14mm; height: 2.2mm; background: #00893D; }
+    .cols-2 .t-band-group { font-size: 8.2pt; }
+    .ticket.is-herren .t-band-group { color: #1C3F5E; }
+    .t-band-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2mm;
+      font-size: 5.8pt;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #7A4B63;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cols-2 .t-band-tag { font-size: 6.4pt; }
+    .ticket.is-herren .t-band-tag { color: #48647D; }
+    .t-band-star { width: 2.3mm; height: 2.3mm; display: block; flex-shrink: 0; }
+    .t-marker { position: absolute; left: 3.2mm; bottom: 0; width: 12mm; height: 1.2mm; background: #8E245C; }
+    .ticket.is-herren .t-marker { background: #1C3F5E; }
     .cols-3 .t-body {
       flex: 1;
       width: 100%;
@@ -1016,8 +1035,8 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .cols-3 .t-head-text { min-width: 0; flex: 1; }
     .cols-3 .t-icon-mini { width: 7.5mm; height: 7.5mm; flex-shrink: 0; display: block; }
     .cols-3 .t-qr { width: 37mm; height: 37mm; margin: auto 0; flex-shrink: 0; }
-    .cols-2 .t-band { height: 12.5mm; }
-    .cols-2 .t-marker { width: 18mm; height: 2.4mm; bottom: -1.2mm; left: 4.5mm; }
+    .cols-2 .t-band { height: 11.4mm; }
+    .cols-2 .t-marker { width: 16mm; height: 1.3mm; left: 4.5mm; }
     .cols-2 .t-body {
       flex: 1;
       width: 100%;
@@ -1035,14 +1054,14 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
     .t-eyebrow {
       font-size: 6.1pt;
       font-weight: 700;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: #8E245C;
       line-height: 1.25;
     }
     .cols-3 .t-eyebrow {
-      font-size: 5.1pt;
-      letter-spacing: 0.04em;
+      font-size: 5.8pt;
+      letter-spacing: 0.06em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1768,7 +1787,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
             var band = document.createElement("div");
             band.className = "t-band";
             band.innerHTML =
-              '<div class="t-band-inner"><div class="t-pattern">WEIHNACHTEN » <span class="hl">» ' + escapeHtml(item.label.toUpperCase()) + '</span> » WICHTELN »</div></div>' +
+              '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(item.label.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>WICHTELN</span></span></div>' +
               '<div class="t-marker"></div>';
 
             var body = document.createElement("div");
@@ -1780,7 +1799,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
 
             var eyebrow = document.createElement("div");
             eyebrow.className = "t-eyebrow";
-            eyebrow.textContent = item.label + " · " + eventLine;
+            eyebrow.textContent = eventLine;
 
             var title = document.createElement("div");
             title.className = "t-title";
@@ -1851,7 +1870,7 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
             var band = document.createElement("div");
             band.className = "t-band";
             band.innerHTML =
-              '<div class="t-band-inner"><div class="t-pattern">GESCHENK » <span class="hl">» ' + escapeHtml(tag.label.toUpperCase()) + '</span> » WICHTELN »</div></div>' +
+              '<div class="t-band-inner"><span class="t-band-group">» ' + escapeHtml(tag.label.toUpperCase()) + '</span><span class="t-band-tag"><svg class="t-band-star" viewBox="0 0 12 12" fill="none" aria-hidden="true"><polygon points="6,0.8 7.5,4.5 11.2,6 7.5,7.5 6,11.2 4.5,7.5 0.8,6 4.5,4.5" fill="#B8862D"/></svg><span>GESCHENK</span></span></div>' +
               '<div class="t-marker"></div>';
 
             var body = document.createElement("div");
@@ -1870,10 +1889,10 @@ export function buildStandaloneGeneratorHtml(config: GeneratorConfig): string {
             headText.className = "t-head-text";
             var eyebrow = document.createElement("div");
             eyebrow.className = "t-eyebrow";
-            eyebrow.textContent = tag.label + " · " + eventLine;
+            eyebrow.textContent = eventLine;
             var title = document.createElement("div");
             title.className = "t-title";
-            title.textContent = "Geschenk-Nr.";
+            title.textContent = "Geschenk-Etikett";
             headText.append(eyebrow, title);
 
             var iconWrap = document.createElement("div");
