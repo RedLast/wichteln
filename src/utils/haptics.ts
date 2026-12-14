@@ -76,14 +76,14 @@ function triggerIosSwitchTaptic(pattern: number | number[]): void {
   }
 }
 
-export function triggerHaptic(pattern: number | number[]): void {
+export function triggerHaptic(pattern: number | number[]): boolean {
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
-      const ok = navigator.vibrate(pattern);
-      if (ok !== false) return;
+      return Boolean(navigator.vibrate(pattern));
     } catch {
-      // Fall through to iOS switch fallback
+      return false;
     }
   }
   triggerIosSwitchTaptic(pattern);
+  return false;
 }

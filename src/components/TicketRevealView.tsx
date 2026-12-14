@@ -74,6 +74,7 @@ export function TicketRevealView({
   const lastDetentRef = useRef(0);
   const lastHapticAtRef = useRef(0);
   const wasInFinishZoneRef = useRef(false);
+  const pendingUnlockHapticRef = useRef(false);
 
   dragProgressRef.current = dragProgress;
 
@@ -126,7 +127,8 @@ export function TicketRevealView({
     setIsDragging(false);
     setDragProgress(1);
     resetSceneTransforms(sceneWrapRef.current);
-    triggerHaptic([40, 35, 65]);
+    const vibrated = triggerHaptic([40, 35, 65]);
+    pendingUnlockHapticRef.current = !vibrated;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
@@ -400,6 +402,13 @@ export function TicketRevealView({
     }
   };
 
+  const handleSliderTouchEnd = () => {
+    if (pendingUnlockHapticRef.current) {
+      pendingUnlockHapticRef.current = false;
+      triggerHaptic([40, 35, 65]);
+    }
+  };
+
   const handleSliderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (phase !== 'closed') return;
     if (e.key === 'Enter' || e.key === ' ') {
@@ -596,6 +605,7 @@ export function TicketRevealView({
                   onPointerMove={handleSliderPointerMove}
                   onPointerUp={handleSliderPointerUp}
                   onPointerCancel={handleSliderPointerCancel}
+                  onTouchEnd={handleSliderTouchEnd}
                   onKeyDown={handleSliderKeyDown}
                   className="unbox-track"
                 >

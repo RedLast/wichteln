@@ -335,16 +335,17 @@ export function buildStandaloneIndexHtml(): string {
       return lb;
     }
     function vibrate(p) {
-      if (navigator.vibrate) {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
         try {
-          var ok = navigator.vibrate(p);
-          if (ok !== false) return;
-        } catch (e) {}
+          return Boolean(navigator.vibrate(p));
+        } catch (e) {
+          return false;
+        }
       }
       var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-      if (!isTouch) return;
+      if (!isTouch) return false;
       var lb = ensureIosHapticLabel();
-      if (!lb) return;
+      if (!lb) return false;
       iosPatternTimers.forEach(function (id) { clearTimeout(id); });
       iosPatternTimers = [];
       try {
@@ -357,6 +358,7 @@ export function buildStandaloneIndexHtml(): string {
           }
         }
       } catch (e) {}
+      return false;
     }
     var MOD = 1048576, INV_MULT = 600785, XOR_KEY = 0x5A3C7;
     function decodeTicket(code) {
@@ -431,7 +433,7 @@ export function buildStandaloneIndexHtml(): string {
 
       var closedView = document.getElementById("closedView"), revealedView = document.getElementById("revealedView"), sceneWrap = document.getElementById("sceneWrap"), bigNumber = document.getElementById("bigNumber"), numberZone = document.getElementById("numberZone"), giftMeta = document.getElementById("giftMeta"), resultDetails = document.getElementById("resultDetails");
       var track = document.getElementById("unboxTrack"), fill = document.getElementById("unboxFill"), thumb = document.getElementById("unboxThumb"), labelBase = document.getElementById("labelBase"), labelInvert = document.getElementById("labelInvert");
-      var opening = false, openTimer = null, rollTimer = null, nudgeTimer = null, dragging = false, activePointerId = null, progress = 0, lastDetent = 0, lastHapticAt = 0, wasInFinishZone = false, rafId = 0, phaseAngle = 0, lastTime = 0;
+      var opening = false, openTimer = null, rollTimer = null, nudgeTimer = null, dragging = false, activePointerId = null, progress = 0, lastDetent = 0, lastHapticAt = 0, wasInFinishZone = false, pendingUnlockHaptic = false, rafId = 0, phaseAngle = 0, lastTime = 0;
       var THUMB = 46, INSET = 3, FINISH = 0.92, DETENTS = 12, ROLL_PULSES = [18, 22, 26, 32];
       var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -521,7 +523,7 @@ export function buildStandaloneIndexHtml(): string {
         dragging = false; activePointerId = null;
         stopShake();
         renderSlider(1, true);
-        vibrate([40, 35, 65]);
+        pendingUnlockHaptic = !vibrate([40, 35, 65]);
         if (reducedMotion) {
           closedView.style.display = "none"; revealedView.classList.add("visible"); bigNumber.textContent = ticket.num; giftMeta.textContent = "Geschenk Nr. " + ticket.num + " · " + ticket.label; resultDetails.style.opacity = "1"; resultDetails.style.pointerEvents = "auto"; live.textContent = "Deine Losnummer ist " + ticket.num + " für " + ticket.label + "."; return;
         }
@@ -606,6 +608,12 @@ export function buildStandaloneIndexHtml(): string {
         if (ev.pointerId !== activePointerId) return;
         dragging = false; activePointerId = null;
         if (!opening) { lastDetent = 0; wasInFinishZone = false; renderSlider(0, true); }
+      });
+      track.addEventListener("touchend", function () {
+        if (pendingUnlockHaptic) {
+          pendingUnlockHaptic = false;
+          vibrate([40, 35, 65]);
+        }
       });
       track.addEventListener("keydown", function (ev) {
         if (opening) return;
