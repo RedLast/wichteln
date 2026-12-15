@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { layoutFigures } from '../guest/numerals';
+import { swingStep } from '../guest/sceneMotion';
 import { pendulumAt } from '../guest/pendulum';
 import { frameArtwork } from '../guest/framing';
 import { projectParcel } from '../guest/parcelProjection';
@@ -351,20 +352,36 @@ test('the drawn figures are centered, distinct and legible for every printable n
   }
 });
 
-test('framing keeps the open lid and hanging ornament between the heading and slider', () => {
-  for (const width of [265, 310, 390, 452, 585, 690]) {
-    for (const height of [148, 181, 250, 325, 453, 700]) {
-      const { scale, top, center, diameter } = frameArtwork(width, height);
-      const ground = top + width * 284 / 480;
-      assert.ok(ground - width * .535 * scale > 8);
-      assert.ok(ground < height - 12);
-      assert.ok(top + center - diameter * .63 > 8);
-      assert.ok(top + center + diameter / 2 < height - 12);
+test('the gift and drawn ticket stay inside the frame above the controls', () => {
+  for (const width of [280, 320, 390, 430, 768, 1280, 1920]) {
+    for (const height of [320, 390, 568, 812, 915, 1024, 1440]) {
+      const { scale, top, ground } = frameArtwork(width, height);
+      assert.ok(Math.abs(top + 284 * scale - ground) < .001);
+      // The paper is 230.4 × 172.8 units and may tilt by up to 16 degrees.
+      assert.ok(269 * scale < width);
+      assert.ok(top - 29 * scale > height * .18);
+      assert.ok(ground + 11 * scale < height * .952 - Math.min(66, Math.max(48, height * .076)));
     }
   }
 });
 
-test('ornament continues at its release angle and velocity, then comes to rest', () => {
+test('star swing survives a reversal and is consistent at 60 and 120 Hz', () => {
+  const run = (hz: number) => {
+    let a = { angle: 0, speed: 0 };
+    for (let i = 0; i < hz / 2; i++) {
+      const impulse = i === 0 ? 1.6 : i === hz / 4 ? -1.6 : 0;
+      a = swingStep(a.angle, a.speed, impulse, 1 / hz);
+    }
+    return a;
+  };
+  const a = run(60), b = run(120);
+  assert.ok(Math.abs(a.angle - b.angle) < 1e-8);
+  assert.ok(Math.abs(a.speed - b.speed) < 1e-8);
+  assert.ok(a.angle < -.01);
+  assert.ok(Math.abs(swingStep(a.angle, a.speed, 0, 2).angle) < .001);
+});
+
+test('ticket continues at its release angle and velocity, then comes to rest', () => {
   for (const angle of [-.19, 0, .19]) {
     for (const speed of [-1.6, 0, 1.6]) {
       assert.equal(pendulumAt(angle, speed, 0), angle);
@@ -384,15 +401,16 @@ test('published guest page matches the shared controller, markup, artwork and of
   assert.ok(html.includes('<html lang="de" data-theme="dark">'));
   assert.equal(html.includes('id="themeToggle"'), false);
   for (const group of ['Damen', 'Herren']) {
-    assert.ok(html.includes(`<h1>Dein Wichtel-Los<span class="ticket-sr"> · ${group}</span></h1>`));
+    assert.ok(html.includes(`<h1><em>Dein</em> Wichtel-Los<span class="ticket-sr"> · ${group}</span></h1>`));
   }
   assert.doesNotMatch(html, /Loslassen|Wird geöffnet|numberReel|reelRun/i);
   assert.ok(html.includes('id="unboxTrack"'));
   assert.doesNotMatch(html, /navigator\.vibrate|touch-switch|triggerHaptic|fir-branches/);
   for (const marker of ['pointerup', 'pointercancel',
     'lostpointercapture', 'tap-burst', 'requestAnimationFrame', 'cancelAnimationFrame',
-    'thumb-trail', 'village-left', 'village-right', 'festive-lights', 'parcel-sway', 'tapHop', 'gift-rays', 'gift-tag-swing', 'swing-handle', 'prefers-reduced-motion',
-    'stardust', 'window-lights', 'figure-dust', 'gild', 'id="bigNumber"', 'bauble', 'aurora', 'liftGlass', 'Fraunces']) {
+    'listening-room', 'turntable', 'fir-plane', 'star-cord', 'paper-star', 'vinyl', 'swingStep',
+    'tapHop', 'liftLid', 'gift-tag-swing', 'swing-handle', 'prefers-reduced-motion',
+    'data:image/webp;base64,', 'ticket-paper', 'id="bigNumber"', 'takeTicket', 'Fraunces']) {
     assert.ok(html.includes(marker), marker);
   }
   assert.doesNotMatch(html, /scene-flake|Schneekristall|fonts\.googleapis|fonts\.gstatic|10× antippen|\.click\(\)/);

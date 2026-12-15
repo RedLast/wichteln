@@ -3,8 +3,7 @@ import { decodeTicket, encodeTicket, type TicketGroup } from '../utils/ticketCod
 import { mountTicket } from '../guest/mountTicket';
 import { SCHAEFFLER_LOGO_DATA_URI } from '../utils/schaefflerLogo';
 import { WinterSceneSvg } from './WinterScene';
-import { OrnamentDividerSvg } from './ChristmasArt';
-import { GlassOrnament } from './GlassOrnament';
+import { TicketMark } from './ChristmasArt';
 
 interface TicketRevealViewProps {
   token: string | null;
@@ -13,37 +12,71 @@ interface TicketRevealViewProps {
   onBackToGenerator?: () => void;
 }
 
-function FestiveLights() {
-  // A shallow arc between the two upper corners of the viewport.
+function ListeningRoom() {
+  // All the planes share one painted plate. The small ornaments have their
+  // own attachment points, so they can overshoot when the camera reverses.
   return (
-    <svg className="festive-lights" viewBox="0 0 480 100" fill="none" aria-hidden="true">
-      <defs>
-        <radialGradient id="warm-light">
-          <stop stopColor="#ffc569" stopOpacity=".5" />
-          <stop offset="1" stopColor="#f0a849" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <path d="M0 -9 Q240 93 480 -9" stroke="#99764c" strokeWidth="1.15" />
-      {Array.from({ length: 17 }, (_, i) => {
-        const t = (i + 1) / 18;
-        const y = -9 + 204 * t * (1 - t);
-        const star = i % 4 === 0;
-        const drop = i === 8 ? 26 : star ? 14 : 4;
-        return (
-          <g key={i} transform={`translate(${480 * t} ${y})`}>
-            <g className={star ? "pendant" : "bulb"}>
-              <path d={`M0 0v${drop}`} stroke="#c89d60" />
-              <g transform={`translate(0 ${drop})`}>
-                <circle r={star ? 23 : 12} fill="url(#warm-light)" />
-                {star
-                  ? <path d="M0 -9 2 -2 7 0 2 2 0 9 -2 2 -7 0 -2 -2Z" fill="#ffe5aa" />
-                  : <ellipse rx="2.2" ry="3.1" fill="#ffe8b6" />}
-              </g>
+    <div className="listening-room" aria-hidden="true">
+      <div className="curtain" />
+      <div className="turntable">
+        <svg viewBox="0 0 550 380" fill="none">
+          <g transform="translate(248 122) scale(1 .123)">
+            <g className="vinyl">
+              <path d="M-78-47A91 91 0 0 1-47-78L-19-32  -32-19ZM82 52A97 97 0 0 1 74 61L34 28 37 24Z" fill="#ffe5ab" opacity=".23"/>
+              <path d="M-25 0A25 25 0 0 1-12-22" stroke="#ffb562" strokeWidth="5"/>
             </g>
           </g>
-        );
-      })}
-    </svg>
+          <path className="needle" d="M310 254v19" stroke="#46160e" strokeWidth="2.4"/>
+        </svg>
+      </div>
+      <div className="fir-plane">
+        <div className="ruby"><i /></div>
+        <div className="amber"><i /></div>
+        {[[43,25],[46,50],[56.5,83],[10,71],[28,4]].map(([x,y]) =>
+          <span key={x} className="fir-light" style={{ left: x + '%', top: y + '%' }} />)}
+      </div>
+      <div className="star-cord"><div className="paper-star" /></div>
+      <div className="oak" />
+      {[0, 1, 2].map(depth => (
+        <div className="embers" key={depth}>
+          {Array.from({ length: 10 - 2*depth }, (_, i) =>
+            <span key={i} style={{
+              left: (17 + 41*i + depth*32 + (i*i*3)%23) % 97 + '%',
+              top: (7 + 37*i + depth*23 + (i*i*7)%29) % 87 + '%',
+              width: 1.5 + depth * 1.2 + 'px',
+            }} />)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PaperTicket({ fir }: { fir: boolean }) {
+  return (
+    <div className="ticket-result" id="revealedView" hidden>
+      <div className="keepsake">
+        <svg viewBox="0 0 300 225" className="ticket-paper" aria-hidden="true">
+          <path fill="#291412" opacity=".55" d="M-2 218 297 211 303 236 4 230Z" />
+          <path fill="#cfa06a" stroke="#2f1013" strokeWidth="2" d="M0 0H300V227L-1 228Z" />
+          <path fill="#ffe1b0" d="M0 0H300V224L0 225Z" />
+          <path fill="#ffebc1" d="M0 0H300V138L236 211 0 220Z" />
+          <path fill="#fff4d8" d="M0 0H300L0 6Z" />
+          <path fill="none" stroke="currentColor" strokeWidth="1.7" d="M10 10H290V215H10Z" />
+          <path fill="none" stroke="#ca8b47" d="M14 14H286V211H14Z M47 188H128M172 188H253" />
+          <g transform="translate(150 188)"><TicketMark fir={fir} inset="#ffe9c2" /></g>
+          <path fill="#e1ae76" d="M300 190 259 224H300Z"/>
+          <path fill="#fff6d8" stroke="#7b4034" strokeWidth=".8" d="M300 189Q294 209 268 225L273 195Z" />
+        </svg>
+        <span className="paper-label">Deine Losnummer</span>
+        <span id="bigNumber">
+          <svg viewBox="0 0 300 225" aria-hidden="true">
+            <g transform="translate(0 -44)" id="figure-ink" fill="currentColor" fillRule="evenodd" />
+          </svg>
+          <span className="ticket-sr" />
+        </span>
+        <button type="button" className="swing-handle" aria-label="Los anstupsen" hidden />
+      </div>
+    </div>
   );
 }
 
@@ -59,7 +92,6 @@ export function GuestShell({ children, preview = false }: { children?: ReactNode
         </header>
       )}
       <main id="inhalt" className="guest-main">
-        <FestiveLights />
         <div id="ticketMount">{children}</div>
       </main>
     </div>
@@ -88,23 +120,17 @@ export function TicketPanel({ view }: { view: TicketView }) {
   const herren = view === 'herren';
   return (
     <section className="ticket-panel" data-variant={view} data-testid="ticket-card" data-state="closed">
-      <div className="sky-glow" aria-hidden="true">
-        <canvas className="aurora" width="1040" height="700" />
-        <canvas className="aurora" width="840" height="560" />
-        <i className="comet" />
-      </div>
+      <ListeningRoom />
       <div className="ticket-sr" role="status" aria-atomic="true" id="liveRegion" />
       <div className="ticket-heading">
-        <div className="ticket-group"><OrnamentDividerSvg isHerren={herren} /></div>
-        <h1>Dein Wichtel-Los<span className="ticket-sr"> · {herren ? 'Herren' : 'Damen'}</span></h1>
+        <h1><em>Dein</em> Wichtel-Los<span className="ticket-sr"> · {herren ? 'Herren' : 'Damen'}</span></h1>
       </div>
       <div className="ticket-stage">
         <div className="scene-wrap" id="sceneWrap">
           <span className="tap-layer"><WinterSceneSvg fir={herren} /></span>
           <button type="button" className="gift-btn" id="giftTrigger" aria-label="Geschenk antippen" />
         </div>
-        <canvas aria-hidden="true" className="stardust" />
-        <GlassOrnament fir={herren} />
+        <PaperTicket fir={herren} />
         <span className="tap-burst" aria-hidden="true" />
       </div>
       <div className="ticket-stub">
@@ -112,18 +138,10 @@ export function TicketPanel({ view }: { view: TicketView }) {
           aria-label="Geschenk öffnen" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}
           aria-describedby="unboxHelp">
           <div className="unbox-fill" aria-hidden="true" />
-          <span className="seal" aria-hidden="true"><i /><i /><i /></span>
-          <span className="thumb-trail" aria-hidden="true" />
           <span className="unbox-label" aria-hidden="true">Schieben zum Öffnen</span>
-          <svg className="unbox-finish" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M10 0 12.5 7.5 20 10 12.5 12.5 10 20 7.5 12.5 0 10 7.5 7.5Z"/>
-          </svg>
           <div className="unbox-thumb" aria-hidden="true">
-            <svg className="ready-star" width="26" height="26" viewBox="0 0 26 26" fill="currentColor">
-              <path d="M13 0Q14 12 26 13Q14 14 13 26Q12 14 0 13Q12 12 13 0"/>
-            </svg>
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m6 6 6 6-6 6m7-12 6 6-6 6" />
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 14H24m-8-8 8 8-8 8" />
             </svg>
           </div>
         </div>

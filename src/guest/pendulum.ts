@@ -8,11 +8,10 @@ export function pendulumAt(angle: number, speed: number, seconds: number) {
   );
 }
 
-export function hangOrnament(panel: HTMLElement, reduced: MediaQueryList, signal: AbortSignal) {
+export function balanceCard(panel: HTMLElement, reduced: MediaQueryList, signal: AbortSignal) {
   const result = panel.querySelector<HTMLElement>('.ticket-result')!;
-  const hanger = result.querySelector<HTMLElement>('.hanger')!;
+  const card = result.querySelector<HTMLElement>('.keepsake')!;
   const button = result.querySelector<HTMLButtonElement>('.swing-handle')!;
-  const heading = panel.querySelector('h1')!;
   const options = { signal };
   let radius = 150, limit = .16, angle = 0, frame = 0;
   let drag: { id: number; x: number; angle: number; time: number; speed: number; moved: boolean } | null = null;
@@ -20,17 +19,14 @@ export function hangOrnament(panel: HTMLElement, reduced: MediaQueryList, signal
 
   function setAngle(value: number) {
     angle = Math.min(limit, Math.max(-limit, value));
-    hanger.style.transform = angle ? 'rotate(' + angle.toFixed(5) + 'rad)' : '';
-    hanger.style.setProperty('--tilt', String(angle));
+    card.style.transform = angle ? 'rotate(' + angle.toFixed(5) + 'rad)' : '';
   }
 
   function measure() {
     if (result.hidden) return;
     const rect = result.getBoundingClientRect();
-    const length = Math.max(0, rect.top - rect.width * .116 - heading.getBoundingClientRect().bottom - 10);
-    radius = length + rect.width * .616;
+    radius = rect.height * .68;
     limit = Math.max(0, Math.min(.195, (rect.left - 7) / radius));
-    hanger.style.setProperty('--thread', length.toFixed(2) + 'px');
     setAngle(angle);
   }
 
@@ -72,7 +68,7 @@ export function hangOrnament(panel: HTMLElement, reduced: MediaQueryList, signal
     if (!drag.moved && Math.abs(dx) < 3) return;
     drag.moved = true;
     const old = angle, now = performance.now();
-    setAngle(drag.angle - dx / radius);
+    setAngle(drag.angle + dx / radius);
     drag.speed = Math.max(-1.65, Math.min(1.65, 1000 * (angle - old) / Math.max(8, now - drag.time)));
     drag.time = now;
   }, options);
@@ -92,7 +88,6 @@ export function hangOrnament(panel: HTMLElement, reduced: MediaQueryList, signal
   signal.addEventListener('abort', reset, { once: true });
   const observer = new ResizeObserver(measure);
   observer.observe(panel);
-  observer.observe(heading);
   signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   return { measure, reset };
 }

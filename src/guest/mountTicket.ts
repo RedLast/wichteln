@@ -4,23 +4,17 @@ import {
   getTapProgress, TAP_UNLOCK_COUNT, UNBOX_FINISH_THRESHOLD,
 } from '../utils/unboxSlider';
 import { fitStage } from './framing';
-import { gatherLight, setFigures } from './numerals';
-import { hangOrnament } from './pendulum';
-import { paintNightSky } from './nightSky';
+import { setFigures } from './numerals';
+import { balanceCard } from './pendulum';
 import { createSceneMotion } from './sceneMotion';
 
-const LIFT_MS = 610;
-const DRAW_MS = 1100;
-const SPARK_MS = 325;
+const LIFT_MS = 255;
+const DRAW_MS = 815;
 
 export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const panel = find('.ticket-panel');
   const track = find('#unboxTrack');
-  const sky = find('.sky-glow');
-  paintNightSky(sky, ticket.group === 'herren');
-  const windows = find('.window-lights');
-  const mountains = find('.mountains');
   const parcel = find('.gift-plane');
   const thumb = find('.unbox-thumb');
   const scene = find('#sceneWrap');
@@ -29,9 +23,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const result = find('#revealedView');
   const number = find('#bigNumber .ticket-sr');
   const figures = result.querySelector<SVGGElement>('#figure-ink')!;
-  const dust = result.querySelector<HTMLCanvasElement>('.figure-dust')!;
-  let stopDrawing: (() => void) | undefined;
-  panel.style.setProperty('--lift-time', LIFT_MS + 'ms');
   panel.style.setProperty('--draw-time', DRAW_MS + 'ms');
   const hide = find('#hideBtn') as HTMLButtonElement;
   const live = find('#liveRegion');
@@ -40,8 +31,8 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const options = { signal: events.signal };
 
   fitStage(panel, events.signal);
-  const ornament = hangOrnament(panel, reduced, events.signal);
-  const effects = createSceneMotion(scene, track, reduced);
+  const card = balanceCard(panel, reduced, events.signal);
+  const effects = createSceneMotion(panel, reduced);
   reduced.addEventListener('change', effects.clear, options);
 
   let taps = 0;
@@ -49,7 +40,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   type Gesture = { id: number; x: number; start: number; travel: number };
   let gesture: Gesture | null = null;
   let timer = 0;
-  let lightTimer = 0;
   let opening = false;
   let keyboard = false;
 
@@ -67,10 +57,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     // Progress is measured between thumb centres. Ease across the remaining end cap
     // only after nine taps, then keep the entire track filled at the unlock point.
     track.style.setProperty('--cap', String(motion.endCap));
-    sky.style.setProperty('--light', String(progress));
-    windows.style.setProperty('--k', String(progress));
-    mountains.style.setProperty('--k', String(progress));
-
     const shake = interactive && progress > Math.max(0.05, getTapProgress(taps) + 0.01);
     scene.classList.toggle('is-shaking', shake);
     scene.classList.toggle('tap-armed', taps > 0 && !opening && !shake);
@@ -78,7 +64,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     vars.setProperty('--k', String(progress));
     vars.setProperty('--lid-y', motion.lidPeekY + 'px');
     vars.setProperty('--lid-r', motion.lidTiltDeg + 'deg');
-    vars.setProperty('--rays-o', String(progress * 0.9));
     vars.setProperty('--stars-o', String(motion.starPeekOpacity));
     effects.move(progress, shake ? .12 + .88 * motion.shakeIntensity : 0);
   }
@@ -90,10 +75,9 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
 
   function showResult() {
     window.clearTimeout(timer);
-    window.clearTimeout(lightTimer);
     panel.dataset.state = 'revealed';
-    stopDrawing?.();
-    ornament.reset();
+    card.measure();
+    card.reset();
     number.textContent = String(ticket.num);
     track.hidden = true;
     result.hidden = hide.hidden = false;
@@ -119,13 +103,9 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     result.hidden = false;
     panel.dataset.state = 'opening';
     setProgress(1);
-    const contours = setFigures(figures, String(ticket.num));
-    ornament.measure();
+    setFigures(figures, String(ticket.num));
     if (reduced.matches) return showResult();
-    effects.celebrate('open', LIFT_MS + DRAW_MS);
-    lightTimer = window.setTimeout(() => {
-      stopDrawing = gatherLight(dust, contours, LIFT_MS + DRAW_MS - SPARK_MS);
-    }, SPARK_MS);
+    effects.celebrate('open');
     timer = window.setTimeout(() => {
       if (reduced.matches) return showResult();
       panel.dataset.state = 'drawing';
@@ -135,7 +115,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
 
   function reset() {
     window.clearTimeout(timer);
-    window.clearTimeout(lightTimer);
     gesture = null;
     taps = 0;
     opening = false;
@@ -145,9 +124,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.hidden = gift.disabled = false;
     track.removeAttribute('aria-disabled');
     result.hidden = hide.hidden = true;
-    ornament.reset();
-    stopDrawing?.();
-    stopDrawing = undefined;
+    card.reset();
     figures.replaceChildren();
     number.textContent = '';
     updateTapLabel();
@@ -199,7 +176,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     const offset = Math.max(0, x - handle);
     gesture = { id: event.pointerId, x, start: progress, travel: Math.max(1, travel - offset) };
     layer.removeAttribute('data-tap');
-    effects.grip(progress);
+    effects.look((progress - .5) * .55, 0);
     track.classList.add('dragging');
     try { track.setPointerCapture(event.pointerId); } catch { /* capture unavailable */ }
   }, options);
@@ -251,9 +228,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   reset();
   return () => {
     events.abort();
-    stopDrawing?.();
     window.clearTimeout(timer);
-    window.clearTimeout(lightTimer);
     effects.clear();
   };
 }
