@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { decodeTicket, encodeTicket, type TicketGroup } from '../utils/ticketCodec';
 import { mountTicket } from '../guest/mountTicket';
 import { SCHAEFFLER_LOGO_DATA_URI } from '../utils/schaefflerLogo';
-import { WinterSceneSvg } from './WinterScene';
+import { PaperOrnaments, WinterSceneSvg } from './WinterScene';
 import { TicketMark } from './ChristmasArt';
 
 interface TicketRevealViewProps {
@@ -12,60 +12,21 @@ interface TicketRevealViewProps {
   onBackToGenerator?: () => void;
 }
 
-function ListeningRoom() {
-  // All the planes share one painted plate. The small ornaments have their
-  // own attachment points, so they can overshoot when the camera reverses.
-  return (
-    <div className="listening-room" aria-hidden="true">
-      <div className="curtain" />
-      <div className="turntable">
-        <svg viewBox="0 0 550 380" fill="none">
-          <g transform="translate(248 122) scale(1 .123)">
-            <g className="vinyl">
-              <path d="M-78-47A91 91 0 0 1-47-78L-19-32  -32-19ZM82 52A97 97 0 0 1 74 61L34 28 37 24Z" fill="#ffe5ab" opacity=".23"/>
-              <path d="M-25 0A25 25 0 0 1-12-22" stroke="#ffb562" strokeWidth="5"/>
-            </g>
-          </g>
-          <path className="needle" d="M310 254v19" stroke="#46160e" strokeWidth="2.4"/>
-        </svg>
-      </div>
-      <div className="fir-plane">
-        <div className="ruby"><i /></div>
-        <div className="amber"><i /></div>
-        {[[43,25],[46,50],[56.5,83],[10,71],[28,4]].map(([x,y]) =>
-          <span key={x} className="fir-light" style={{ left: x + '%', top: y + '%' }} />)}
-      </div>
-      <div className="star-cord"><div className="paper-star" /></div>
-      <div className="oak" />
-      {[0, 1, 2].map(depth => (
-        <div className="embers" key={depth}>
-          {Array.from({ length: 10 - 2*depth }, (_, i) =>
-            <span key={i} style={{
-              left: (17 + 41*i + depth*32 + (i*i*3)%23) % 97 + '%',
-              top: (7 + 37*i + depth*23 + (i*i*7)%29) % 87 + '%',
-              width: 1.5 + depth * 1.2 + 'px',
-            }} />)}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function PaperTicket({ fir }: { fir: boolean }) {
   return (
     <div className="ticket-result" id="revealedView" hidden>
       <div className="keepsake">
         <svg viewBox="0 0 300 225" className="ticket-paper" aria-hidden="true">
-          <path fill="#291412" opacity=".55" d="M-2 218 297 211 303 236 4 230Z" />
-          <path fill="#cfa06a" stroke="#2f1013" strokeWidth="2" d="M0 0H300V227L-1 228Z" />
-          <path fill="#ffe1b0" d="M0 0H300V224L0 225Z" />
-          <path fill="#ffebc1" d="M0 0H300V138L236 211 0 220Z" />
-          <path fill="#fff4d8" d="M0 0H300L0 6Z" />
-          <path fill="none" stroke="currentColor" strokeWidth="1.7" d="M10 10H290V215H10Z" />
-          <path fill="none" stroke="#ca8b47" d="M14 14H286V211H14Z M47 188H128M172 188H253" />
-          <g transform="translate(150 188)"><TicketMark fir={fir} inset="#ffe9c2" /></g>
-          <path fill="#e1ae76" d="M300 190 259 224H300Z"/>
-          <path fill="#fff6d8" stroke="#7b4034" strokeWidth=".8" d="M300 189Q294 209 268 225L273 195Z" />
+          <defs>
+            <path id="ticket-cut" d="M5 0H295L300 5V100A13 13 0 0 0 300 126V220L295 225H5L0 220V126A13 13 0 0 0 0 100V5Z"/>
+          </defs>
+          <use href="#ticket-cut" transform="translate(2 7)" fill="#031410" opacity=".39"/>
+          <use href="#ticket-cut" transform="translate(0 3)" fill="#ceab78"/>
+          <use href="#ticket-cut" fill="#fff1d2"/>
+          <path fill="none" stroke="currentColor" strokeWidth="1.7" d="M10 92V10H290V92M290 134V215H10V134" />
+          <path fill="none" stroke="#bc904a" strokeDasharray="3 4" strokeWidth="1.3" d="M16 90V16H284V90M284 136V209H16V136"/>
+          <path fill="none" stroke="#bc904a" d="M54 187H126M174 187H246"/>
+          <g transform="translate(150 187)"><TicketMark fir={fir} inset="#ffe9c2" /></g>
         </svg>
         <span className="paper-label">Deine Losnummer</span>
         <span id="bigNumber">
@@ -120,12 +81,12 @@ export function TicketPanel({ view }: { view: TicketView }) {
   const herren = view === 'herren';
   return (
     <section className="ticket-panel" data-variant={view} data-testid="ticket-card" data-state="closed">
-      <ListeningRoom />
       <div className="ticket-sr" role="status" aria-atomic="true" id="liveRegion" />
       <div className="ticket-heading">
         <h1><em>Dein</em> Wichtel-Los<span className="ticket-sr"> · {herren ? 'Herren' : 'Damen'}</span></h1>
       </div>
       <div className="ticket-stage">
+        <PaperOrnaments />
         <div className="scene-wrap" id="sceneWrap">
           <span className="tap-layer"><WinterSceneSvg fir={herren} /></span>
           <button type="button" className="gift-btn" id="giftTrigger" aria-label="Geschenk antippen" />
@@ -139,9 +100,12 @@ export function TicketPanel({ view }: { view: TicketView }) {
           aria-describedby="unboxHelp">
           <div className="unbox-fill" aria-hidden="true" />
           <span className="unbox-label" aria-hidden="true">Schieben zum Öffnen</span>
+          <svg className="finish-mark" aria-hidden="true" viewBox="0 0 20 24" fill="currentColor">
+            <path d="M10 0 12.5 9.5 20 12 12.5 14.5 10 24 7.5 14.5 0 12 7.5 9.5Z"/>
+          </svg>
           <div className="unbox-thumb" aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 14H24m-8-8 8 8-8 8" />
+              <path d="M6 7 13 14 6 21M15 7 22 14 15 21" />
             </svg>
           </div>
         </div>

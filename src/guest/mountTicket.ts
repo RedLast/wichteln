@@ -8,7 +8,7 @@ import { setFigures } from './numerals';
 import { balanceCard } from './pendulum';
 import { createSceneMotion } from './sceneMotion';
 
-const LIFT_MS = 255;
+const LIFT_MS = 290;
 const DRAW_MS = 815;
 
 export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
@@ -131,14 +131,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     setProgress(0);
   }
 
-  panel.addEventListener('pointermove', event => {
-    if (gesture || opening || !event.isPrimary || reduced.matches) return;
-    effects.look(2 * event.clientX / window.innerWidth - 1, 2 * event.clientY / window.innerHeight - 1);
-  }, options);
-  for (const type of ['pointerleave', 'pointercancel', 'pointerup'] as const) {
-    panel.addEventListener(type, () => { if (!gesture) effects.look(0, 0); }, options);
-  }
-
   hide.addEventListener('click', event => {
     reset();
     live.textContent = 'Los wieder verdeckt.';
@@ -176,7 +168,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     const offset = Math.max(0, x - handle);
     gesture = { id: event.pointerId, x, start: progress, travel: Math.max(1, travel - offset) };
     layer.removeAttribute('data-tap');
-    effects.look((progress - .5) * .55, 0);
     track.classList.add('dragging');
     try { track.setPointerCapture(event.pointerId); } catch { /* capture unavailable */ }
   }, options);

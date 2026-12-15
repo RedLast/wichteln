@@ -1,9 +1,9 @@
-/** All moving parts use the same stage coordinates, including in the shorter
- * organiser preview. Keep the rear edge of the table behind the box. */
+/** The 480 × 440 illustration is a fixed sheet. Leave space above the
+ * folds for the heading, and below the box for the slider and safe area. */
 export function frameArtwork(width: number, height: number) {
-  const scale = Math.min(width / 306, height / 558, 2.5);
-  const ground = Math.min(.765 * height, height - 71);
-  return { scale, ground, top: ground - 284 * scale };
+  const scale = Math.min(width / 514, height / 733, 1.94);
+  const center = height * (height < 500 ? .52 : .551);
+  return { scale, top: center - 220 * scale, ground: center + 162 * scale };
 }
 
 export function fitStage(panel: HTMLElement, signal: AbortSignal) {
@@ -13,6 +13,8 @@ export function fitStage(panel: HTMLElement, signal: AbortSignal) {
     panel.style.setProperty('--unit', height / 100 + 'px');
     panel.style.setProperty('--stage-width', art.scale * 480 + 'px');
     panel.style.setProperty('--stage-top', art.top + 'px');
+    panel.toggleAttribute('data-short', height < 500);
+    panel.toggleAttribute('data-wide', width / height > .59);
   }
   measure();
   const observer = new ResizeObserver(measure);

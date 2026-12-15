@@ -11,7 +11,7 @@ export function renderGuestPage() {
     bundle: true,
     write: false,
     outdir: 'dist',
-    loader: { '.woff2': 'dataurl', '.webp': 'dataurl' },
+    loader: { '.woff2': 'dataurl' },
     target: ['safari15', 'chrome95'],
   });
   const assets = {

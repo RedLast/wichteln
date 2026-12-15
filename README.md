@@ -24,7 +24,7 @@ Mit `bun install --frozen-lockfile` die Abhängigkeiten installieren. Die Skript
 - `npm run build` erzeugt beide HTML-Dateien und baut die React-Anwendung.
 - `npm run lint` und `npm test` prüfen die Typen, die Loslogik und die Übereinstimmung der HTML-Dateien mit dem Quellcode.
 
-Die Vorschau und die Gastseite verwenden dieselben Komponenten, Stile und Ereignisse aus `src/components/TicketRevealView.tsx` und `src/guest/`. Die eigenständige Gastseite enthält die Schriften, das Skript und das Hintergrundbild. Die Ausschnitte aus `src/guest/art/room.webp` (1838 × 856) sind auf die Ebenen in `guest.css` abgestimmt. Beim Ziehen drehen sich die SVG-Flächen des Geschenks. Baum, Stern, Plattenspieler und Tisch bewegen sich mit unterschiedlicher Geschwindigkeit. Die Ziffern auf dem Los sind Vektorpfade. Tippen oder Ziehen lässt das geöffnete Los wippen. Die Losnummer bleibt dabei gleich. Bei reduzierter Bewegung erscheint die Nummer direkt. Die Seite läuft ohne Serverlogik, Vibrationsfunktion und Bewegungssensoren. Für GitHub Pages ist nur der Ordner `docs/` vorgesehen.
+Die Vorschau und die Gastseite teilen sich Markup und Logik in `src/components/TicketRevealView.tsx` und `src/guest/`. Die Papiermotive in `src/components/WinterScene.tsx` bestehen aus SVG-Flächen. Beim Ziehen schwingen die Anhänger, die Sterne drehen sich gegenläufig und der Deckel hebt sich. Das Los lässt sich nach dem Öffnen anstupsen. Die Nummer bleibt dabei gleich. Bei reduzierter Bewegung erscheint die Nummer direkt. Alle Schriften, Grafiken und Skripte sind in der Gastseite enthalten. Die Seite läuft ohne Serverlogik, Vibrationsfunktion und Bewegungssensoren. Für GitHub Pages ist nur der Ordner `docs/` vorgesehen.
 
 ## Kurztest vor der Feier
 

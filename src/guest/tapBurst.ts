@@ -1,4 +1,4 @@
-const colors = ['#ffc865', 'var(--light)', '#fff2bf', '#ffaa56'];
+const colors = ['#efbe68', 'var(--accent)', '#fff2bf', '#4ab583'];
 
 /** Little flecks of tissue paper. Sample the flight once and let the browser
  * composite it. Emission depends on drag distance rather than frame rate. */
@@ -11,7 +11,7 @@ export function scatter(layer: HTMLElement, source: 'tap' | 'lid' | 'open', prog
   for (let i = 0; i < count; i++) {
     const paper = document.createElement('i');
     const angle = Math.PI * (1.12 + ((i + Math.random()) / count) * .76);
-    const reach = opening ? 160 + Math.random() * 62 : 34 + Math.random() * 28 + progress * 35;
+    const reach = opening ? 175 + Math.random() * 74 : 34 + Math.random() * 28 + progress * 35;
     const dx = Math.cos(angle) * reach * scale;
     const dy = Math.sin(angle) * reach * scale;
     const turn = (Math.random() - .5) * 700;
@@ -19,7 +19,7 @@ export function scatter(layer: HTMLElement, source: 'tap' | 'lid' | 'open', prog
     paper.className = opening && i % 3 === 0 ? 'tissue' : 'mote';
     paper.style.background = colors[i % 4];
     paper.style.left = 50 + (source === 'lid' ? Math.random() * 26 - 13 : 0) + '%';
-    paper.style.top = (source === 'tap' ? 32 : 41) - progress * 5 + '%';
+    paper.style.top = (source === 'tap' ? 43 : 50) - progress * 5 + '%';
     layer.append(paper);
     const frames = Array.from({ length: 14 }, (_, j) => {
       const t = j / 13;
@@ -27,7 +27,7 @@ export function scatter(layer: HTMLElement, source: 'tap' | 'lid' | 'open', prog
       const y = dy * 1.85 * t + fall * scale * t * t;
       return {
         opacity: Math.min(.95, t * 9, (1 - t) * 3),
-        transform: `translate(${x}px,${y}px) rotate(${turn * t}deg) rotateY(${620*t}deg) scale(${1.13 - t * .46})`,
+        transform: `translate(${x}px,${y}px) rotate(${turn * t}deg) scaleX(${Math.cos(10*t)}) scale(${1.13 - t * .46})`,
       };
     });
     const anim = paper.animate(frames, {

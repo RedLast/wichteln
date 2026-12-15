@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { layoutFigures } from '../guest/numerals';
-import { swingStep } from '../guest/sceneMotion';
+import { paperPose, swingStep } from '../guest/sceneMotion';
 import { pendulumAt } from '../guest/pendulum';
 import { frameArtwork } from '../guest/framing';
-import { projectParcel } from '../guest/parcelProjection';
+import { SCHAEFFLER_LOGO_DATA_URI } from './schaefflerLogo';
 import { renderGuestPage } from '../../scripts/renderGuestPage';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -314,23 +314,16 @@ test('same approved order survives styling, new layout, labels and gift tags', (
   assert.equal(validateSheets({ ...cfg, baseUrl: 'https://example.com/' + 'a'.repeat(240) }).ok, false);
 });
 
-test('turning the gift keeps the printed faces attached at all four corners of each seam', () => {
-  function project(matrix: string, x: number, y: number) {
-    const [a, b, c, d, tx, ty] = matrix.slice(7, -1).split(' ').map(Number);
-    return [a*x + c*y + tx, b*x + d*y + ty];
-  }
-  function same(a: number[], b: number[]) {
-    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < .002);
-  }
-  for (const pan of [-1, -.6, 0, .6, 1]) {
-    for (const pitch of [-1, 0, 1]) {
-      const { box, lid } = projectParcel(pan, pitch);
-      for (const [part, w, depth, h] of [[box,174,124,109], [lid,188,138,37]] as const) {
-        same(project(part.front, w, 0), project(part.right, 0, 0));
-        same(project(part.front, w, h), project(part.right, 0, h));
-        same(project(part.top, w, depth), project(part.right, depth, 0));
-        same(project(part.top, 0, 0), project(part.front, 0, 0));
-      }
+test('turning the paper stars tracks the slider and unwinds on a reversal', () => {
+  for (const progress of [0, .1, .6, .9, .4, 1, 0]) {
+    const rest = paperPose(progress, .8, 0);
+    assert.equal(rest.rotation, 67.5 * progress);
+    assert.equal(Math.abs(rest.rock) + Math.abs(rest.lag) + rest.hop, 0);
+    for (let step = 0; step < 100; step++) {
+      const pose = paperPose(progress, step / 10, 1);
+      assert.ok(Math.abs(pose.rotation - rest.rotation) <= 7.001);
+      assert.ok(Math.abs(pose.rock) <= 1 && Math.abs(pose.lag) <= 1);
+      assert.ok(pose.hop >= 0 && pose.hop <= 1);
     }
   }
 });
@@ -356,11 +349,15 @@ test('the gift and drawn ticket stay inside the frame above the controls', () =>
   for (const width of [280, 320, 390, 430, 768, 1280, 1920]) {
     for (const height of [320, 390, 568, 812, 915, 1024, 1440]) {
       const { scale, top, ground } = frameArtwork(width, height);
-      assert.ok(Math.abs(top + 284 * scale - ground) < .001);
-      // The paper is 230.4 × 172.8 units and may tilt by up to 16 degrees.
-      assert.ok(269 * scale < width);
-      assert.ok(top - 29 * scale > height * .18);
-      assert.ok(ground + 11 * scale < height * .952 - Math.min(66, Math.max(48, height * .076)));
+      assert.ok(Math.abs(top + 382 * scale - ground) < .001);
+      // Side stars span x=2..470. The ticket stays within a 350-unit
+      // envelope even at the maximum tilt allowed by balanceCard.
+      assert.ok(476 * scale < width && 350 * scale < width);
+      const short = height < 500;
+      const titleEnd = short ? .19 : (width / height > .59 ? .24 : .304);
+      assert.ok(top + 20 * scale > height * titleEnd);
+      const controls = short ? .97 * height - 46 : .91 * height - Math.min(66, Math.max(52, height * .076));
+      assert.ok(ground + 11 * scale < controls);
     }
   }
 });
@@ -396,7 +393,8 @@ test('ticket continues at its release angle and velocity, then comes to rest', (
 test('published guest page matches the shared controller, markup, artwork and offline font', () => {
   const html = renderGuestPage();
   assert.equal(readFileSync('docs/index.html', 'utf8'), html, 'Run npm run pages');
-  assert.ok(html.includes('data:image/png;base64,'));
+  assert.ok(html.includes('src="' + SCHAEFFLER_LOGO_DATA_URI + '"'));
+  assert.doesNotMatch(html, /\.guest-header img\s*\{[^}]*filter:|listening-room|projectParcel|room\.webp|rotateY\(/);
   assert.ok(html.includes('function decodeTicket'));
   assert.ok(html.includes('<html lang="de" data-theme="dark">'));
   assert.equal(html.includes('id="themeToggle"'), false);
@@ -408,9 +406,9 @@ test('published guest page matches the shared controller, markup, artwork and of
   assert.doesNotMatch(html, /navigator\.vibrate|touch-switch|triggerHaptic|fir-branches/);
   for (const marker of ['pointerup', 'pointercancel',
     'lostpointercapture', 'tap-burst', 'requestAnimationFrame', 'cancelAnimationFrame',
-    'listening-room', 'turntable', 'fir-plane', 'star-cord', 'paper-star', 'vinyl', 'swingStep',
+    'paper-ornaments', 'hanger-left', 'hanger-right', 'folded-star', 'block-print', 'swingStep',
     'tapHop', 'liftLid', 'gift-tag-swing', 'swing-handle', 'prefers-reduced-motion',
-    'data:image/webp;base64,', 'ticket-paper', 'id="bigNumber"', 'takeTicket', 'Fraunces']) {
+    'selvage', 'ticket-paper', 'id="bigNumber"', 'takeTicket', 'Fraunces']) {
     assert.ok(html.includes(marker), marker);
   }
   assert.doesNotMatch(html, /scene-flake|Schneekristall|fonts\.googleapis|fonts\.gstatic|10× antippen|\.click\(\)/);

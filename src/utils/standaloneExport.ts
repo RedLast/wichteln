@@ -38,7 +38,7 @@ export function buildStandaloneIndexHtml(assets: {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#241112" />
+  <meta name="theme-color" content="#0b1816" />
   <title>Weihnachtsfeier · Wichtel-Los</title>
   <!-- Generated with npm run pages. Noto Sans and Fraunces font licenses:
 ${assets.license.replaceAll('--', '—')} -->
