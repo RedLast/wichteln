@@ -1,4 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { layoutFigures } from '../guest/numerals';
+import { pendulumAt } from '../guest/pendulum';
+import { frameArtwork } from '../guest/framing';
 import { projectParcel } from '../guest/parcelProjection';
 import { renderGuestPage } from '../../scripts/renderGuestPage';
 import test from 'node:test';
@@ -331,6 +334,48 @@ test('turning the gift keeps the printed faces attached at all four corners of e
   }
 });
 
+test('the drawn figures are centered, distinct and legible for every printable number', () => {
+  const digits = Array.from('0123456789', n => layoutFigures(n)[0].path);
+  assert.equal(new Set(digits).size, 10);
+  for (let n = 1; n <= 4999; n++) {
+    const value = String(n);
+    const glyphs = layoutFigures(value);
+    assert.deepEqual(glyphs.map(g => g.path), Array.from(value, d => digits[Number(d)]));
+    const last = glyphs[glyphs.length - 1];
+    assert.ok(Math.abs(glyphs[0].x + last.x + last.width - 300) < .001);
+    for (const [i, g] of glyphs.entries()) {
+      if (i) assert.ok(g.x > glyphs[i - 1].x + glyphs[i - 1].width + 6);
+      assert.ok(g.scale >= .73 && g.x >= 32 - .001 && g.y >= 100);
+      assert.ok(g.x + g.width <= 268.001 && g.y + g.scale * 100 < 209);
+    }
+  }
+});
+
+test('framing keeps the open lid and hanging ornament between the heading and slider', () => {
+  for (const width of [265, 310, 390, 452, 585, 690]) {
+    for (const height of [148, 181, 250, 325, 453, 700]) {
+      const { scale, top, center, diameter } = frameArtwork(width, height);
+      const ground = top + width * 284 / 480;
+      assert.ok(ground - width * .535 * scale > 8);
+      assert.ok(ground < height - 12);
+      assert.ok(top + center - diameter * .63 > 8);
+      assert.ok(top + center + diameter / 2 < height - 12);
+    }
+  }
+});
+
+test('ornament continues at its release angle and velocity, then comes to rest', () => {
+  for (const angle of [-.19, 0, .19]) {
+    for (const speed of [-1.6, 0, 1.6]) {
+      assert.equal(pendulumAt(angle, speed, 0), angle);
+      const velocity = (pendulumAt(angle, speed, 1e-6) - angle) * 1e6;
+      assert.ok(Math.abs(velocity - speed) < .00003);
+      assert.ok(Math.abs(pendulumAt(angle, speed, 2.1)) < .001);
+    }
+  }
+  assert.ok(pendulumAt(.15, 0, .3) < 0);
+});
+
 test('published guest page matches the shared controller, markup, artwork and offline font', () => {
   const html = renderGuestPage();
   assert.equal(readFileSync('docs/index.html', 'utf8'), html, 'Run npm run pages');
@@ -341,13 +386,13 @@ test('published guest page matches the shared controller, markup, artwork and of
   for (const group of ['Damen', 'Herren']) {
     assert.ok(html.includes(`<h1>Dein Wichtel-Los<span class="ticket-sr"> · ${group}</span></h1>`));
   }
-  assert.doesNotMatch(html, /Loslassen|Wird geöffnet/i);
+  assert.doesNotMatch(html, /Loslassen|Wird geöffnet|numberReel|reelRun/i);
   assert.ok(html.includes('id="unboxTrack"'));
   assert.doesNotMatch(html, /navigator\.vibrate|touch-switch|triggerHaptic|fir-branches/);
   for (const marker of ['pointerup', 'pointercancel',
     'lostpointercapture', 'tap-burst', 'requestAnimationFrame', 'cancelAnimationFrame',
-    'thumb-trail', 'village-left', 'village-right', 'festive-lights', 'parcel-sway', 'tapHop', 'gift-rays', 'gift-tag-swing', 'number-tick', 'prefers-reduced-motion',
-    'stardust', 'window-lights', 'reelRun', 'id="numberReel"', 'bauble', 'aurora', 'liftGlass', 'Fraunces']) {
+    'thumb-trail', 'village-left', 'village-right', 'festive-lights', 'parcel-sway', 'tapHop', 'gift-rays', 'gift-tag-swing', 'swing-handle', 'prefers-reduced-motion',
+    'stardust', 'window-lights', 'figure-dust', 'gild', 'id="bigNumber"', 'bauble', 'aurora', 'liftGlass', 'Fraunces']) {
     assert.ok(html.includes(marker), marker);
   }
   assert.doesNotMatch(html, /scene-flake|Schneekristall|fonts\.googleapis|fonts\.gstatic|10× antippen|\.click\(\)/);

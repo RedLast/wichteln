@@ -24,7 +24,7 @@ Mit `bun install --frozen-lockfile` die Abhängigkeiten installieren. Die Skript
 - `npm run build` erzeugt beide HTML-Dateien und baut die React-Anwendung.
 - `npm run lint` und `npm test` prüfen die Typen, die Loslogik und die Übereinstimmung der HTML-Dateien mit dem Quellcode.
 
-Die Vorschau und die Gastseite verwenden dieselben Komponenten, Stile und Ereignisse aus `src/components/TicketRevealView.tsx` und `src/guest/`. Die eigenständige Gastseite enthält das Markup, das Skript und beide Schriften. Die SVG-Flächen des Geschenks drehen sich mit dem Regler. Die Polarlichter werden beim Laden gezeichnet. Lichtspuren und Feuerwerk laufen auf einem separaten Canvas. Die Losnummer erscheint in einer Christbaumkugel. Bei reduzierter Bewegung erscheint die Nummer direkt. Die Seite läuft ohne Serverlogik, Vibrationsfunktion und Bewegungssensoren. Für GitHub Pages ist nur der Ordner `docs/` vorgesehen.
+Die Vorschau und die Gastseite verwenden dieselben Komponenten, Stile und Ereignisse aus `src/components/TicketRevealView.tsx` und `src/guest/`. Die eigenständige Gastseite enthält das Markup, das Skript und beide Schriften. Die SVG-Flächen des Geschenks drehen sich mit dem Regler. Die Polarlichter werden beim Laden gezeichnet. Lichtspuren und Feuerwerk laufen auf einem separaten Canvas. In der Christbaumkugel zeichnen Funken die tatsächliche Losnummer nach. Die Ziffern sind Vektorpfade und bleiben auch ohne Canvas lesbar. Ein Tipp auf die Kugel oder ein kurzes Ziehen lässt sie schwingen. Dabei bleibt die Nummer unverändert. Bei reduzierter Bewegung erscheint die Nummer direkt. Die Seite läuft ohne Serverlogik, Vibrationsfunktion und Bewegungssensoren. Für GitHub Pages ist nur der Ordner `docs/` vorgesehen.
 
 ## Kurztest vor der Feier
 

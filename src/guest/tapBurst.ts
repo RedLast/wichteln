@@ -27,7 +27,7 @@ export function scatter(layer: HTMLElement, source: Source, progress: number) {
     } else {
       const spread = source === 'lid' ? Math.random() * 26 - 13 : 0;
       particle.style.left = 50 + spread + '%';
-      particle.style.top = (source === 'tap' ? 35 : 44) - progress * 6 + '%';
+      particle.style.top = (source === 'tap' ? 28 : 38) - progress * 6 + '%';
     }
     layer.append(particle);
     // Sample a ballistic arc once, then let the browser composite transform and opacity.

@@ -56,9 +56,9 @@ export function createStardust(canvas: HTMLCanvasElement, blue: boolean) {
       if (p < 0) continue;
       const a = turn * p + .28;
       const depth = side * Math.sin(a);
-      const x = 240 + side * (133 + 20 * Math.sin(p * Math.PI)) * Math.cos(a);
-      const y = 277 - 216 * p + 25 * depth;
-      const hidden = depth < 0 && Math.abs(x - 240) < 102 && y > 141 - 23 * current;
+      const x = 240 + side * (155 + 20 * Math.sin(p * Math.PI)) * Math.cos(a);
+      const y = 277 - 246 * p + 31 * depth;
+      const hidden = depth < 0 && Math.abs(x - 240) < 122 && y > 118 - 28 * current;
       if (!hidden) {
         const strength = (1 - i / 43) * alpha * (.78 + .22 * depth);
         if (px) {

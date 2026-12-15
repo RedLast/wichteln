@@ -3,11 +3,15 @@ import {
   computeUnboxMotion, dragProgress,
   getTapProgress, TAP_UNLOCK_COUNT, UNBOX_FINISH_THRESHOLD,
 } from '../utils/unboxSlider';
+import { fitStage } from './framing';
+import { gatherLight, setFigures } from './numerals';
+import { hangOrnament } from './pendulum';
 import { paintNightSky } from './nightSky';
 import { createSceneMotion } from './sceneMotion';
 
 const LIFT_MS = 610;
-const ROLL_MS = 1250;
+const DRAW_MS = 1100;
+const SPARK_MS = 325;
 
 export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
@@ -23,16 +27,20 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   const gift = find('#giftTrigger') as HTMLButtonElement;
   const layer = find('.tap-layer');
   const result = find('#revealedView');
-  const number = find('#bigNumber');
-  const reel = find('#numberReel');
+  const number = find('#bigNumber .ticket-sr');
+  const figures = result.querySelector<SVGGElement>('#figure-ink')!;
+  const dust = result.querySelector<HTMLCanvasElement>('.figure-dust')!;
+  let stopDrawing: (() => void) | undefined;
   panel.style.setProperty('--lift-time', LIFT_MS + 'ms');
-  panel.style.setProperty('--roll-time', ROLL_MS + 'ms');
+  panel.style.setProperty('--draw-time', DRAW_MS + 'ms');
   const hide = find('#hideBtn') as HTMLButtonElement;
   const live = find('#liveRegion');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
   const options = { signal: events.signal };
 
+  fitStage(panel, events.signal);
+  const ornament = hangOrnament(panel, reduced, events.signal);
   const effects = createSceneMotion(scene, track, reduced);
   reduced.addEventListener('change', effects.clear, options);
 
@@ -41,6 +49,7 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   type Gesture = { id: number; x: number; start: number; travel: number };
   let gesture: Gesture | null = null;
   let timer = 0;
+  let lightTimer = 0;
   let opening = false;
   let keyboard = false;
 
@@ -81,8 +90,10 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
 
   function showResult() {
     window.clearTimeout(timer);
+    window.clearTimeout(lightTimer);
     panel.dataset.state = 'revealed';
-    reel.replaceChildren();
+    stopDrawing?.();
+    ornament.reset();
     number.textContent = String(ticket.num);
     track.hidden = true;
     result.hidden = hide.hidden = false;
@@ -90,26 +101,6 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     if (keyboard && (document.activeElement === document.body || panel.contains(document.activeElement))) {
       hide.focus({ preventScroll: true });
     }
-  }
-
-  function startRoll() {
-    if (reduced.matches) return showResult();
-    panel.dataset.state = 'rolling';
-    timer = window.setTimeout(showResult, ROLL_MS);
-  }
-
-  function prepareReel() {
-    // Animate one continuous strip, with a final row matching the static result.
-    // The accessible announcement is updated just once, when the reel stops.
-    const max = Math.min(4999, 10 ** Math.max(2, String(ticket.num).length) - 1);
-    const rows = Array.from({ length: 13 }, (_, index) => {
-      const row = document.createElement('span');
-      const candidate = (ticket.num + index * 7) % max + 1;
-      row.textContent = String(index === 12 ? ticket.num
-        : candidate === ticket.num ? candidate % max + 1 : candidate);
-      return row;
-    });
-    reel.replaceChildren(...rows);
   }
 
   reduced.addEventListener('change', () => {
@@ -125,18 +116,26 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.classList.remove('dragging');
     track.setAttribute('aria-disabled', 'true');
     gift.disabled = true;
-    result.dataset.digits = String(String(ticket.num).length);
     result.hidden = false;
     panel.dataset.state = 'opening';
     setProgress(1);
+    const contours = setFigures(figures, String(ticket.num));
+    ornament.measure();
     if (reduced.matches) return showResult();
-    prepareReel();
-    effects.celebrate('open', LIFT_MS + ROLL_MS);
-    timer = window.setTimeout(startRoll, LIFT_MS);
+    effects.celebrate('open', LIFT_MS + DRAW_MS);
+    lightTimer = window.setTimeout(() => {
+      stopDrawing = gatherLight(dust, contours, LIFT_MS + DRAW_MS - SPARK_MS);
+    }, SPARK_MS);
+    timer = window.setTimeout(() => {
+      if (reduced.matches) return showResult();
+      panel.dataset.state = 'drawing';
+      timer = window.setTimeout(showResult, DRAW_MS);
+    }, LIFT_MS);
   }
 
   function reset() {
     window.clearTimeout(timer);
+    window.clearTimeout(lightTimer);
     gesture = null;
     taps = 0;
     opening = false;
@@ -146,8 +145,10 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
     track.hidden = gift.disabled = false;
     track.removeAttribute('aria-disabled');
     result.hidden = hide.hidden = true;
-    delete result.dataset.digits;
-    reel.replaceChildren();
+    ornament.reset();
+    stopDrawing?.();
+    stopDrawing = undefined;
+    figures.replaceChildren();
     number.textContent = '';
     updateTapLabel();
     setProgress(0);
@@ -250,7 +251,9 @@ export function mountTicket(root: HTMLElement, ticket: DecodedTicket) {
   reset();
   return () => {
     events.abort();
+    stopDrawing?.();
     window.clearTimeout(timer);
+    window.clearTimeout(lightTimer);
     effects.clear();
   };
 }

@@ -17,6 +17,9 @@ function VillageDefs() {
       <linearGradient id="peaks" x2="0" y2="1">
         <stop stopColor="var(--mountain)"/><stop offset="1" stopColor="#243554"/>
       </linearGradient>
+      <linearGradient id="foothills" x2="0" y2="1">
+        <stop stopColor="#2b4165"/><stop offset=".46" stopColor="#152540"/>
+      </linearGradient>
       <linearGradient id="drift" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="226" y2="423">
         <stop stopColor="var(--snow)"/><stop offset=".23" stopColor="var(--ice)"/>
         <stop offset=".52" stopColor="#354974"/><stop offset=".9" stopColor="#0d1932"/><stop offset="1" stopColor="#0b152d"/>
@@ -98,7 +101,7 @@ function Valley() {
         <use href="#ridge" transform="translate(760 16) scale(-1 1.06)"/>
         <use href="#ridge" x="759"/>
         <path d="M-1400 178Q-176 84 78 151L277 210Q423 97 695 149T1880 167V305H-1400Z" fill="#253556"/>
-        <path d="M-1400 148Q-75 102 150 183L249 237 419 162Q840 83 1880 186V295H-1400Z" fill="#172645"/>
+        <path d="M-1400 145Q-472 72 -326 149T-21 143Q58 142 150 183L249 237 419 162Q519 118 664 139T983 107L1880 186V295H-1400Z" fill="url(#foothills)"/>
       </g>
       <g className="village-far" opacity=".8">
         {Array.from({ length: 35 }, (_, i) =>
@@ -150,7 +153,8 @@ function Valley() {
         )}
       </g>
       <ellipse cx="240" cy="282" rx="156" ry="28" fill="url(#snow-light)"/>
-      <ellipse className="parcel-shadow" cx="240" cy="284" rx="138" ry="21" fill="url(#ground-shadow)"/>
+      <ellipse className="parcel-shadow" cx="240" cy="284" rx="155" ry="24" fill="url(#ground-shadow)"/>
+      <ellipse className="foot-light" cx="240" cy="285" rx="196" ry="30" fill="url(#light-well)"/>
     </>
   );
 }
@@ -158,10 +162,33 @@ function Valley() {
 function WrapDefs() {
   return (
     <defs>
-      <linearGradient id="wrap" x2=".95" y2=".33">
-        <stop stopColor="var(--paper-shade)"/><stop offset=".055" stopColor="var(--paper)"/>
-        <stop offset=".34" stopColor="var(--paper-stripe)"/><stop offset=".79" stopColor="var(--paper)"/>
-        <stop offset="1" stopColor="var(--paper-shade)"/>
+      <linearGradient id="wrap" x2=".95" y2=".43">
+        <stop stopColor="var(--deep)"/><stop offset=".045" stopColor="var(--paper-shade)"/>
+        <stop offset=".16" stopColor="var(--paper)"/><stop offset=".32" stopColor="var(--paper-stripe)"/>
+        <stop offset=".61" stopColor="var(--paper)"/><stop offset=".92" stopColor="var(--paper-shade)"/>
+        <stop offset="1" stopColor="var(--deep)"/>
+      </linearGradient>
+      <linearGradient id="foil" x2="1" y2=".12">
+        <stop stopColor="#ffe59e"/><stop offset=".35" stopColor="#fffcce"/>
+        <stop offset=".65" stopColor="#e59335"/><stop offset="1" stopColor="#ffeea2"/>
+      </linearGradient>
+      <linearGradient id="paper-rim" x2=".26" y2="1">
+        <stop stopColor="#fffcdd"/><stop offset=".43" stopColor="var(--paper-edge)"/>
+        <stop offset=".76" stopColor="var(--paper-stripe)"/><stop offset="1" stopColor="var(--paper-edge)"/>
+      </linearGradient>
+      <linearGradient id="polish" x2=".8" y2=".35">
+        <stop stopColor="#fffae1" stopOpacity="0"/><stop offset=".45" stopColor="#fff5c3" stopOpacity=".09"/>
+        <stop offset=".57" stopColor="#fffce1" stopOpacity=".59"/>
+        <stop offset=".61" stopColor="white" stopOpacity=".24"/><stop offset="1" stopColor="white" stopOpacity="0"/>
+      </linearGradient>
+      <clipPath id="parcel-edge"><rect width="174" height="109"/></clipPath>
+      <clipPath id="lid-edge"><rect width="188" height="37"/></clipPath>
+      <radialGradient id="knot-shadow">
+        <stop stopColor="#370e22" stopOpacity=".75"/><stop offset="1" stopColor="#210522" stopOpacity="0"/>
+      </radialGradient>
+      <linearGradient id="lid-surface" x2=".26" y2="1">
+        <stop stopColor="var(--paper)"/><stop offset=".45" stopColor="var(--paper-stripe)"/>
+        <stop offset="1" stopColor="var(--paper-edge)"/>
       </linearGradient>
       <linearGradient id="side-wrap" x2=".9" y2=".8">
         <stop stopColor="var(--paper-shade)"/><stop offset=".76" stopColor="var(--paper)"/>
@@ -171,18 +198,22 @@ function WrapDefs() {
         <stop stopColor="#120e30" stopOpacity=".5"/><stop offset="1" stopColor="#130723" stopOpacity="0"/>
       </linearGradient>
       <linearGradient id="silk">
-        <stop stopColor="#955024"/><stop offset=".07" stopColor="#faba5e"/><stop offset=".38" stopColor="#fff5c3"/>
-        <stop offset=".76" stopColor="#ffd477"/><stop offset=".96" stopColor="#ea9747"/><stop offset="1" stopColor="#a15f2d"/>
+        <stop stopColor="#783014"/><stop offset=".035" stopColor="#ffdf80"/><stop offset=".08" stopColor="#ba591e"/>
+        <stop offset=".24" stopColor="#ffc152"/><stop offset=".42" stopColor="#fff8b6"/>
+        <stop offset=".64" stopColor="#ffda76"/><stop offset=".87" stopColor="#d87a1e"/>
+        <stop offset=".96" stopColor="#ffdb6b"/><stop offset="1" stopColor="#8c3d12"/>
       </linearGradient>
-      <linearGradient id="satin" x2=".14" y2="1">
-        <stop stopColor="#fff8d5"/><stop offset=".34" stopColor="#ffdc8a"/><stop offset=".75" stopColor="#ef9b42"/><stop offset="1" stopColor="#a75222"/>
+      <linearGradient id="satin" x2=".04" y2="1">
+        <stop stopColor="#f3932a"/><stop offset=".04" stopColor="#ffeb92"/>
+        <stop offset=".29" stopColor="#fff6bb"/><stop offset=".58" stopColor="#ffcc57"/>
+        <stop offset=".85" stopColor="#cc6115"/><stop offset=".93" stopColor="#ffab31"/><stop offset="1" stopColor="#913704"/>
       </linearGradient>
-      <linearGradient id="curl" x2="1" y2=".34">
-        <stop stopColor="#9b421e"/><stop offset=".28" stopColor="#ffbe63"/><stop offset=".51" stopColor="#fff2b0"/>
-        <stop offset=".8" stopColor="#ffcb64"/><stop offset="1" stopColor="#ae511f"/>
+      <linearGradient id="curl" x2=".87" y2=".52">
+        <stop stopColor="#ab4314"/><stop offset=".21" stopColor="#ff982d"/><stop offset=".43" stopColor="#fff7b2"/>
+        <stop offset=".62" stopColor="#ffd358"/><stop offset=".89" stopColor="#e16b16"/><stop offset="1" stopColor="#aa3b0d"/>
       </linearGradient>
       <linearGradient id="fold" x2=".83" y2=".21">
-        <stop stopColor="#ffd473"/><stop offset=".42" stopColor="#b45524"/><stop offset=".72" stopColor="#733014"/><stop offset="1" stopColor="#c86327"/>
+        <stop stopColor="#ffd473"/><stop offset=".42" stopColor="#b45524"/><stop offset=".72" stopColor="#5f1c0c"/><stop offset="1" stopColor="#c86327"/>
       </linearGradient>
       <radialGradient id="light-well">
         <stop stopColor="#fffce1"/><stop offset=".24" stopColor="#ffdb7a" stopOpacity=".84"/>
@@ -191,10 +222,13 @@ function WrapDefs() {
       <radialGradient id="inside">
         <stop stopColor="#fffcda"/><stop offset=".74" stopColor="#ffd980"/><stop offset="1" stopColor="#ed9232"/>
       </radialGradient>
-      <pattern id="star-paper" width="32" height="32" patternUnits="userSpaceOnUse">
-        <use href="#glint" transform="translate(9 9) scale(.57)" fill="#fff6de"/>
-        <circle cx="25" cy="25" r="1.45" fill="#fff6de"/>
-        <circle cx="25" cy="9" r=".84" fill="#fff6de"/>
+      <pattern id="star-paper" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M12 3 13.45 10.55 21 12 13.45 13.45 12 21 10.55 13.45 3 12 10.55 10.55Z" fill="url(#foil)"/>
+        <path d="M8 8 16 16M8 16 16 8" stroke="#fff4bc" strokeWidth="1.15"/>
+        <use href="#glint" transform="translate(36 36) scale(.54)" fill="#fff5c4"/>
+        <circle cx="36" cy="12" r="1.5" fill="#fff1bc"/>
+        <circle cx="12" cy="36" r="1.1" fill="#fff3cd"/>
+        <circle cx="26" cy="25" r=".75" fill="#fff3cd"/>
       </pattern>
     </defs>
   );
@@ -203,26 +237,42 @@ function WrapDefs() {
 function SilkBow({ fir }: { fir: boolean }) {
   return (
     <>
+      <ellipse cx="240" cy="135" rx="76" ry="15" fill="url(#knot-shadow)" />
       <g className="bow">
         <path d="M233 134Q186 133 170 165L185 162L190 175Q206 147 234 141" fill="#431735" opacity=".27"/>
-        <path d="M238 134Q179 126 163 163L181 158L188 173Q199 145 241 140" fill="url(#satin)" stroke="#ffcd75"/>
+        <path d="M238 134C211 122 173 134 155 167L176 160L184 176Q207 142 241 140" fill="url(#satin)" stroke="#ffdb7c"/>
+        <path d="M232 135Q196 134 162 163Q197 129 232 135" fill="#fff3b1"/>
+        <path d="M239 136Q194 141 184 174L179 160Q201 137 239 136" fill="url(#curl)"/>
         <path d="M240 132Q291 115 320 145L304 144L302 156Q280 133 238 140" fill="url(#curl)"/>
+        <path d="M247 133Q288 122 308 141Q288 128 247 133" fill="#ffefac"/>
         <g transform="translate(239 133)">
-          <path d="M-1 0C-30-10-92-4-86-34C-78-79-40-58-27-39Z" fill="url(#curl)" stroke="#ffe096" strokeWidth="1.8"/>
-          <path d="M-8-4C-32-12-85-7-84-30C-78-51-40-21-8-4Z" fill="url(#fold)"/>
-          <path d="M-80-32Q-75-45-49-32M-56-50Q-36-44-13-15" stroke="#fff4be" strokeWidth="2" strokeLinecap="round"/>
-          <path d="M-7 0C10-33 53-75 72-40C95-2 39-1-7 0Z" fill="url(#satin)" stroke="#ffe196" strokeWidth="1.7"/>
-          <path d="M5-3C36-17 68-45 74-25C78-7 38-1 5-3Z" fill="url(#fold)"/>
-          <path d="M15-8C45-27 68-39 73-25M20-26C40-49 57-47 62-42" stroke="#fff2b3" strokeWidth="2" strokeLinecap="round"/>
+          <g className="loop-left">
+            <path d="M-1 1C-35-9-98-3-88-39C-74-84-39-65-22-35Z" fill="url(#curl)" stroke="#ffe096" strokeWidth="1.8"/>
+            <path d="M-85-39C-73-76-42-67-26-35C-46-66-72-68-85-39" fill="#fffacc"/>
+            <path d="M-8-4C-32-12-85-7-84-30C-78-51-40-21-8-4Z" fill="url(#fold)"/>
+            <path d="M-80-32Q-75-45-49-32M-56-50Q-36-44-13-15" stroke="#fff4be" strokeWidth="2" strokeLinecap="round"/>
+            <path d="M-79-22C-68-10-27-10-13-4Q-78-7-79-22" fill="#ef892b"/>
+          </g>
+          <g className="loop-right">
+            <path d="M-7 0C16-40 62-78 78-36C95-1 39-1-7 0Z" fill="url(#curl)" stroke="#ffe196" strokeWidth="1.7"/>
+            <path d="M14-10Q57-55 76-29Q63-61 14-10" fill="#ffab36"/>
+            <path d="M5-3C36-17 68-45 74-25C78-7 38-1 5-3Z" fill="url(#fold)"/>
+            <path d="M15-8C45-27 68-39 73-25M20-26C40-49 57-47 62-42" stroke="#fff2b3" strokeWidth="2" strokeLinecap="round"/>
+            <path d="M13-2Q70-6 74-23Q75-6 13-2" fill="#fc9429"/>
+          </g>
           <path d="M-16-9Q-14-19 10-15Q18-14 16 6Q14 13-13 9Q-18 7-16-9Z" fill="url(#silk)" stroke="#ffda87" strokeWidth="1.5"/>
           <path d="M-10-11Q-2-14 8-11" stroke="#fffbc9" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M-12 6Q-3 10 13 5Q-1 5 -12 6" fill="#b05a1d"/>
+          <use className="silk-glint" href="#glint" x="-9" y="-11" fill="#fffdeb"/>
         </g>
       </g>
       <g className="gift-tag-swing">
         <path d="M250 138Q274 144 288 168" stroke="#6b3724" strokeWidth="3.3"/>
         <path d="M250 137Q274 143 288 167" stroke="#ffe995" strokeWidth="2"/>
         <g transform="translate(289 163) rotate(16)">
-          <path d="M-14 9 -6 0H6L14 9V41H-14Z" fill="#18203a" stroke="#ffdc87" strokeWidth="2" strokeLinejoin="round"/>
+          <path d="M-13 12 -5 3H7L16 11V45H-13Z" fill="#140f28" opacity=".3"/>
+          <path d="M-14 9 -6 0H6L14 9V41H-14Z" fill="var(--deep)" stroke="url(#foil)" strokeWidth="2" strokeLinejoin="round"/>
+          <path d="M-11 12V38H11V12" stroke="#ffd577" strokeWidth=".75" opacity=".6"/>
           <circle cy="6" r="2" fill="#ffdc90"/>
           <g transform="translate(0 24)" color="var(--gold)"><TicketMark fir={fir} inset="#18203a" /></g>
         </g>
@@ -235,25 +285,33 @@ function Parcel({ fir }: { fir: boolean }) {
   const { box, lid } = projectParcel(0, 0);
   return (
     <g className="parcel-sway">
+      <g className="backlight">
+        <ellipse cx="240" cy="178" rx="183" ry="157" fill="url(#light-well)"/>
+      </g>
       <g className="scene-gift">
         <g className="box-side" transform={box.right}>
           <rect width="124" height="109" fill="url(#side-wrap)"/>
-          <rect width="124" height="109" fill="url(#star-paper)" opacity=".32"/>
+          <rect width="124" height="109" fill="url(#star-paper)" opacity=".5"/>
           <path d="M0 43H124V66H0Z" fill="url(#satin)"/>
           <rect x="46" width="32" height="109" fill="url(#silk)"/>
           <rect width="124" height="109" fill="#171133" opacity=".29"/>
           <rect width="124" height="26" fill="url(#fold-shadow)"/>
-          <path d="M124 0V109H0" stroke="var(--paper-edge)" strokeWidth="1.7"/>
+          <path d="M124 0V109H0" stroke="url(#paper-rim)" strokeWidth="1.7"/>
         </g>
         <g className="box-front" transform={box.front}>
           <rect width="174" height="109" fill="url(#wrap)"/>
-          <rect width="174" height="109" fill="url(#star-paper)" opacity=".38"/>
+          <rect width="174" height="109" fill="url(#star-paper)" opacity=".65"/>
+          <path d="M0 44H174V69H0Z M68 0V109H107V0Z" fill="#22092e" opacity=".34"/>
           <path d="M0 43H174V66H0Z" fill="url(#satin)"/>
-          <path d="M2 46H172" stroke="#fff3c4" strokeWidth="1.1"/>
+          <path d="M2 46H172M2 62H172" stroke="#a8611a" strokeWidth="1" opacity=".63" strokeDasharray="2 2"/>
+          <path d="M2 47H172" stroke="#fffbd4" strokeWidth="1"/>
           <rect x="70" width="34" height="109" fill="url(#silk)"/>
           <path d="M75 0V109M99 0V109" stroke="#a64d19" strokeWidth="1.1" strokeDasharray="2 3" opacity=".56"/>
+          <g clipPath="url(#parcel-edge)">
+            <path className="reflection" d="M0-5H90V115H0Z" fill="url(#polish)"/>
+          </g>
           <rect width="174" height="25" fill="url(#fold-shadow)"/>
-          <path d="M0 0V109H174V0" stroke="var(--paper-edge)" strokeWidth="1.45"/>
+          <path d="M0 0V109H174V0" stroke="url(#paper-rim)" strokeWidth="1.45"/>
         </g>
         <g className="box-top" transform={box.top}>
           <rect width="174" height="124" fill="url(#inside)" stroke="#fff4c2" strokeWidth="3"/>
@@ -270,18 +328,22 @@ function Parcel({ fir }: { fir: boolean }) {
             <rect width="138" height="37" fill="url(#side-wrap)"/>
             <rect x="53" width="32" height="37" fill="url(#silk)"/>
             <rect width="138" height="37" fill="#171133" opacity=".23"/>
-            <path d="M0 37H138V0" stroke="var(--paper-edge)" strokeWidth="1.9"/>
+            <path d="M0 37H138V0" stroke="url(#paper-rim)" strokeWidth="1.9"/>
           </g>
           <g className="lid-front" transform={lid.front}>
             <rect width="188" height="37" fill="url(#wrap)"/>
             <rect x="77" width="34" height="37" fill="url(#silk)"/>
-            <path d="M0 0V37H188V0" stroke="var(--paper-edge)" strokeWidth="1.7"/>
+            <path d="M82 0V37M106 0V37" stroke="#a64d19" strokeWidth="1.1" strokeDasharray="2 3" opacity=".56"/>
+          <g clipPath="url(#lid-edge)">
+            <path className="reflection" d="M0-5H90V45H0Z" fill="url(#polish)"/>
+          </g>
+          <path d="M0 0V37H188V0" stroke="url(#paper-rim)" strokeWidth="1.7"/>
             <path d="M4 5H184" stroke="#fff8d9" strokeWidth="1.3" opacity=".54"/>
           </g>
           <g className="lid-top" transform={lid.top}>
-            <rect width="188" height="138" fill="var(--paper-stripe)" stroke="var(--paper-edge)" strokeWidth="3"/>
-            <rect x="77" width="34" height="138" fill="#ffe38d"/>
-            <rect y="53" width="188" height="32" fill="#ffda7c"/>
+            <rect width="188" height="138" fill="url(#lid-surface)" stroke="url(#paper-rim)" strokeWidth="3"/>
+            <rect x="77" width="34" height="138" fill="url(#silk)"/>
+            <rect y="53" width="188" height="32" fill="url(#satin)"/>
             <path d="M0 0H188V138" stroke="#fff3c5" strokeWidth="3"/>
           </g>
           <SilkBow fir={fir}/>
